@@ -40,7 +40,8 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
 | [`context/stack.md`](../../../context/stack.md) | runtime, audience, layout, conventions, and the index of where this project documents itself |
 | [`AGENTS.md`](../../../AGENTS.md) | pruned, on confirmation, of what moved into those six. The region between the `ai-workflow` markers is never touched |
 
-Show every proposed edit before writing it, and **do not commit.** The user reviews and commits.
+Show every proposed edit before writing it, and **do not commit.** The user reviews and commits. One write
+is not a file: Step 4 offers to change the GitHub repository's merge settings, and runs that only on a yes.
 
 ## Step 1 — Adopt what the repository already says
 
@@ -237,8 +238,20 @@ they did, and this is the one moment to correct that.
   in the tree with that shape — a plan's ledger is edited in place rather than appended to, so a union
   merge there would resurrect rows instead of resolving them.
 
+**Then, where a pull request is in that answer and the remote is GitHub, offer the merge settings.** A new
+repository allows all three merge methods and keeps every branch after its merge. The bundled
+`tooling/ci.md` asks for squash merges and for branches deleted after merge, and the repository holds both
+settings, so no file here can. Read the four that decide it: `allow_squash_merge`, `allow_merge_commit`,
+`allow_rebase_merge` and `delete_branch_on_merge`. Where they already read true, false, false and true, say
+so in a line. Where they do not, show what they are and offer to set them to that.
+
+**It changes the repository, not the tree**, so there is no diff to show. Ask for it by name, run it only on
+a yes, and read the settings back afterwards. A setting somebody turned off on purpose, or a rule Step 1
+found, wins. If the change is refused because the user is not an admin, say so and give them the command.
+
 Then **say plainly what is not being decided**: nothing in this workflow merges a pull request, deletes a
-branch, or removes a worktree, under any answer above.
+branch, or removes a worktree, under any answer above. With `delete_branch_on_merge` on, GitHub deletes the
+branch when somebody merges, and the workflow still does not.
 
 If Step 1 turned up an existing rule about committing, branching or pushing, quote it here and let it win
 unless the user says otherwise. Prose someone wrote about their own repository beats a default.

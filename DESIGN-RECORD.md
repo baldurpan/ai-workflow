@@ -7428,3 +7428,55 @@ fit too, with 19 and 12 bytes to spare.
 - **No phase has run it yet.** VERK-105's phase 5 is the first candidate.
 - **Whether the bound holds in practice is not known.** The open question is whether a reviewer reliably
   tells *the test is weak* from *the code is wrong* when one assertion fails.
+
+## 37. `/onboard` offers the GitHub merge settings
+
+The bundled `tooling/ci.md` has always said to prefer squash merges and to delete branches after merge.
+Nothing set either. Both are repository settings, which no file in the tree can hold. GitHub's defaults
+for a new repository allow all three merge methods and keep every branch after its merge, so every install
+started out contradicting its own standards. The user kept setting this by hand and kept forgetting to
+in new repositories. The personal `/pr-await --merge` made it worse: it took the viewer's last-used method,
+falling back to a merge commit first, and was changed on 2026-11-29 to squash wherever the repository
+allows it.
+
+### 37.1 The rule
+
+Step 4 asks it, and only where a pull request is in the *where work lands* answer and the remote is
+GitHub. A project that pushes nothing has no merges to configure. The step reads the four settings, says in
+a line when they already match, and otherwise offers to turn squash on, merge commits and rebase-merge off,
+and branch deletion on merge on.
+
+**It names the settings, not the command.** The first draft spelled out `gh api` and `gh repo edit`, and
+the §10.8 test that no skill names a forge invocation failed on it. That test is right here too: the four
+setting names are the fact, and the agent running `/onboard` knows how to read and set them.
+
+**It is the one write `/onboard` makes outside the tree**, and it cannot be shown as a diff, so it is asked
+for by name and run only on a yes. The settings are read back afterwards. A setting somebody turned off on
+purpose, or a rule Step 1 found, wins, the same as everywhere else in this command. Changing the settings
+needs admin. When `gh` is refused, the step says so and hands over the command.
+
+**The §4.4 boundary is unchanged.** Nothing in this workflow merges a pull request or deletes a branch.
+With the setting on, GitHub deletes the branch when somebody merges, and the step says so out loud, since
+a user who just enabled branch deletion is the one most likely to read it as the workflow's.
+
+| Rejected | Why not |
+|---|---|
+| **The installer sets it** | The installer touches only the tree and needs no credentials. A forge write in `init` would need both, unasked. |
+| **A line in `git.md` instead** | Nothing would read it, and the repository already holds the real answer. A copy in a file would drift. |
+| **Also asked for straight to main** | There are no pull requests to merge. |
+
+### 37.2 What it cost
+
+Two raises typed by hand, each with a `§37` `why`:
+
+- `skills/onboard/SKILL.md` 56832 → 58368.
+- `our-templates` 442880 → 444416, for the sum.
+
+**Verified on 2026-11-29** by packing the tree and installing the tarball into an empty git repository.
+`check` passed (exit 0), `update --dry-run` found 129 files current, and the installed `/onboard` carries
+the step.
+
+### 37.3 What is unobserved
+
+- **No `/onboard` has run it yet.** Reading the settings and the admin refusal are both untested against a
+  real repository.

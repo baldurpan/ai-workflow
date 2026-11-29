@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 442880,
-      "why": "§36 — a test-only fix is made past the cap"
+      "limit": 444416,
+      "why": "§37 — /onboard offers the GitHub merge settings"
     }
   },
   "files": {
@@ -117,8 +117,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "skills/onboard/SKILL.md": {
-      "limit": 56832,
-      "why": "§33 — Step 5 asks how an issue is referenced and how a change closes one"
+      "limit": 58368,
+      "why": "§37 — Step 4 offers the GitHub merge settings"
     },
     "skills/orchestrate/review.md": {
       "limit": 10240,

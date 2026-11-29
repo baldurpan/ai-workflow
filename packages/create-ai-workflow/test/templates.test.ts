@@ -301,6 +301,17 @@ describe('git happens on instruction, never on initiative', () => {
     assert.match(onboard, /Never negotiate away/i, 'it is written, not asked');
     assert.match(onboard, /What no answer here authorises/, 'and it names the section it writes');
   });
+
+  it('/onboard offers the merge settings and changes them only on a yes', () => {
+    // §37. The one write /onboard makes outside the tree: it cannot be shown as a diff, so it is asked for
+    // by name, and the setting GitHub acts on is not the workflow deleting a branch.
+    const raw = skillBody('onboard');
+    const step4 = raw.slice(raw.indexOf('## Step 4 — Git'), raw.indexOf('## Step 5'));
+    assert.match(step4, /`allow_squash_merge`/, 'it names the settings');
+    assert.match(step4, /`delete_branch_on_merge`/, 'both halves of them');
+    assert.match(step4, /run it only on\s+a yes/, 'and it is asked, not applied');
+    assert.match(step4, /the workflow still does not/, 'the merge boundary survives the setting');
+  });
 });
 
 describe('a worktree is made by the recorded command or not at all', () => {
