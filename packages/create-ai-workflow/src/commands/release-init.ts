@@ -73,13 +73,52 @@ export interface Pkg {
   private: boolean;
 }
 
-/** `workspaces` is an array in npm and pnpm, and `{ packages: [...] }` in Yarn classic. */
+/**
+ * `workspaces` is an array in npm and Yarn, and `{ packages: [...] }` in Yarn classic. pnpm ignores the
+ * field — see `pnpmWorkspacePatterns`.
+ */
 export function workspacePatterns(manifest: unknown): string[] {
   const ws = (manifest as { workspaces?: unknown }).workspaces;
   if (Array.isArray(ws)) return ws.filter((p): p is string => typeof p === 'string');
   const packages = (ws as { packages?: unknown } | undefined)?.packages;
   if (Array.isArray(packages)) return packages.filter((p): p is string => typeof p === 'string');
   return [];
+}
+
+/**
+ * pnpm lists its packages in `pnpm-workspace.yaml`, never in `package.json`, and the release tool reads it
+ * there too. Only the top-level `packages:` sequence is read — block or flow style, the two shapes pnpm's
+ * own docs use — which is a far smaller thing than a YAML parser and is all this needs. A `!` exclusion is
+ * dropped: it narrows a glob this command does not expand anyway.
+ */
+export function pnpmWorkspacePatterns(text: string): string[] {
+  const unquote = (v: string) => v.trim().replace(/^(['"])(.*)\1$/, '$2');
+  const keep = (v: string) => v !== '' && !v.startsWith('!');
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^packages\s*:/.test(l));
+  if (start === -1) return [];
+
+  const inline = (lines[start] as string).replace(/^packages\s*:/, '').replace(/\s#.*$/, '').trim();
+  if (inline.startsWith('[')) {
+    return inline.replace(/^\[|\]$/g, '').split(',').map(unquote).filter(keep);
+  }
+
+  const patterns: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*(#.*)?$/.test(line)) continue;
+    const item = /^\s+-\s*(.*?)\s*(?:\s#.*)?$/.exec(line);
+    if (!item) break; // the next key, or anything that is not this sequence
+    patterns.push(unquote(item[1] as string));
+  }
+  return patterns.filter(keep);
+}
+
+function readText(file: string): string | null {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
 }
 
 function readJson(file: string): Record<string, unknown> | null {
@@ -111,7 +150,11 @@ export function findPackages(root: string): Pkg[] {
   const rootManifest = readJson(path.join(root, 'package.json'));
   if (!rootManifest) return [];
 
-  const patterns = workspacePatterns(rootManifest);
+  // Where pnpm-workspace.yaml lists packages, pnpm uses it and ignores `workspaces`; one that only holds
+  // settings is not a workspace, so the manifest is read next.
+  const pnpm = readText(path.join(root, 'pnpm-workspace.yaml'));
+  const fromPnpm = pnpm === null ? [] : pnpmWorkspacePatterns(pnpm);
+  const patterns = fromPnpm.length > 0 ? fromPnpm : workspacePatterns(rootManifest);
   if (patterns.length === 0) {
     return [
       {
@@ -145,8 +188,23 @@ export function findPackages(root: string): Pkg[] {
   return found;
 }
 
-/** Never throws: a repository with no git, or no remote, gets the conventional answer. */
-export function detectBaseBranch(root: string): string {
+export interface BaseBranch {
+  name: string;
+  /** Where the name came from. Anything but `origin/HEAD` is a guess, and the report says so. */
+  from: 'origin/HEAD' | 'origin' | 'default';
+}
+
+/**
+ * The remote's default branch, never the current one. `origin/HEAD` is missing in any repository that was
+ * not made by `git clone`, and the workflow runs this from a feature's worktree — so falling back to the
+ * current branch wrote the feature branch into `baseBranch` and into `--since=`, a ref the default branch
+ * never has. Without `origin/HEAD`, a `main` or `master` that `origin` actually has is taken; without
+ * either, `main`. Both are reported as guesses, with the command that makes the answer certain.
+ *
+ * No network: asking the remote can stop on a credential prompt, and the fix is one local command.
+ * Never throws: a repository with no git, or no remote, gets the conventional answer.
+ */
+export function detectBaseBranch(root: string): BaseBranch {
   const git = (args: string[]): string | null => {
     try {
       return execFileSync('git', args, {
@@ -159,8 +217,13 @@ export function detectBaseBranch(root: string): string {
     }
   };
   const head = git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']);
-  if (head) return head.replace(/^origin\//, '');
-  return git(['branch', '--show-current']) || 'main';
+  if (head) return { name: head.replace(/^origin\//, ''), from: 'origin/HEAD' };
+  for (const name of ['main', 'master']) {
+    if (git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${name}`]) !== null) {
+      return { name, from: 'origin' };
+    }
+  }
+  return { name: 'main', from: 'default' };
 }
 
 export type PrivateAnswer = 'version' | 'ignore';
@@ -371,7 +434,8 @@ export async function releaseInit(
 
   const publishable = packages.filter((p) => !p.private);
   const privates = packages.filter((p) => p.private);
-  const baseBranch = detectBaseBranch(root);
+  const base = detectBaseBranch(root);
+  const baseBranch = base.name;
 
   info(bold('What is here'));
   info(
@@ -383,6 +447,16 @@ export async function releaseInit(
       (privates.length > 0 ? ` ${dim(privates.map((p) => p.name).join(', '))}` : ''),
   );
   info(`  base branch ${dim(baseBranch)}`);
+  if (base.from !== 'origin/HEAD') {
+    notes.push(
+      `\`${baseBranch}\` is a guess: origin/HEAD is not set, which is usual where the repository was not\n` +
+        (base.from === 'origin'
+          ? `    cloned. \`origin/${baseBranch}\` exists, so it was taken. `
+          : '    cloned, and origin has no `main` or `master` either. ') +
+        'If the default branch is something\n' +
+        '    else, run `git remote set-head origin --auto` and run this again.',
+    );
+  }
   for (const note of notes) {
     info();
     warn(note);

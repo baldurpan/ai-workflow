@@ -43,12 +43,15 @@ rewrite of this section rather than of the skills. A command asks for the *fact*
 | what kind of work it is | the issue's type — set by the workflow, read by nothing in it |
 | what gets planned next | the issue body's `Priority:` line |
 | which features have to land before this one | the issue's **blocked by** relationships |
+| where a plan is written and read | the issue body — the plan replaces the one or two lines `/roadmap` wrote |
 | how much a plan may hold | *How much a plan may hold* below — here that ceiling is the body's own hard limit |
 | how an issue is referenced | `#<n>`, in a commit, a pull request and a report, and the form a command that takes an issue accepts |
 | how a change closes one | **a keyword** — `Closes #<n>`, in the pull request body where there is one and in the commit message otherwise, acted on by the forge when the change reaches the default branch |
 
 **A tracker that is not the forge rewrites the last two rows first**: its own reference, and a close that
-is **a command**, one for *completed* and one for *not planned*. *When* it runs is the skills'.
+is **a command**, one for *completed* and one for *not planned*. *When* it runs is the skills'. **One with a
+field of its own for the plan rewrites *where a plan is written and read*** and the rows that read the
+body, which then stays the description.
 
 **The ledger is one table, and it is the same one a plan document carries** — `#`, `Phase`, `Depends on`,
 `Status`, `Note`, with a `Files:` line in each phase's own section. Nothing about its shape changes between

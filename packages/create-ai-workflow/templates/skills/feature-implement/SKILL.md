@@ -266,6 +266,10 @@ Under the cap: re-brief with the prior implementation and the validator's feedba
 summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
 that passes, and expand no scope. Then re-run the same gate.
 
+**An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
+**Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
+test in [`parallel.md`](parallel.md), which already reads real diffs.
+
 **An old defect step 9's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
 
@@ -373,7 +377,8 @@ The flag is permission to continue, not an instruction to finish. **Stop after t
 report, and name the line that stopped you**, when:
 
 - it closed `blocked`, or stayed `in progress` because only part of its scope landed
-- a gate hit its two-loop cap — step 10 has already written the `blocked` row and escalated
+- a gate's two-loop cap stood, its test-only fix included — step 10 has already written the `blocked` row
+  and escalated
 - step 5's disagreement holds for the next phase: the ledger's claim contradicts the repo
 - nothing is runnable: the lowest phase that is not `done` has a `Depends on` that is not `done`
 - **every phase is `done`** → say so and name `/feature-close`, exactly as step 13 does

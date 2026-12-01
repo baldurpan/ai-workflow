@@ -2995,8 +2995,44 @@ describe('an issue is named and closed the way tracking.md says', () => {
     assert.match(orchestrate, /An argument is an issue when it has a form that file's \*how an issue is referenced\* accepts/);
     assert.match(orchestrate, /\*\*A command\*\* → run it once the commit exists, and write no keyword/);
     const close = flat(readTemplate('skills/feature-close/tracker.md'));
-    assert.match(close, /Where the close is a command, run it here, once what this command writes is committed/);
-    assert.match(close, /put no keyword in the pull request/);
+    assert.match(close, /Where the close is a command, it runs when a keyword would fire: once the change reaches the default branch/);
+    assert.match(close, /Put no keyword anywhere/);
+  });
+
+  // #4: run on commit, a command closed the issue while its fix sat in an unmerged pull request, and an
+  // abandoned pull request left it closed. Nothing in the workflow merges, so the command is handed over.
+  it('where a pull request carries the change, a command close waits for its merge', () => {
+    const orchestrate = flat(skillBody('orchestrate'));
+    assert.match(orchestrate, /except under `--pr`/);
+    assert.match(orchestrate, /\*\*A command is not run\*\*: the body and the report name it, per issue, as the line to run on merge/);
+    const close = flat(readTemplate('skills/feature-close/tracker.md'));
+    assert.match(close, /the agent pushes and opens a pull request\*\* → run nothing here\. Name the command in the pull request body/);
+    assert.match(flat(readTemplate('context/tracking.notes.md')), /where the agent opened a pull request, name it there to run on merge/);
+  });
+
+  // #9: verk keeps a plan in a field beside the body, and the skills overwrote the description with it.
+  it('the plan is read and written where tracking.md puts it, and the body is the GitHub answer', () => {
+    assert.match(flat(readTemplate('stubs/tracking.md')), /\| where a plan is written and read \| the issue body/);
+    for (const rel of [
+      'skills/feature-plan/tracker.md',
+      'skills/feature-implement/tracker.md',
+      'skills/feature-close/tracker.md',
+      'skills/feature-status/tracker.md',
+      'skills/roadmap/tracker.md',
+      'skills/tracking-migrate/SKILL.md',
+    ]) {
+      const text = flat(readTemplate(rel));
+      assert.match(text, /\*where a plan is written and read\*/, rel);
+      assert.match(text, /leave the description in the body as you found it/, rel);
+      assert.match(text, /take \*has a plan\* from its own row, never the body/, rel);
+    }
+  });
+
+  // #6: §34 has a later gate fix an earlier phase's defect, and the brief said "expand no scope".
+  it("an earlier phase's defect is in scope for the loopback that finds it, wherever the fix lies", () => {
+    const implement = flat(readTemplate('skills/feature-implement/SKILL.md'));
+    assert.match(implement, /An earlier phase's defect is a failing item, wherever its fix lies/);
+    assert.match(implement, /joins the phase's diff for the overlap test/);
   });
 
   it('a project with neither row behaves as before, and is told once', () => {

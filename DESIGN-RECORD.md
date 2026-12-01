@@ -7480,3 +7480,136 @@ the step.
 
 - **No `/onboard` has run it yet.** Reading the settings and the admin refusal are both untested against a
   real repository.
+
+## 38. A command close waits for the merge where a pull request carries the change
+
+Filed as #4, from review of verk#104 and quotavero#542 by `baldurs-reviewer`. §33 ran a command close
+once the change was committed, *whatever `git.md` says*. Under the push-and-pull-request answer that
+closed the issue as *completed* while its fix sat in an unmerged pull request, and an abandoned pull
+request left it closed. A keyword close only fires on merge, so the two kinds meant different things under
+one `git.md` answer. `/orchestrate` itself calls an issue closed ahead of its fix "worse than an open one".
+The second review added a contradiction: under *the user commits* with `--pr`, step 6 sent the run to
+step 7 before any commit, and step 7 said step 6's command "ran after the commit".
+
+### 38.1 The rule
+
+**A command close runs when a keyword would fire: once the change reaches the default branch.** Where a
+pull request the agent opened carries the change (`git.md`'s push answer in `/feature-close`, `--pr` in
+`/orchestrate`), nothing runs at commit. The pull request body and the report name the command, per
+issue, as the line to run on merge. Everywhere else it runs after the commit as before, and `--dropped`
+still closes here under every answer.
+
+The user chose it over the other option the issue offered:
+
+| Rejected | Why not |
+|---|---|
+| **keep closing on commit, and document the asymmetry in `tracking.notes.md`** | It keeps the premature close and only warns about it, and it leaves step 6 and step 7 disagreeing about who runs the command. |
+| **a template skill that runs the close at merge** | Nothing in the package merges (§4.4). Running it at merge is the personal `/pr-await --merge`'s to take on, on §18's line. |
+
+**The cost is a step somebody has to remember**, the one §33 avoided by closing on commit. An open issue
+whose fix has merged is the cheaper mistake: it is visible in the list and is closed by one command,
+while a closed issue with no fix on the default branch is invisible.
+
+### 38.2 What it cost
+
+`skills/orchestrate/SKILL.md` 20992 → 21504, and a share of the `feature-close/tracker.md` and
+`our-templates` raises in §40.2. **Verified** with §40.
+
+### 38.3 What is unobserved
+
+- **No live run has handed a command over for the merge.** Whether a person, or `/pr-await`, runs it is
+  untested.
+
+## 39. A later phase's loopback fixes an earlier phase's defect, wherever the fix lies
+
+Filed as #6, from review of quotavero#542. §34.2 has a later gate's loopback fix an earlier phase's
+defect and leaves that row `done`. The loopback brief says "expand no scope", and neither said whether a
+fix outside the current phase's `Files:` line was in scope.
+
+**It is.** `/feature-implement` step 10 now says an earlier phase's defect is a failing item wherever its
+fix lies, that a path outside this phase's `Files:` line is in scope for that fix and nothing else, and
+that the path joins the phase's diff for `parallel.md`'s overlap test. That test already runs against the
+real diffs, so two phases fixing the same earlier defect in one round are caught as an overlap.
+
+| Rejected | Why not |
+|---|---|
+| **set the earlier row back to `blocked` and leave the fix to it** | It undoes §34.2's stated exception for exactly the case the exception was written for, and holds a phase that passed on a defect the later gate is already looking at. |
+
+It fit under `feature-implement/SKILL.md`'s limit. **Unobserved:** no gate has run a loopback that
+reached outside its `Files:` line.
+
+## 40. Where a plan is written and read is a row of the tracker answer
+
+Filed as #9, from verk, where an issue now has a `plan` field beside its `body` (verk's VERK-137). The
+skills assumed the plan *is* the issue body, so a long plan replaced the description. verk worked around it
+with a paragraph in its own `context/tracking.md` overriding the tool-owned skills, which is the drift
+§33.1 describes.
+
+### 40.1 The rule
+
+**One more row of the tracker table, beside §33's two**: *where a plan is written and read*, shipped as
+the issue body, which the plan replaces. A tracker with a plan field rewrites it, and the body then stays
+the description and the owner's notes. *Whether a feature has a plan* and the ledger rows were already
+rows, so verk had already rewritten them; what was missing was the plan's own home.
+
+**Each skill that touches a plan under the tracker answer carries one paragraph saying so**:
+`feature-plan`, `feature-implement`, `feature-close`, `feature-status` and `roadmap`'s `tracker.md`, and
+`tracking-migrate`. Where the row names a field, *the body* in that file reads as that field wherever it
+means the plan. The description is left as found, and *has a plan* comes from its own row and never off
+the body. That is §33.3's placement, and for its reason: `tracking.md` is project-owned, so the fallback
+has to live in tool-owned files. `/feature-close` answers a §9 item with a read-modify-write of the plan,
+guarded by the tracker's version where it has one. A write refused because the plan moved is re-read and
+redone. `/onboard` Step 5 asks for the row alongside §33's two.
+
+| Rejected | Why not |
+|---|---|
+| **rewriting every *body* in the six files to name the row** | Dozens of sentences, most of them right on GitHub as written, for a mapping one paragraph states. |
+| **the paragraph once, in `workflow.md`** | It is always loaded, and this serves six commands under one answer: §24.9's case again. |
+
+### 40.2 What it cost
+
+Raises typed by hand, each with a `why` naming this section or §38:
+
+- `stubs/tracking.md` 19968 → 20480
+- `context/tracking.notes.md` 5632 → 6144
+- `skills/feature-close/tracker.md` 6144 → 6656
+- `skills/feature-implement/tracker.md` 10240 → 10752
+- `skills/feature-plan/tracker.md` 10240 → 10752
+- `skills/roadmap/tracker.md` 12288 → 12800
+- `skills/tracking-migrate/SKILL.md` 13824 → 14336
+- `our-templates` 444416 → 449024, for the sum with §38
+
+**Verified on 2026-12-01** by packing the tree and installing the tarball into an empty git repository.
+`check` passed (exit 0), `update --dry-run` found 129 files current (exit 0), and the installed copies in
+both `.claude/` and `.agents/` carry the row's paragraph and §38's `--pr` exception.
+
+### 40.3 What is unobserved
+
+- **No skill has written a plan to a field yet.** verk's override can be deleted once it updates, and its
+  next `/feature-plan` is the first real run.
+
+## 41. `release-init` finds pnpm workspaces, and never takes the current branch as the base
+
+Filed as #1 and #2, both found running 0.23.0 in dynjandi.
+
+**pnpm lists its packages in `pnpm-workspace.yaml`** and ignores `package.json`'s `workspaces`, so a pnpm
+repository read as its private root package alone, and the private-package question was asked about the
+wrong package. `findPackages` now reads that file's top-level `packages:` sequence first, in block or
+flow style, and drops `!` exclusions. A file that holds only settings falls through to the manifest. It is
+a line reader, not a YAML parser: the package has no runtime dependencies, and those two shapes are the
+ones pnpm's documentation uses.
+
+**`origin/HEAD` is missing in any repository not made by `git clone`**, and the fallback was the current
+branch. The workflow runs this command from a feature's worktree, so that wrote the feature branch into
+`baseBranch` and `--since=`. Without `origin/HEAD` it now takes a `main` or `master` that `origin` has,
+and failing both, `main`. Either way it reports the value as a guess and names
+`git remote set-head origin --auto`.
+
+| Rejected | Why not |
+|---|---|
+| **`git ls-remote --symref origin HEAD`** | A network call that can stop on a credential prompt, in a command that otherwise runs offline. The fix it automates is one local command. |
+| **a `--base` option** | A second way to state a fact git already holds, and the warning names the command that sets it. |
+
+**Verified on 2026-12-01** with a pnpm repository on a feature branch, with origin/HEAD set and unset:
+the dry run listed `@d/sdk` and `@d/spec` and printed `base branch main`, the second time with the guess
+warning.

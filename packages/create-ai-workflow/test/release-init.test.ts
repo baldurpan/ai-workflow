@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -6,9 +7,11 @@ import { describe, it } from 'node:test';
 import {
   changesetConfig,
   changesetReadme,
+  detectBaseBranch,
   detectIndent,
   findPackages,
   patchPackageJson,
+  pnpmWorkspacePatterns,
   preflight,
   scripts,
   SCRIPT_NAMES,
@@ -111,6 +114,38 @@ describe('what the tool would see', () => {
     assert.deepEqual(workspacePatterns({ workspaces: ['packages/*'] }), ['packages/*']);
     assert.deepEqual(workspacePatterns({ workspaces: { packages: ['libs/*'] } }), ['libs/*']);
     assert.deepEqual(workspacePatterns({}), []);
+  });
+
+  it('reads a pnpm workspace from pnpm-workspace.yaml, where pnpm lists it', () => {
+    const root = tree({
+      'package.json': json({ name: 'ecosystem', private: true }),
+      'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n\ncatalog:\n  - not-a-package\n",
+      'packages/sdk/package.json': json({ name: '@scope/sdk' }),
+      'packages/spec/package.json': json({ name: '@scope/spec', private: true }),
+    });
+    assert.deepEqual(findPackages(root), [
+      { rel: 'packages/sdk', name: '@scope/sdk', private: false },
+      { rel: 'packages/spec', name: '@scope/spec', private: true },
+    ]);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("reads pnpm's block and flow lists, and drops what it cannot expand", () => {
+    assert.deepEqual(
+      pnpmWorkspacePatterns('# top\npackages:\n  # apps\n  - "apps/*" # web\n  - libs/core\n  - \'!**/test/**\'\nonlyBuilt: []\n'),
+      ['apps/*', 'libs/core'],
+    );
+    assert.deepEqual(pnpmWorkspacePatterns("packages: ['a/*', \"b\"]\n"), ['a/*', 'b']);
+    assert.deepEqual(pnpmWorkspacePatterns('catalog:\n  react: ^19\n'), [], 'settings only is not a workspace');
+  });
+
+  it('a pnpm-workspace.yaml with no packages falls back to the manifest', () => {
+    const root = tree({
+      'package.json': json({ name: 'app', private: true }),
+      'pnpm-workspace.yaml': 'onlyBuiltDependencies:\n  - esbuild\n',
+    });
+    assert.deepEqual(findPackages(root), [{ rel: '.', name: 'app', private: true }]);
+    rmSync(root, { recursive: true, force: true });
   });
 
   it('skips a workspace directory with no package.json instead of inventing one', () => {
@@ -216,6 +251,49 @@ describe('the private-package answer is written, never defaulted', () => {
     const config = JSON.parse(changesetConfig('trunk', 'ignore')) as Record<string, unknown>;
     assert.equal(config.baseBranch, 'trunk');
     assert.equal(config.access, 'restricted', 'nothing here reads as permission to publish');
+  });
+});
+
+describe('the base branch is the remote\'s default, never the branch this runs on', () => {
+  // The workflow runs this from a feature's worktree, and a repository made with `git init` plus
+  // `git remote add` has no origin/HEAD. The current branch is the one answer that is always wrong there.
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
+
+  function repo(): { root: string; remote: string } {
+    const remote = mkdtempSync(path.join(tmpdir(), 'aiw-remote-'));
+    git(remote, 'init', '--quiet', '--bare', '--initial-branch=trunk');
+    const root = mkdtempSync(path.join(tmpdir(), 'aiw-local-'));
+    git(root, 'init', '--quiet', '--initial-branch=trunk');
+    git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--allow-empty', '-m', 'x');
+    git(root, 'remote', 'add', 'origin', remote);
+    return { root, remote };
+  }
+  const cleanup = (...dirs: string[]) => dirs.forEach((d) => rmSync(d, { recursive: true, force: true }));
+
+  it('takes origin/HEAD where it is set', () => {
+    const { root, remote } = repo();
+    git(root, 'push', '--quiet', 'origin', 'trunk');
+    git(root, 'remote', 'set-head', 'origin', 'trunk');
+    git(root, 'switch', '--quiet', '-c', 'feature/1-thing');
+    assert.deepEqual(detectBaseBranch(root), { name: 'trunk', from: 'origin/HEAD' });
+    cleanup(root, remote);
+  });
+
+  it('without origin/HEAD, takes a main the remote has — not the feature branch', () => {
+    const { root, remote } = repo();
+    git(root, 'push', '--quiet', 'origin', 'trunk:main');
+    git(root, 'fetch', '--quiet', 'origin');
+    git(root, 'switch', '--quiet', '-c', 'feature/1-thing');
+    assert.deepEqual(detectBaseBranch(root), { name: 'main', from: 'origin' });
+    cleanup(root, remote);
+  });
+
+  it('with nothing to go on, says main and marks it a guess', () => {
+    const { root, remote } = repo();
+    git(root, 'switch', '--quiet', '-c', 'feature/1-thing');
+    assert.deepEqual(detectBaseBranch(root), { name: 'main', from: 'default' });
+    cleanup(root, remote);
   });
 });
 

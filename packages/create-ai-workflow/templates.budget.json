@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 444416,
-      "why": "§37 — /onboard offers the GitHub merge settings"
+      "limit": 449024,
+      "why": "§38, §40 — a command close waits for the merge; where a plan is written and read"
     }
   },
   "files": {
@@ -61,8 +61,8 @@
       "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
     },
     "context/tracking.notes.md": {
-      "limit": 5632,
-      "why": "§33 — how an issue is referenced and how a change closes one, with the alternatives"
+      "limit": 6144,
+      "why": "§40 — where a plan is written and read, with the alternative"
     },
     "context/verify.notes.md": {
       "limit": 4608,
@@ -81,8 +81,8 @@
       "why": "§24.9 — it is that reader, so it carries the ends"
     },
     "skills/feature-close/tracker.md": {
-      "limit": 6144,
-      "why": "§33 — the close is tracking.md's answer, and a command runs after the commit"
+      "limit": 6656,
+      "why": "§38, §40 — a command close waits for the merge; the plan is read where tracking.md puts it"
     },
     "skills/feature-implement/parallel.md": {
       "limit": 18432,
@@ -93,8 +93,8 @@
       "why": "§36 — a test-only fix is made past the cap"
     },
     "skills/feature-implement/tracker.md": {
-      "limit": 10240,
-      "why": "§32 — a backlog finding, and the ask --all holds until the run stops"
+      "limit": 10752,
+      "why": "§40 — the plan is read where tracking.md puts it"
     },
     "skills/feature-plan/SKILL.md": {
       "limit": 14848,
@@ -105,8 +105,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "skills/feature-plan/tracker.md": {
-      "limit": 10240,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 10752,
+      "why": "§40 — the plan is written where tracking.md puts it"
     },
     "skills/feature-status/SKILL.md": {
       "limit": 8192,
@@ -125,8 +125,8 @@
       "why": "§29 — the wait, the label going back on, and standing"
     },
     "skills/orchestrate/SKILL.md": {
-      "limit": 20992,
-      "why": "§36 — a test-only fix is made past the cap"
+      "limit": 21504,
+      "why": "§38 — under --pr a command close waits for the merge"
     },
     "skills/prototype/SKILL.md": {
       "limit": 6656,
@@ -141,12 +141,12 @@
       "why": "§31 — step 5, the count of what is open outside the backlog"
     },
     "skills/roadmap/tracker.md": {
-      "limit": 12288,
-      "why": "§32 — an entry not opened is proposed, and --all holds the ask"
+      "limit": 12800,
+      "why": "§40 — has a plan is read from its own row"
     },
     "skills/tracking-migrate/SKILL.md": {
-      "limit": 13824,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 14336,
+      "why": "§40 — a plan is migrated to where tracking.md puts it"
     },
     "stubs/executors.md": {
       "limit": 4608,
@@ -173,8 +173,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "stubs/tracking.md": {
-      "limit": 19968,
-      "why": "§33 — the reference and the close are rows of the tracker table"
+      "limit": 20480,
+      "why": "§40 — the row where a plan is written and read"
     },
     "stubs/verify.md": {
       "limit": 3072,
