@@ -1,5 +1,18 @@
 # @baldurpan/create-ai-workflow
 
+## 0.33.0
+
+### Minor Changes
+
+- 9a18e9a: Where an issue is closed by a command rather than a keyword, `/feature-close` and `/orchestrate --pr` no longer run it before the pull request merges. They name it in the pull request and the report as the line to run on merge.
+- 9a18e9a: Under the tracker answer, `context/tracking.md` can now say where a plan is written and read, so a tracker with a plan field of its own keeps the issue body as the description. It ships as the issue body, so GitHub projects see no change; `/onboard` asks for it where the tracker is not the forge.
+- f6a8145: `/onboard` now offers to set a GitHub repository's merge settings (squash only, delete branches on merge) where work goes through pull requests, and changes them only when you say yes.
+
+### Patch Changes
+
+- 9a18e9a: `release-init` now finds pnpm workspace packages listed in `pnpm-workspace.yaml`. Without `origin/HEAD`, it now takes `origin`'s `main` or `master` as the base branch instead of the branch you are on, and warns that the value is a guess.
+- 9a18e9a: The SSRF example in the API security standard now blocks `0.0.0.0/8`, `::` and CGNAT, follows `Location` only on a redirect, and caps the response size. Three wording fixes: `/orchestrate --pr` tries step 5's test-only fix before it stops; a later phase's loopback may fix an earlier phase's defect outside its `Files:` line; and `/roadmap` names an issue by its reference.
+
 ## 0.32.0
 
 ### Minor Changes
