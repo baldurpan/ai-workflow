@@ -278,7 +278,7 @@ tightens a test, one targeted edit with no line outside the tests, is made in-ho
 the same reviewer confirm that edit alone. Once per gate, per phase. A test that fails because the code is
 wrong is not test-only. If the confirmation does not pass, the cap stands.
 
-At the cap: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
+When the cap stands: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
 A phase whose verification cannot pass is blocked by definition. Then hand back to the user with the
 current state and the last feedback verbatim.
 

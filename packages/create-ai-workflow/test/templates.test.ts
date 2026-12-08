@@ -2718,9 +2718,11 @@ describe('a defect this work put there is never filed', () => {
       assert.match(body, /Once per gate/, `${name} runs it once`);
       assert.match(body, /fails because the code is wrong is not test-only/, `${name} keeps a code defect blocked`);
       assert.ok(
-        body.indexOf('A test-only fix never reaches the cap') < body.indexOf('At the cap:'),
+        body.indexOf('A test-only fix never reaches the cap') < body.indexOf('When the cap stands:'),
         `${name} states it before the cap's end`,
       );
+      // AIW-10: the end is for a cap that stood. "At the cap:" also covered the test-only fix made at the cap.
+      assert.doesNotMatch(body, /At the cap:/, `${name} ends on the cap standing, not on reaching it`);
     }
     assert.match(workflow, /a test-only fix is made in-host first/);
     // AIW-10: the close-out must not undo it. Step 11 and the ends table once said "hit its cap", which a

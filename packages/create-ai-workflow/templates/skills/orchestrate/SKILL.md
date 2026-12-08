@@ -152,7 +152,7 @@ tightens a test, one targeted edit with no line outside the tests, is made in-ho
 the same reviewer confirm that edit alone. Once per gate. A test that fails because the code is wrong is not
 test-only. If the confirmation does not pass, the cap stands.
 
-At the cap: **stop and hand back.** This command has no ledger to write a `blocked` row into, so the record
+When the cap stands: **stop and hand back.** This command has no ledger to write a `blocked` row into, so the record
 is the working tree plus the report: leave the change exactly where it is, uncommitted, and say what failed,
 what was tried, and what the last feedback was. **If the work is still worth doing, it is a bug** — file it
 wherever this project files bugs and name it. **Never the backlog label**, for the reason in
