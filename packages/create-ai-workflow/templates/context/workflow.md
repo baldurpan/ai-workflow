@@ -331,7 +331,7 @@ holds no status, gates nothing, and is read by no command.
 | End | When | Where the record lives |
 |---|---|---|
 | **fixed** | the loopback fixes it and the gate re-passes | nowhere — there is nothing left to record |
-| **`blocked`** | the gate hit its cap, or it cannot be fixed in this phase | the phase's own ledger row: status `blocked`, the reason in its Note |
+| **`blocked`** | the gate's cap stood, or it cannot be fixed in this phase | the phase's own ledger row: status `blocked`, the reason in its Note |
 | **filed** | it is real work that outlives this phase, and it was there before | a bug, or a backlog entry — see *A bug is not a backlog entry* |
 
 **A non-blocking observation has two ends, and kind decides which** — not size, and not how interesting it

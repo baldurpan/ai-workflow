@@ -2718,11 +2718,20 @@ describe('a defect this work put there is never filed', () => {
       assert.match(body, /Once per gate/, `${name} runs it once`);
       assert.match(body, /fails because the code is wrong is not test-only/, `${name} keeps a code defect blocked`);
       assert.ok(
-        body.indexOf('A test-only fix never reaches the cap') < body.indexOf('At the cap:'),
+        body.indexOf('A test-only fix never reaches the cap') < body.indexOf('When the cap stands:'),
         `${name} states it before the cap's end`,
       );
+      // AIW-10: the end is for a cap that stood. "At the cap:" also covered the test-only fix made at the cap.
+      assert.doesNotMatch(body, /At the cap:/, `${name} ends on the cap standing, not on reaching it`);
     }
     assert.match(workflow, /a test-only fix is made in-host first/);
+    // AIW-10: the close-out must not undo it. Step 11 and the ends table once said "hit its cap", which a
+    // confirmed test-only fix still did, so a phase it let through was marked blocked anyway.
+    assert.match(flat(skillBody('feature-implement')), /A gate's cap stood, or something external blocks it/);
+    assert.match(workflow, /\| \*\*`blocked`\*\* \| the gate's cap stood, or it cannot be fixed in this phase \|/);
+    for (const body of [flat(skillBody('feature-implement')), workflow]) {
+      assert.doesNotMatch(body, /hit its cap/, 'no rule blocks on the cap being reached alone');
+    }
   });
 
   it('only what was there before can be filed', () => {

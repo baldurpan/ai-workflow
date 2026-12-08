@@ -278,7 +278,7 @@ tightens a test, one targeted edit with no line outside the tests, is made in-ho
 the same reviewer confirm that edit alone. Once per gate, per phase. A test that fails because the code is
 wrong is not test-only. If the confirmation does not pass, the cap stands.
 
-At the cap: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
+When the cap stands: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
 A phase whose verification cannot pass is blocked by definition. Then hand back to the user with the
 current state and the last feedback verbatim.
 
@@ -293,7 +293,8 @@ The row is part of the same change as the work — never a separate step afterwa
   that scope, and so is any release note step 7 said this phase owed: a phase whose doc update or note has
   not landed has not landed.
 - **Some landed** → stays `in progress`, Note rewritten to name exactly what remains.
-- **A gate hit its cap, or something external blocks it** → `blocked`, with the blocker in the Note.
+- **A gate's cap stood, or something external blocks it** → `blocked`, with the blocker in the Note. A
+  test-only fix step 10 confirmed did not leave the cap standing.
 
 **The Note is one line**, per §6.1 of the plan itself: what a later session needs in order to understand
 or resume the Status beside it, and nothing else. **Gate 1's output, the test counts and the measurements
