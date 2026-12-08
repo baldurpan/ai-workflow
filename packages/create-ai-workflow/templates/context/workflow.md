@@ -197,7 +197,9 @@ open question rather than a number for the implementation to supply.
 
 **Two findings follow, and Gate 2 raises them whatever the suite says:** an expected value with no
 traceable source, and a rule the code implements that no test asserts. Neither is visible to Gate 1 — the
-first passes, and the second is behaviour nothing would fail if it stopped.
+first passes, and the second is behaviour nothing would fail if it stopped. **A test written to pin such a
+rule counts once it has been seen failing with the rule broken** — the change undone, and the failure
+recorded by whoever wrote it — since one that passes either way pins nothing.
 
 Testing behaviour at a seam rather than internals is the standards tree's rule and not this one's; the
 phase's `Standards:` line names the file that carries it.
