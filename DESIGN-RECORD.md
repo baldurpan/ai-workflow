@@ -7665,3 +7665,58 @@ not the pull request, is what the release page quotes.
 
 - **No feature has gone through `/verk-plan` here yet.** AIW-14 was an enhancement, so it ran
   `/verk-implement` alone.
+
+## 43. Gate 1 leaves a record, and the push checks it
+
+Filed as AIW-12. `workflow.md` says a phase is `done` only when both gates passed, never on a
+self-report, but the evidence was Gate 1's output in the conversation, gone when the session ended. §20.3
+sent that output to the commit message as prose, which a person can read and nothing can check, and under
+*the user commits* it went to the report alone. The issue pointed at `denormans/claude-code-workflow`'s
+gate-ledger, which records each gate run with the commit's sha, its tree hash, the exit code and the full
+output, and refuses a push with a missing or failing gate. Keying on the tree means a squash needs no
+re-run. That repository's design is taken from the issue's description and was not read.
+
+### 43.1 The rule
+
+**The record rides the commit that carries the work**, as lines at the end of its message: one per
+`verify.md` section, `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then
+`Gate-1-Tree: <hash>` from `git write-tree` once the change is staged. The output itself stays where §20.3
+put it. Where the user commits, the run hands over the `Gate-1:` lines for their message, and there is no
+tree line, because taking one means staging and staging is half their commit (§4.7).
+
+**The two commands that push check it first**, `/feature-close` and `/orchestrate --pr`, with each round of
+`review.md`. Every commit past the default branch, merges and `/feature-close`'s own commit aside, carries `Gate-1:`
+lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree. Otherwise the command stops
+and names the commits, and an override is told what shipped without one, as `/feature-close`'s refusals
+already are. The rule lives in *The gates* in `workflow.md`, which every gate-running command already
+reads, and the four files cite it (§24.9: several commands act on it).
+
+**The tree is what makes the record checkable rather than copied.** A message survives a rebase and an
+amend that change what the commit holds; the tree line then names a tree the commit no longer has, and the
+check stops on it. A squash in place keeps every line and its tree is the last commit's, so it passes with
+no re-run. Anyone can check a record by re-running `verify.md` at the commit it names.
+
+| Rejected | Why not |
+|---|---|
+| **a pre-push hook** | It would install code into the project, which §23.4 refused for the marker check, and it would fire on a person's own pushes, which `git.md` leaves theirs. The workflow's own pushes are the ones it can vouch for. |
+| **a ledger file of runs** | A generated state file is what §2.4 refuses, and one under `.git/` is readable only on the machine that ran the gate. The commit travels to every machine the branch reaches. |
+| **the full output in the record** | A test run's output is thousands of lines in every commit. Exit codes and the tree are what a check reads, and the output already has §20.3's home. |
+| **the record on the tracker's phase row** | The issue suggested it where verk is the tracker. The Note is one line (§20.3), verk caps it at 500 characters, GitHub has no field for it, and the working-tree answer has no row off the machine. A commit carries it under every tracking answer. |
+
+### 43.2 What it cost
+
+`context/workflow.md` 26906 → 27637, `skills/feature-implement/SKILL.md` 26084 → 26305,
+`skills/feature-close/SKILL.md` 19817 → 20143, inside the raised limits of 27648, 26624 and 20480;
+`orchestrate/SKILL.md` and `review.md` stayed inside theirs. The always-loaded ceiling went 30208 → 31232
+for the 731 bytes in `workflow.md`, the one place the rule could live. **Verified** with git 2.56.1 in a
+scratch repository: a staged `git write-tree` equals the commit's tree, an in-place squash keeps a record
+naming its tree, and a rebase onto a moved base leaves none.
+
+### 43.3 What was not done, and what is unobserved
+
+- **`/release` does not write or check a record.** It runs Gate 1 before it consumes the notes, and its
+  commit is the version and changelog that consuming them writes, so the tree Gate 1 saw is not the one it
+  commits.
+- **`check` cannot verify a record.** It reads files under `context/` and runs no git.
+- **No live run has written or checked one yet**, and whether a person committing by hand keeps the
+  handed-over lines is untested.

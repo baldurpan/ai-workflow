@@ -92,9 +92,10 @@ owes a note writes one, at a level proposed and confirmed, exactly as step 2 doe
 **A review comment does not skip a gate.** A one-line fix a reviewer asked for by name is still code that
 nothing has verified, and the push is what makes it everyone's.
 
-**Then commit and push.** The flag's permission covers this round's push exactly as it covered the first:
-the same branch, a fast-forward or nothing. Force-pushing and pushing the default branch are asked for by
-name every time, and this loop has been given neither.
+**Then commit and push**, the commit carrying Gate 1's record and the push behind its check, both per
+[`context/workflow.md`](../../../context/workflow.md). The flag's permission covers this round's push
+exactly as it covered the first: the same branch, a fast-forward or nothing. Force-pushing and pushing the
+default branch are asked for by name every time, and this loop has been given neither.
 
 **A round whose gates do not come back clean pushes nothing.** Reply in the thread saying the fix did not
 pass and what failed, leave the thread open, and end the run. That is step 5's handback with a pull request

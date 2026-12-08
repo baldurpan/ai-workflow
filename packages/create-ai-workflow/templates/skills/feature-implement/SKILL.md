@@ -316,10 +316,12 @@ live. If it does not exist — an install from before it shipped — the answer 
 once, and name `/onboard`.
 
 - **The user commits** → leave the change **unstaged** in the working tree, ledger row and all. Report it,
-  hand it over, and stop. Do not stage-and-commit "to be helpful", and do not stage without committing
-  either — `git add` is the first half of a commit, and it edits what the user's own commit would capture.
+  hand it over with Gate 1's `Gate-1:` lines for their message, and stop. Do not stage-and-commit "to be
+  helpful", and do not stage without committing either — `git add` is the first half of a commit, and it
+  edits what the user's own commit would capture.
 - **The agent commits** → the code and the ledger row in one commit, at the granularity that file names, on
-  the branch step 2 put you on.
+  the branch step 2 put you on. **It carries Gate 1's record**, per *Gate 1 leaves a record* in
+  [`context/workflow.md`](../../../context/workflow.md): stage, take the tree, then commit.
 
 **A phase never pushes**, whatever *Push and pull request* says. That answer is acted on once, by
 `/feature-close`, when the branch carries the whole feature. A phase that pushes publishes a half-built
@@ -328,7 +330,7 @@ feature and turns every phase after it into a force-push.
 ## 13. Report
 
 - What changed, and which files — and whether it is committed or waiting in the tree.
-- Gate 1 output, and Gate 2's verdict.
+- Gate 1 output and its record, and Gate 2's verdict.
 - Loopback counts, if any.
 - Any non-blocking observation the review raised, and where each one went — a bug, the entry `/roadmap`
   added, or `notes.md`. **An entry it opened nothing for was *proposed*, not added** — a tracker ask
