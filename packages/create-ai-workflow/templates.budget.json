@@ -4,15 +4,15 @@
   "ceilings": {
     "always-loaded": {
       "limit": 31232,
-      "why": "§43 — Gate 1 leaves a record, and the push checks it",
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it",
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 450560,
-      "why": "§43 — Gate 1 leaves a record, and the push checks it"
+      "limit": 451584,
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     }
   },
   "files": {
@@ -25,8 +25,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "claude/agents/reviewer.agent.md": {
-      "limit": 7168,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7680,
+      "why": "§43 — a test with no record of failing with the rule broken is a finding"
     },
     "context/executors.notes.md": {
       "limit": 5632,
@@ -69,8 +69,8 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 27648,
-      "why": "§43 — Gate 1 leaves a record, and the push checks it"
+      "limit": 28160,
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     },
     "context/workflow.notes.md": {
       "limit": 25600,
@@ -78,7 +78,7 @@
     },
     "skills/feature-close/SKILL.md": {
       "limit": 20480,
-      "why": "§43 — Gate 1 leaves a record, and the push checks it"
+      "why": "§44 — Gate 1 leaves a record, and the push checks it"
     },
     "skills/feature-close/tracker.md": {
       "limit": 6656,
@@ -90,7 +90,7 @@
     },
     "skills/feature-implement/SKILL.md": {
       "limit": 26624,
-      "why": "§43 — Gate 1 leaves a record, and the push checks it"
+      "why": "§44 — Gate 1 leaves a record, and the push checks it"
     },
     "skills/feature-implement/tracker.md": {
       "limit": 10752,

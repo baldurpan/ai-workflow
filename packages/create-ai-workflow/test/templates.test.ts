@@ -420,7 +420,7 @@ describe('one home for the tracker', () => {
 });
 
 describe('Gate 1 leaves a record, and the push checks it', () => {
-  // §43: "never on a self-report" was a rule whose evidence lived in the conversation and ended with it.
+  // §44: "never on a self-report" was a rule whose evidence lived in the conversation and ended with it.
   // The record rides the commit, keyed to the tree it holds, and the two commands that push read it first.
   const workflow = readTemplate('context/workflow.md');
 
@@ -3714,6 +3714,29 @@ describe('an expected value has a source, and it is never the code under test', 
     assert.match(text, /a passing assertion is not evidence for it/);
     // Severity is still the one bit this review has: §12 deleted the scale and nothing re-adds it.
     assert.match(text, /Judge both by step 3 like anything else/);
+  });
+
+  // AIW-13, §43: the second finding is answered by writing a test, and nothing showed that test could
+  // fail. One that passes with the rule broken pins nothing, and it is as green as one that pins it. The
+  // proof is a run with the change undone, made by whoever wrote the test and read by the reviewer, who
+  // does not re-run verification and does not write to the tree.
+  it('a test written to pin a rule counts once it was seen failing with the rule broken', () => {
+    assert.match(flat(workflow), /\*\*A test written to pin such a rule counts once it has been seen failing with the rule broken\*\*/);
+    assert.match(flat(workflow), /the change undone/);
+
+    const coderText = flat(coder);
+    assert.match(coderText, /undo the change that implements it, run the test, and restore it/);
+    assert.match(coderText, /put what the failing run printed in your notes for the reviewer/);
+    // The work is often uncommitted, so a discarding git command would lose the change it meant to undo.
+    assert.match(coderText, /never with a git command that discards working-tree changes/);
+
+    const reviewerText = flat(reviewer);
+    assert.match(reviewerText, /\*\*A test this change added to pin a rule counts once it was seen failing with the rule broken\.\*\*/);
+    assert.match(reviewerText, /no record of that run is the same finding/);
+    // A test-first slice confirms its failure in its own step 3; the demand is for a test written after.
+    assert.match(reviewerText, /a test written after the code it pins, which a test-first slice is not/);
+    // The reviewer reads the record; it never undoes the change itself, because it writes to no file.
+    assert.match(reviewerText, /read the record rather than making the run/);
   });
 
   it('the marker check is offered as a Gate 1 section, and only verify.md names its command', () => {
