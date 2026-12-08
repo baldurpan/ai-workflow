@@ -2,17 +2,24 @@
 
 This repo builds `@baldurpan/create-ai-workflow` — a tool that installs an agent workflow into *other*
 repositories. **It runs the release half of that workflow and none of the rest**: notes are recorded here
-the way the tool teaches, but there is no `context/`, no skill tree, and `PLAN.md` is hand-maintained
-rather than a document under `plans/`. Do not go looking for the loop, and do not install it here to make
-the repository consistent with its own product — the release answer was adopted on its own merits, and the
-rest has not been.
+the way the tool teaches, but there is no `context/`, none of the skills the tool installs, and `PLAN.md`
+is hand-maintained rather than a document under `plans/`. Do not install the tool's loop here to make the
+repository consistent with its own product — the release answer was adopted on its own merits, and the
+rest has not been. Issues are planned and worked through verk's own two skills instead, below.
 
 ## Issues live in verk
 
 This repository's bugs, enhancements and ideas are tracked in verk, project `AIW`, not in GitHub Issues.
 Run `verk` from this checkout and it picks the project from the repository's binding: `verk ls`,
-`verk show <n>`, and `verk new "<title>" --kind <kind>` to file one. Nothing here is started automatically:
-the project has no start table.
+`verk show <n>`, and `verk new "<title>" --kind <kind>` to file one.
+
+**Issues are worked through verk's `/verk-plan` and `/verk-implement`**, in `.claude/skills/`. The
+project's start table says which runs for each kind: a `bug` or an `enhancement` runs `/verk-implement <n>`;
+a `feature` runs `/verk-plan <n>` until it has a plan, then `/verk-implement <n>` until every phase is done.
+`/verk-plan` writes the plan and the phases to the issue and changes no file. `/verk-implement` works in
+the worktree it was started in, runs the checks under *Before you finish*, and ends at a pull request that
+carries `Closes AIW-<n>`; it never merges. Both skills are verk's — the `.verk-managed` file beside each
+marks them — so a change to how they work belongs in verk, not in this copy.
 
 ## Every change to the package carries a release note
 
@@ -55,9 +62,11 @@ where doing the right thing twice is the failure.
 **Landing a change ships nothing.** Its note lands in `.changeset/` and waits there. Notes accumulate on
 `main` until somebody decides to release.
 
-**This repository does not use pull requests.** Work goes straight to `main`, so there is no branch, no
+**Work done by hand does not use pull requests.** It goes straight to `main`, so there is no branch, no
 review step and no merge — which means the note you write is the only description of the change that ever
-reaches a reader, and nobody is going to ask you for it.
+reaches a reader, and nobody is going to ask you for it. An issue started through verk is the exception:
+it lands as a pull request from its own worktree. The note still travels with it, because the release page
+quotes the changelog, not the pull request.
 
 **When asked to cut a release**, and only then:
 
