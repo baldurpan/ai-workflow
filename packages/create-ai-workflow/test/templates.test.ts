@@ -422,13 +422,16 @@ describe('one home for the tracker', () => {
 describe('Gate 1 leaves a record, and the push checks it', () => {
   // §44: "never on a self-report" was a rule whose evidence lived in the conversation and ended with it.
   // The record rides the commit, keyed to the tree it holds, and the two commands that push read it first.
-  const workflow = readTemplate('context/workflow.md');
+  const workflow = readTemplate('context/workflow.md').replace(/\s+/g, ' ');
 
   it('the record has one home, with a fixed shape and the tree it vouches for', () => {
     assert.match(workflow, /Gate 1 leaves a record, not a claim/);
     assert.match(workflow, /`Gate-1: <section> exit <code>`/);
     assert.match(workflow, /`Gate-1-Tree: <hash>`/);
-    assert.match(workflow, /a commit rewritten since holds what the gate never\s+ran on/i);
+    assert.match(workflow, /a commit rewritten since holds what the gate never ran on/i);
+    assert.match(workflow, /the commits `\/feature-close` makes itself aside/, 'its own commits, the bump among them');
+    assert.match(workflow, /not on the remote's default branch/, 'a stale local branch counts nothing');
+    assert.match(workflow, /re-run Gate 1 at each named commit and reword its record/, 'a stop names its way back');
   });
 
   it('the check is the workflow pushing, never a hook over a person', () => {

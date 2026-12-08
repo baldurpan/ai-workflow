@@ -3,7 +3,7 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 31232,
+      "limit": 31744,
       "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it",
       "files": [
         "blocks/agents-block.md",
@@ -11,7 +11,7 @@
       ]
     },
     "our-templates": {
-      "limit": 451584,
+      "limit": 452096,
       "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     }
   },
@@ -69,7 +69,7 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 28160,
+      "limit": 28672,
       "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     },
     "context/workflow.notes.md": {

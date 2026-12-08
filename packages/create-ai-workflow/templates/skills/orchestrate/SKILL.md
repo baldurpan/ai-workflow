@@ -184,8 +184,8 @@ pushes a branch and creates no tree.
 
 - **The user commits** → leave the change **unstaged** in the working tree and hand it over, with Gate 1's
   `Gate-1:` lines for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
-  go to step 7 instead**: a pull request with nothing committed to it is not a smaller version of this flag,
-  it is nothing.
+  go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
+  with nothing committed to it is not a smaller version of this flag, it is nothing.
 - **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
   *Gate 1 leaves a record* in [`context/workflow.md`](../../../context/workflow.md).
 

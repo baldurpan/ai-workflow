@@ -7734,16 +7734,30 @@ put it. Where the user commits, the run hands over the `Gate-1:` lines for their
 tree line, because taking one means staging and staging is half their commit (§4.7).
 
 **The two commands that push check it first**, `/feature-close` and `/orchestrate --pr`, with each round of
-`review.md`. Every commit past the default branch, merges and `/feature-close`'s own commit aside, carries `Gate-1:`
-lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree. Otherwise the command stops
-and names the commits, and an override is told what shipped without one, as `/feature-close`'s refusals
-already are. The rule lives in *The gates* in `workflow.md`, which every gate-running command already
-reads, and the four files cite it (§24.9: several commands act on it).
+`review.md`. Every commit not on the remote's default branch, merges and the commits `/feature-close`
+makes itself aside (the retirement and, under `--release`, the bump), carries `Gate-1:` lines with every
+exit `0`, and any `Gate-1-Tree:` lines include its own tree. Otherwise the command stops and names the
+commits, and an override is told what shipped without one, as `/feature-close`'s refusals already are. The
+range is the remote's branch because a stale local one would count commits already merged upstream. The
+rule lives in *The gates* in `workflow.md`, which every gate-running command already reads, and the four
+files cite it (§24.9: several commands act on it).
+
+**A commit made by hand is a stop too**, including one already on the branch `/orchestrate --pr` is run
+from. The workflow's push publishes it under a pull request that says it passed the gates, so the push
+says that it did not, and the user decides. A person pushing the same branch themselves meets no check.
+
+**A stop names its way back.** Merging the default branch in is exempt and keeps every record whole.
+After a rebase, Gate 1 is re-run at each named commit and its record reworded, which keeps the tree; on a
+branch already pushed that is a rewrite of published history, asked for by name under `git.md`. Without a
+way back the override would become the routine answer and the record would stop meaning anything.
 
 **The tree is what makes the record checkable rather than copied.** A message survives a rebase and an
 amend that change what the commit holds; the tree line then names a tree the commit no longer has, and the
 check stops on it. A squash in place keeps every line and its tree is the last commit's, so it passes with
-no re-run. Anyone can check a record by re-running `verify.md` at the commit it names.
+no re-run. **The tree is the commit's, not exactly the one Gate 1 saw.** What rides the commit after the
+gate, the ledger row, a `notes.md` entry, a `/roadmap` entry or a release note, is in it too. The line
+dates the record to the commit as made and exposes a later rewrite; it does not attest the gate's input
+byte for byte. Re-running `verify.md` at the commit checks the record against what shipped.
 
 | Rejected | Why not |
 |---|---|
@@ -7754,14 +7768,13 @@ no re-run. Anyone can check a record by re-running `verify.md` at the commit it 
 
 ### 44.2 What it cost
 
-`context/workflow.md` 26906 → 27637 for this rule alone, and 27852 with §43's sentence beside it, inside a
-raised limit of 28160. `skills/feature-implement/SKILL.md` 26084 → 26305 and `skills/feature-close/SKILL.md`
+`context/workflow.md` 26906 → 28202 with §43's sentence beside it, 1,081 bytes of it this rule, inside a
+raised limit of 28672. `skills/feature-implement/SKILL.md` 26084 → 26305 and `skills/feature-close/SKILL.md`
 19817 → 20143, inside raised limits of 26624 and 20480; `orchestrate/SKILL.md` and `review.md` stayed
-inside theirs. The always-loaded ceiling went 30720 → 31232 for the 731 bytes in `workflow.md`, the one
-place the rule could live, and `our-templates` 450048 → 451584. Both ceilings and `workflow.md`'s limit
-cite §43 and §44 together, since each raise holds both. **Verified** with git 2.56.1 in a scratch
-repository: a staged `git write-tree` equals the commit's tree, an in-place squash keeps a record naming
-its tree, and a rebase onto a moved base leaves none.
+inside theirs. The always-loaded ceiling went 30720 → 31744 and `our-templates` 450048 → 452096. Both
+ceilings and `workflow.md`'s limit cite §43 and §44 together, since each raise holds both. **Verified**
+with git 2.56.1 in a scratch repository: a staged `git write-tree` equals the commit's tree, an in-place
+squash keeps a record naming its tree, and a rebase onto a moved base leaves none.
 
 ### 44.3 What was not done, and what is unobserved
 
@@ -7771,3 +7784,11 @@ its tree, and a rebase onto a moved base leaves none.
 - **`check` cannot verify a record.** It reads files under `context/` and runs no git.
 - **No live run has written or checked one yet**, and whether a person committing by hand keeps the
   handed-over lines is untested.
+
+### 44.4 What review of the pull request corrected
+
+`baldurs-reviewer` on the first commit: the exemption named one `/feature-close` commit where `--release`
+makes two; `/orchestrate --pr` under *the user commits* was never told its own commit carries the record,
+so a default install would stop on it; the range named no ref and said nothing of hand-made commits; a
+stop on a rewritten commit named no way back; and the release note said the tree line names the tree Gate
+1 ran on. All five are fixed in the rule and in 44.1 above.
