@@ -7714,3 +7714,81 @@ Three raises typed by hand, each with a `§43` `why`:
 
 - **No review has run it yet.** Whether a coder's record of a failing run is specific enough for the
   reviewer to tell it from a run that failed for another reason is not known.
+
+## 44. Gate 1 leaves a record, and the push checks it
+
+Filed as AIW-12. `workflow.md` says a phase is `done` only when both gates passed, never on a
+self-report, but the evidence was Gate 1's output in the conversation, gone when the session ended. §20.3
+sent that output to the commit message as prose, which a person can read and nothing can check, and under
+*the user commits* it went to the report alone. The issue pointed at `denormans/claude-code-workflow`'s
+gate-ledger, which records each gate run with the commit's sha, its tree hash, the exit code and the full
+output, and refuses a push with a missing or failing gate. Keying on the tree means a squash needs no
+re-run. That repository's design is taken from the issue's description and was not read.
+
+### 44.1 The rule
+
+**The record rides the commit that carries the work**, as lines at the end of its message: one per
+`verify.md` section, `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then
+`Gate-1-Tree: <hash>` from `git write-tree` once the change is staged. The output itself stays where §20.3
+put it. Where the user commits, the run hands over the `Gate-1:` lines for their message, and there is no
+tree line, because taking one means staging and staging is half their commit (§4.7).
+
+**The two commands that push check it first**, `/feature-close` and `/orchestrate --pr`, with each round of
+`review.md`. Every commit not on the remote's default branch, merges and the commits `/feature-close`
+makes itself aside (the retirement and, under `--release`, the bump), carries `Gate-1:` lines with every
+exit `0`, and any `Gate-1-Tree:` lines include its own tree. Otherwise the command stops and names the
+commits, and an override is told what shipped without one, as `/feature-close`'s refusals already are. The
+range is the remote's branch because a stale local one would count commits already merged upstream. The
+rule lives in *The gates* in `workflow.md`, which every gate-running command already reads, and the four
+files cite it (§24.9: several commands act on it).
+
+**A commit made by hand is a stop too**, including one already on the branch `/orchestrate --pr` is run
+from. The workflow's push publishes it under a pull request that says it passed the gates, so the push
+says that it did not, and the user decides. A person pushing the same branch themselves meets no check.
+
+**A stop names its way back.** Merging the default branch in is exempt and keeps every record whole.
+After a rebase, Gate 1 is re-run at each named commit and its record reworded, which keeps the tree; on a
+branch already pushed that is a rewrite of published history, asked for by name under `git.md`. Without a
+way back the override would become the routine answer and the record would stop meaning anything.
+
+**The tree is what makes the record checkable rather than copied.** A message survives a rebase and an
+amend that change what the commit holds; the tree line then names a tree the commit no longer has, and the
+check stops on it. A squash in place keeps every line and its tree is the last commit's, so it passes with
+no re-run. **The tree is the commit's, not exactly the one Gate 1 saw.** What rides the commit after the
+gate, the ledger row, a `notes.md` entry, a `/roadmap` entry or a release note, is in it too. The line
+dates the record to the commit as made and exposes a later rewrite; it does not attest the gate's input
+byte for byte. Re-running `verify.md` at the commit checks the record against what shipped.
+
+| Rejected | Why not |
+|---|---|
+| **a pre-push hook** | It would install code into the project, which §23.4 refused for the marker check, and it would fire on a person's own pushes, which `git.md` leaves theirs. The workflow's own pushes are the ones it can vouch for. |
+| **a ledger file of runs** | A generated state file is what §2.4 refuses, and one under `.git/` is readable only on the machine that ran the gate. The commit travels to every machine the branch reaches. |
+| **the full output in the record** | A test run's output is thousands of lines in every commit. Exit codes and the tree are what a check reads, and the output already has §20.3's home. |
+| **the record on the tracker's phase row** | The issue suggested it where verk is the tracker. The Note is one line (§20.3), verk caps it at 500 characters, GitHub has no field for it, and the working-tree answer has no row off the machine. A commit carries it under every tracking answer. |
+
+### 44.2 What it cost
+
+`context/workflow.md` 26906 → 28202 with §43's sentence beside it, 1,081 bytes of it this rule, inside a
+raised limit of 28672. `skills/feature-implement/SKILL.md` 26084 → 26305 and `skills/feature-close/SKILL.md`
+19817 → 20143, inside raised limits of 26624 and 20480; `orchestrate/SKILL.md` and `review.md` stayed
+inside theirs. The always-loaded ceiling went 30720 → 31744 and `our-templates` 450048 → 452096. Both
+ceilings and `workflow.md`'s limit cite §43 and §44 together, since each raise holds both. **Verified**
+with git 2.56.1 in a scratch repository: a staged `git write-tree` equals the commit's tree, an in-place
+squash keeps a record naming its tree, and a rebase onto a moved base leaves none.
+
+### 44.3 What was not done, and what is unobserved
+
+- **`/release` does not write or check a record.** It runs Gate 1 before it consumes the notes, and its
+  commit is the version and changelog that consuming them writes, so the tree Gate 1 saw is not the one it
+  commits.
+- **`check` cannot verify a record.** It reads files under `context/` and runs no git.
+- **No live run has written or checked one yet**, and whether a person committing by hand keeps the
+  handed-over lines is untested.
+
+### 44.4 What review of the pull request corrected
+
+`baldurs-reviewer` on the first commit: the exemption named one `/feature-close` commit where `--release`
+makes two; `/orchestrate --pr` under *the user commits* was never told its own commit carries the record,
+so a default install would stop on it; the range named no ref and said nothing of hand-made commits; a
+stop on a rewritten commit named no way back; and the release note said the tree line names the tree Gate
+1 ran on. All five are fixed in the rule and in 44.1 above.

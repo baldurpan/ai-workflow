@@ -3,16 +3,16 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 30720,
-      "why": "§43 — a test written to pin a rule is seen failing with the rule broken",
+      "limit": 31744,
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it",
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 450048,
-      "why": "§43 — a test written to pin a rule is seen failing with the rule broken"
+      "limit": 452096,
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     }
   },
   "files": {
@@ -69,16 +69,16 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 27136,
-      "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
+      "limit": 28672,
+      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
     },
     "context/workflow.notes.md": {
       "limit": 25600,
       "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
     },
     "skills/feature-close/SKILL.md": {
-      "limit": 19968,
-      "why": "§24.9 — it is that reader, so it carries the ends"
+      "limit": 20480,
+      "why": "§44 — Gate 1 leaves a record, and the push checks it"
     },
     "skills/feature-close/tracker.md": {
       "limit": 6656,
@@ -89,8 +89,8 @@
       "why": "§26.22 — the tree moves into the working tree, with the keep rule, the cascade and the holes"
     },
     "skills/feature-implement/SKILL.md": {
-      "limit": 26112,
-      "why": "§36 — a test-only fix is made past the cap"
+      "limit": 26624,
+      "why": "§44 — Gate 1 leaves a record, and the push checks it"
     },
     "skills/feature-implement/tracker.md": {
       "limit": 10752,

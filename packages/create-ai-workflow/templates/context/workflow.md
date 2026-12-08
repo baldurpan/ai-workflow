@@ -305,6 +305,18 @@ that broke it. Never carry a copy of those commands and never invent one. A miss
 faked. Exit 0 is the verdict regardless of what any summary text claims. If `verify.md` does not exist, stop
 and say so.
 
+**Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
+`Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
+once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them
+the `Gate-1:` lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
+commit not on the remote's default branch, merges and the commits `/feature-close` makes itself aside,
+carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree; a commit
+rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by hand is
+among them, since this push would publish it as gated; an override is the user's. Merging the default
+branch in keeps every record whole. After a rebase, re-run Gate 1 at each named commit and reword its
+record, which keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this:
+a person's own push is theirs.
+
 **Gate 2 — review.** Dispatch per [`executors.md`](executors.md). Every verdict needs concrete evidence —
 file paths, command output — and every item in it is **blocking or it is not.** A `FAIL` is looped back on.
 Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for

@@ -182,10 +182,12 @@ is already checked out. **A worktree answer is not permission to move an ad-hoc 
 own**; that is the commonest way this rule gets read backwards, and **the flag does not change it** — step 7
 pushes a branch and creates no tree.
 
-- **The user commits** → leave the change **unstaged** in the working tree and hand it over. Staging it is
-  not a head start; it is half a commit. **Under `--pr`, go to step 7 instead**: a pull request with nothing
-  committed to it is not a smaller version of this flag, it is nothing.
-- **The agent commits** → one commit, at the granularity that file names.
+- **The user commits** → leave the change **unstaged** in the working tree and hand it over, with Gate 1's
+  `Gate-1:` lines for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
+  go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
+  with nothing committed to it is not a smaller version of this flag, it is nothing.
+- **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
+  *Gate 1 leaves a record* in [`context/workflow.md`](../../../context/workflow.md).
 
 **Run from an issue, the change is what closes it**, by *how a change closes one* in
 [`context/tracking.md`](../../../context/tracking.md) — the close then rides the change instead of being a
@@ -248,6 +250,7 @@ stopped you**, when:
   are spent.** Nothing is committed and nothing is pushed: a pull request is where finished work goes to be
   read by a person, not where unfinished work goes to be verified. Step 5's handback is unchanged — the
   change stays in the tree.
+- **a commit on the branch fails the record check** in *Gate 1 leaves a record*, run before every push.
 - **the push will not fast-forward**, or the repository has no remote to push to.
 
 **Step 2's release-note ask still happens.** The level is a judgment and `release.md` has it confirmed
