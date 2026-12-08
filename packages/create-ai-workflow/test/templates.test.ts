@@ -3699,10 +3699,14 @@ describe('an expected value has a source, and it is never the code under test', 
     const coderText = flat(coder);
     assert.match(coderText, /undo the change that implements it, run the test, and restore it/);
     assert.match(coderText, /put what the failing run printed in your notes for the reviewer/);
+    // The work is often uncommitted, so a discarding git command would lose the change it meant to undo.
+    assert.match(coderText, /never with a git command that discards working-tree changes/);
 
     const reviewerText = flat(reviewer);
     assert.match(reviewerText, /\*\*A test this change added to pin a rule counts once it was seen failing with the rule broken\.\*\*/);
     assert.match(reviewerText, /no record of that run is the same finding/);
+    // A test-first slice confirms its failure in its own step 3; the demand is for a test written after.
+    assert.match(reviewerText, /a test written after the code it pins, which a test-first slice is not/);
     // The reviewer reads the record; it never undoes the change itself, because it writes to no file.
     assert.match(reviewerText, /read the record rather than making the run/);
   });

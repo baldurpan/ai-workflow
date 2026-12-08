@@ -7687,10 +7687,14 @@ change undone, and the failure recorded by whoever wrote it. It lives in `contex
 two findings it answers, and two readers carry their part of it:
 
 - **The coder** undoes the change that implements the rule, runs the test, restores the change, and puts
-  what the failing run printed in its notes for the reviewer. Under §36 the host writes the test, so the
+  what the failing run printed in its notes for the reviewer. The undo is made by hand, or with the file
+  copied aside, never with a git command that discards working-tree changes: under the default `git.md`
+  answer the work is uncommitted and exists nowhere else. Under §36 the host writes the test, so the
   host makes the run; `workflow.md` says *whoever wrote it* so that no skill has to restate it.
 - **The reviewer** reads that record, and a test with none is the same finding as a rule no test asserts.
-  It does not make the run itself.
+  It does not make the run itself. The demand is for a test written after the code it pins: a test-first
+  slice already confirms its assertion fails in its own step, and asking for a record of every one would
+  raise a finding on most tests in a test-first phase.
 
 | Rejected | Why not |
 |---|---|
@@ -7704,7 +7708,7 @@ Three raises typed by hand, each with a `§43` `why`:
 - `claude/agents/reviewer.agent.md` 7168 → 7680.
 - `always-loaded` 30208 → 30720: the rule's sentence in `workflow.md`, which every command pays for.
   `workflow.md`'s own limit holds.
-- `our-templates` 449024 → 449536, for the sum.
+- `our-templates` 449024 → 450048, for the sum.
 
 ### 43.3 What is unobserved
 

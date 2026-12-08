@@ -11,7 +11,7 @@
       ]
     },
     "our-templates": {
-      "limit": 449536,
+      "limit": 450048,
       "why": "§43 — a test written to pin a rule is seen failing with the rule broken"
     }
   },
