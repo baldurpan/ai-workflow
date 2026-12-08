@@ -3003,7 +3003,7 @@ describe('an issue is named and closed the way tracking.md says', () => {
   // command on commit, so under a branch answer with no pull request the two disagreed.
   it('a command close is timed like the keyword answer, and the pull request names it', () => {
     const close = flat(readTemplate('skills/feature-close/tracker.md'));
-    assert.doesNotMatch(close, /once the change reaches the default branch\*\*/);
+    assert.doesNotMatch(close, /once the change reaches the default branch/);
     assert.match(close, /carries the keyword only where \*Who closes it\* puts one there, or the command to run on merge/);
     assert.match(close, /Only \*Who closes it\* turns on `git\.md`'s answer in this file/);
   });
