@@ -4,3 +4,8 @@
 # Settings that belong to one person never go in this file.
 
 defaultSourceBranch: origin/main
+
+branchPrefix:
+  feature: feature/
+  bugfix: fix/
+  chore: chore/
