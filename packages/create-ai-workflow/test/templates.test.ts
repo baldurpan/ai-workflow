@@ -2995,8 +2995,17 @@ describe('an issue is named and closed the way tracking.md says', () => {
     assert.match(orchestrate, /An argument is an issue when it has a form that file's \*how an issue is referenced\* accepts/);
     assert.match(orchestrate, /\*\*A command\*\* → run it once the commit exists, and write no keyword/);
     const close = flat(readTemplate('skills/feature-close/tracker.md'));
-    assert.match(close, /Where the close is a command, it runs when a keyword would fire: once the change reaches the default branch/);
+    assert.match(close, /Where the close is a command, it runs when the keyword answer would close: on merge where a pull request carries the change, here otherwise/);
     assert.match(close, /Put no keyword anywhere/);
+  });
+
+  // AIW-11: the rule said a command close waits for the default branch while the bullet under it ran the
+  // command on commit, so under a branch answer with no pull request the two disagreed.
+  it('a command close is timed like the keyword answer, and the pull request names it', () => {
+    const close = flat(readTemplate('skills/feature-close/tracker.md'));
+    assert.doesNotMatch(close, /once the change reaches the default branch\*\*/);
+    assert.match(close, /carries the keyword only where \*Who closes it\* puts one there, or the command to run on merge/);
+    assert.match(close, /Only \*Who closes it\* turns on `git\.md`'s answer in this file/);
   });
 
   // #4: run on commit, a command closed the issue while its fix sat in an unmerged pull request, and an

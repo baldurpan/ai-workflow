@@ -7520,6 +7520,26 @@ while a closed issue with no fix on the default branch is invisible.
 - **No live run has handed a command over for the merge.** Whether a person, or `/pr-await`, runs it is
   untested.
 
+### 38.4 The rule's first sentence, corrected
+
+Filed as AIW-11, from review of dynjandi#128 by `baldurs-reviewer`. 38.1's bold sentence, copied into
+`feature-close/tracker.md`, said the command waits for the default branch, while the sentences under it
+ran it on commit wherever no pull request carries the change. Under a branch or worktree answer with no
+pull request the two disagreed. **The behaviour stands and the sentence moved to it**: the command runs
+when the keyword answer would close, on merge where a pull request carries the change and here otherwise.
+That is the same point at which the keyword answer closes the issue directly, because nothing in this
+workflow merges (§4.4).
+
+| Rejected | Why not |
+|---|---|
+| **hand the command over wherever the commit is not on the default branch** | It would part the command from the keyword answer under one `git.md` answer, the asymmetry §38 removed, and leave a branch nobody is asked to merge with an issue nobody is asked to close. |
+
+The push paragraph now names the command as the line to run on merge, as the bullet already did, and
+"the only place `git.md`'s answer changes what this command does" now says *in this file*, since
+`SKILL.md` reads `git.md` for committing and pushing too. `feature-close/tracker.md` 6596 → 6647, inside
+its 6656 limit. **Verified** by `npm test` at 0.33.0 and a packed install's `check` and
+`update --dry-run`.
+
 ## 39. A later phase's loopback fixes an earlier phase's defect, wherever the fix lies
 
 Filed as #6, from review of quotavero#542. §34.2 has a later gate's loopback fix an earlier phase's
