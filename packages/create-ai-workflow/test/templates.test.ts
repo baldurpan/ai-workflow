@@ -2723,6 +2723,13 @@ describe('a defect this work put there is never filed', () => {
       );
     }
     assert.match(workflow, /a test-only fix is made in-host first/);
+    // AIW-10: the close-out must not undo it. Step 11 and the ends table once said "hit its cap", which a
+    // confirmed test-only fix still did, so a phase it let through was marked blocked anyway.
+    assert.match(flat(skillBody('feature-implement')), /A gate's cap stood, or something external blocks it/);
+    assert.match(workflow, /\| \*\*`blocked`\*\* \| the gate's cap stood, or it cannot be fixed in this phase \|/);
+    for (const body of [flat(skillBody('feature-implement')), workflow]) {
+      assert.doesNotMatch(body, /hit its cap/, 'no rule blocks on the cap being reached alone');
+    }
   });
 
   it('only what was there before can be filed', () => {

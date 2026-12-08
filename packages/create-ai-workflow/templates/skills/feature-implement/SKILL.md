@@ -293,7 +293,8 @@ The row is part of the same change as the work — never a separate step afterwa
   that scope, and so is any release note step 7 said this phase owed: a phase whose doc update or note has
   not landed has not landed.
 - **Some landed** → stays `in progress`, Note rewritten to name exactly what remains.
-- **A gate hit its cap, or something external blocks it** → `blocked`, with the blocker in the Note.
+- **A gate's cap stood, or something external blocks it** → `blocked`, with the blocker in the Note. A
+  test-only fix step 10 confirmed did not leave the cap standing.
 
 **The Note is one line**, per §6.1 of the plan itself: what a later session needs in order to understand
 or resume the Status beside it, and nothing else. **Gate 1's output, the test counts and the measurements
