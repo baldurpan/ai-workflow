@@ -7613,3 +7613,35 @@ and failing both, `main`. Either way it reports the value as a guess and names
 **Verified on 2026-12-01** with a pnpm repository on a feature branch, with origin/HEAD set and unset:
 the dry run listed `@d/sdk` and `@d/spec` and printed `base branch main`, the second time with the guess
 warning.
+
+## 42. This repository works its issues through verk's skills, not the tool's loop
+
+Filed as AIW-14. The repository is bound to verk as project `AIW`, and it was the one project there that
+did not run a workflow on itself. verk's VERK-196 ships two opt-in skills, `/verk-plan` and
+`/verk-implement`, which plan an issue into verk's plan field and phases, then work it in the worktree a
+runner made and end at a pull request carrying `Closes AIW-<n>`. They are installed under
+`.claude/skills/` (8ea7a8a), each beside a `.verk-managed` marker. The project's start table runs
+`/verk-implement` for a bug or an enhancement, and `/verk-plan` then `/verk-implement` for a feature. The
+start table was read with `verk start-table <kind>` on 2026-12-08.
+
+### 42.1 The rule
+
+**The tool's own loop stays out.** No `context/` and none of the skills `create-ai-workflow` installs:
+`PLAN.md` and this file do a different job than a backlog (PLAN.md's dogfood paragraph), and the
+release half is still the only part adopted on its merits. verk's two skills are not that loop. They read
+this repository's `CLAUDE.md` for its checks and keep the plan in verk, so they need nothing from it.
+
+**Hand-done work still goes straight to `main`, and an issue started through verk lands as a pull
+request.** `/verk-implement` never works on the default branch and never merges: the pull request is where
+its work waits for the owner. The release note travels the same way in both cases, and the changelog,
+not the pull request, is what the release page quotes.
+
+| Rejected | Why not |
+|---|---|
+| **installing `create-ai-workflow` here** | It would put a second plan home beside `PLAN.md` and a `context/` this repository does not keep, to make the repository resemble its product. |
+| **`/verk-implement` committing to `main`** | The skill refuses the default branch, and a verk run is unattended: the pull request is the owner's one look before it lands. |
+
+### 42.2 What is unobserved
+
+- **No feature has gone through `/verk-plan` here yet.** AIW-14 was an enhancement, so it ran
+  `/verk-implement` alone.
