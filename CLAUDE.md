@@ -7,6 +7,13 @@ rather than a document under `plans/`. Do not go looking for the loop, and do no
 the repository consistent with its own product — the release answer was adopted on its own merits, and the
 rest has not been.
 
+## Issues live in verk
+
+This repository's bugs, enhancements and ideas are tracked in verk, project `AIW`, not in GitHub Issues.
+Run `verk` from this checkout and it picks the project from the repository's binding: `verk ls`,
+`verk show <n>`, and `verk new "<title>" --kind <kind>` to file one. Nothing here is started automatically:
+the project has no start table.
+
 ## Every change to the package carries a release note
 
 **If you changed anything under `packages/`, write a note before you finish.** One file in `.changeset/`,
