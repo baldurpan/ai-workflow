@@ -3688,6 +3688,25 @@ describe('an expected value has a source, and it is never the code under test', 
     assert.match(text, /Judge both by step 3 like anything else/);
   });
 
+  // AIW-13, §43: the second finding is answered by writing a test, and nothing showed that test could
+  // fail. One that passes with the rule broken pins nothing, and it is as green as one that pins it. The
+  // proof is a run with the change undone, made by whoever wrote the test and read by the reviewer, who
+  // does not re-run verification and does not write to the tree.
+  it('a test written to pin a rule counts once it was seen failing with the rule broken', () => {
+    assert.match(flat(workflow), /\*\*A test written to pin such a rule counts once it has been seen failing with the rule broken\*\*/);
+    assert.match(flat(workflow), /the change undone/);
+
+    const coderText = flat(coder);
+    assert.match(coderText, /undo the change that implements it, run the test, and restore it/);
+    assert.match(coderText, /put what the failing run printed in your notes for the reviewer/);
+
+    const reviewerText = flat(reviewer);
+    assert.match(reviewerText, /\*\*A test this change added to pin a rule counts once it was seen failing with the rule broken\.\*\*/);
+    assert.match(reviewerText, /no record of that run is the same finding/);
+    // The reviewer reads the record; it never undoes the change itself, because it writes to no file.
+    assert.match(reviewerText, /read the record rather than making the run/);
+  });
+
   it('the marker check is offered as a Gate 1 section, and only verify.md names its command', () => {
     const notes = flat(readTemplate('context/verify.notes.md'));
     assert.match(notes, /no test in the suite is skipped, focused or expected to fail/);

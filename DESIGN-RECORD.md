@@ -7665,3 +7665,48 @@ not the pull request, is what the release page quotes.
 
 - **No feature has gone through `/verk-plan` here yet.** AIW-14 was an enhancement, so it ran
   `/verk-implement` alone.
+
+## 43. A test written to pin a rule counts once it was seen failing with the rule broken
+
+Filed as AIW-13. §34 made *a rule a regression could break with the suite green* a test the phase writes,
+and the reviewer's second standing check raises any rule no test asserts. Both are answered by writing a
+test, and nothing showed that the test could fail. A test written after the code it pins is green on its
+first run whether it pins the rule or not, so it clears the finding that asked for it and the next change
+can still break the rule silently. The coder role's test-first slices already say to confirm a new
+assertion fails before the code turns it green; a test added in a loopback, or as §36's in-host test-only
+fix, comes after the code, and no step asked.
+
+The issue names denormans/claude-code-workflow's proof-ledger, which by the issue's account refuses a
+"red" record unless the test exits non-zero with the change undone. That was read in the issue, not
+verified against the project.
+
+### 43.1 The rule
+
+**A test written to pin such a rule counts once it has been seen failing with the rule broken** — the
+change undone, and the failure recorded by whoever wrote it. It lives in `context/workflow.md` beside the
+two findings it answers, and two readers carry their part of it:
+
+- **The coder** undoes the change that implements the rule, runs the test, restores the change, and puts
+  what the failing run printed in its notes for the reviewer. Under §36 the host writes the test, so the
+  host makes the run; `workflow.md` says *whoever wrote it* so that no skill has to restate it.
+- **The reviewer** reads that record, and a test with none is the same finding as a rule no test asserts.
+  It does not make the run itself.
+
+| Rejected | Why not |
+|---|---|
+| **the reviewer undoes the change and runs the test** | It writes to no file and does not re-run verification (its own rules). Doing it in a scratch tree would mean naming the command, which only `context/verify.md` does, and preparing a fresh tree. The one who wrote the test already has both to hand. |
+| **a mechanical check, a mutation step in Gate 1** | Which lines implement a rule is a judgement the diff does not carry, and the command would be per-stack. The record is cheap, and the reviewer already reads the coder's notes. |
+
+### 43.2 What it cost
+
+Three raises typed by hand, each with a `§43` `why`:
+
+- `claude/agents/reviewer.agent.md` 7168 → 7680.
+- `always-loaded` 30208 → 30720: the rule's sentence in `workflow.md`, which every command pays for.
+  `workflow.md`'s own limit holds.
+- `our-templates` 449024 → 449536, for the sum.
+
+### 43.3 What is unobserved
+
+- **No review has run it yet.** Whether a coder's record of a failing run is specific enough for the
+  reviewer to tell it from a run that failed for another reason is not known.
