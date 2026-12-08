@@ -253,14 +253,18 @@ is the only command in the workflow that acts on that answer.
   in the same file — and where that names none, or names one this repository does not have, say so and
   leave the pull request as it is. A finished feature does not fail on a label.
 
+**Check Gate 1's record first**, per *Gate 1 leaves a record* in
+[`context/workflow.md`](../../../context/workflow.md): a commit on the branch that fails it is a stop,
+named, before anything is pushed. A user who overrides has been told what shipped without one.
+
 **A plain push of this feature's branch, and nothing else.** If it will not fast-forward, **stop and say
 so** — force-pushing, pushing to the default branch and rewriting published history are asked for by name
 each time, under every answer, and this command has not been given that. That the push is the last step of
 a finished feature does not change it.
 
 **Both gates have already passed on every phase** — that is what the ledger check at the top of this mode
-enforced. A pull request is where finished work goes to be read by a person, not where unfinished work goes
-to be verified.
+enforced, and the record is what shows it to someone who was not there. A pull request is where finished
+work goes to be read by a person, not where unfinished work goes to be verified.
 
 **Nothing merges it.** This command does not merge the pull request, delete the branch, or remove the
 worktree. Under the worktree answer all three happen after the merge, and removing a stale tree is the job
