@@ -63,6 +63,9 @@ change (#4). §39: a later phase's loopback fixes an earlier phase's defect outs
 Plain corrections, with no section: the SSRF example's blocklist, redirect check and size cap (#3), a
 `/roadmap` table row (#7) and `/orchestrate --pr`'s stop list (#8).
 
+**Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
+answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says

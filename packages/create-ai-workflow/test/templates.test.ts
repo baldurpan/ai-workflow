@@ -2135,6 +2135,42 @@ describe('what a change announces is an answer, not an assumption', () => {
     assert.match(body, /retired with no note and why/i, 'a declined note is reported, not silent');
   });
 
+  it('how often a level is confirmed is an answer, and the shipped one asks as before', () => {
+    // §45. Under a runner or an autopilot every confirmation is a blocking question, and nearly all of them
+    // confirm the recommended patch or minor. The note is in the pull request's diff, so the level can be
+    // reviewed there instead — but only where the repository chose that, and an update must change nothing.
+    assert.ok(sections(stub).includes("When a note's level is confirmed"), 'a section update reports as missing');
+    const live = flat(stripComments(stub.slice(stub.indexOf("## When a note's level is confirmed"))));
+    assert.match(live, /^## When a note's level is confirmed \*\*Always\.\*\*/, 'the shipped answer is today’s');
+    assert.match(live, /A file without this section reads as \*always\*/, 'and so is a file from before it');
+    assert.doesNotMatch(live, /\*\*Major only\.\*\*|\*\*Never\.\*\*/, 'the other two ship in the notes');
+    assert.match(flat(answer), /\*\*Major only\.\*\*.*\*\*Never\.\*\*/, 'copy-ready, beside the stub');
+  });
+
+  it('every command that writes a note reads that answer, and an unconfirmed level is shown', () => {
+    for (const name of ['feature-close', 'orchestrate'] as const) {
+      const body = flat(skillBody(name));
+      assert.match(body, /When a note's level is confirmed\* answer says/, `${name} reads the answer`);
+      assert.match(body, /\*always\*,? or (with )?no such section|\*\*Always\*\*, or no such section/i, `${name}: missing is always`);
+      assert.match(body, /`major`/, `${name} still asks about a major`);
+    }
+    assert.match(flat(skillBody('feature-close')), /A level nobody confirmed is named with its reason\*\* in the report and the pull request body/);
+    assert.match(flat(skillBody('feature-close')), /the phases it landed and any level nobody confirmed/, 'the body carries it');
+    // /orchestrate --pr's body is step 9's report, so the report line is the body line.
+    assert.match(flat(skillBody('orchestrate')), /release note written, with its level and the reason for it/);
+    // The per-phase write stays silent: --all exists so that nothing asks between phases (§11.5 C3).
+    const implement = flat(skillBody('feature-implement'));
+    assert.match(implement, /Write it at the level you recommend and ask nothing/);
+    assert.match(implement, /Any release note written, with its level and the one-line reason/);
+  });
+
+  it('/onboard asks it only where something records notes, and offers major only first', () => {
+    const onboard = flat(skillBody('onboard'));
+    assert.match(onboard, /\*\*When a note's level is confirmed\*\*/);
+    assert.match(onboard, /Ask only where the sweep found something that records notes\*\*; otherwise write the shipped \*always\*/);
+    assert.match(onboard, /Offer \*major only\* first/);
+  });
+
   it('--all gains no new stop, because nothing in the loop asks', () => {
     // The one cell that would have broken the flag: per phase + a published package + a level that has to
     // be confirmed. Resolved by moving the confirmation to /feature-close, so the stop list is untouched.
