@@ -7819,8 +7819,10 @@ install hears of it (§11.10's path for a renamed heading).
   `--all`'s section says nothing of release still holds.
 - **`/onboard` asks only where its sweep found something that records notes**, and offers *major only*
   first. Elsewhere it writes the shipped *always*, since there is no level to confirm.
-- **`/release` is unchanged.** It already lists every pending note and its level before it consumes them, so
-  under every answer a level is seen by a person before it becomes a version.
+- **`/release` behaves as before**; one sentence now says the level is confirmed where a note is written
+  as often as the answer says, and `orchestrate/review.md` got the same edit. It already lists every
+  pending note and its level before it consumes them, so under every answer a level is seen by a person
+  before it becomes a version.
 
 | Rejected | Why not |
 |---|---|
