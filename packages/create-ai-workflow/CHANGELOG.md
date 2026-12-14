@@ -1,5 +1,18 @@
 # @baldurpan/create-ai-workflow
 
+## 0.34.0
+
+### Minor Changes
+
+- e58a0ae: Gate 1 now leaves a record in the commit that carries the work: one `Gate-1:` line per `verify.md` section with its exit code, and a `Gate-1-Tree:` line naming the tree the commit held when it was made, so a later rewrite shows. `/feature-close` and `/orchestrate --pr` check every commit on the branch for a passing record before they push, and stop on a missing, failing or rewritten one.
+- 3ce9993: `context/release.md` gains *When a note's level is confirmed*: `always` (shipped, and what a file without the section means), `major only` or `never`. Under the last two, `/feature-close` and `/orchestrate` write a `patch` or `minor` note without asking and name its level and reason in the report and pull request body; `/onboard` asks it where something records notes, and `update` reports the new section until it is written.
+- 8539202: A test written to pin a rule now counts only once it has been seen failing with the rule broken: the coder undoes the change, runs the test and records the failure, and the reviewer treats a test with no such record as a rule no test asserts.
+
+### Patch Changes
+
+- 3e46986: `/feature-close` under a tracker whose close is a command no longer contradicts itself: the rule now says what the steps already did — the command waits for the merge where a pull request carries the change, and runs once the change is committed otherwise — and the pull request body names the command to run on merge.
+- aae0657: `/feature-implement` no longer marks a phase `blocked` at the loop cap when the reviewer has confirmed a test-only fix: steps 10 and 11, `/orchestrate`'s step 10 and the blocking-item table in `context/workflow.md` now all say the cap must still stand.
+
 ## 0.33.0
 
 ### Minor Changes
