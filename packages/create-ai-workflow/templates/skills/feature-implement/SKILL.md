@@ -147,6 +147,8 @@ reaches this step:
   path's row: write a note where the *deserves a note when* column says so, in whatever that file says
   records one, and **put the note's path on the phase's `Files:` line** alongside the code. Step 11 then
   refuses `done` on a phase whose note has not landed, by the rule it already applies to documentation.
+  Write it at the level you recommend and ask nothing: `/feature-close` confirms it as often as that
+  file's *When a note's level is confirmed* answer says.
 
 **A landed phase has shipped nothing, under either granularity.** *Per phase* is a claim about what one
 changelog entry covers, not about reaching users: what puts this in front of anyone is the event that file's
@@ -332,6 +334,7 @@ feature and turns every phase after it into a force-push.
 - What changed, and which files — and whether it is committed or waiting in the tree.
 - Gate 1 output and its record, and Gate 2's verdict.
 - Loopback counts, if any.
+- Any release note written, with its level and the one-line reason for it.
 - Any non-blocking observation the review raised, and where each one went — a bug, the entry `/roadmap`
   added, or `notes.md`. **An entry it opened nothing for was *proposed*, not added** — a tracker ask
   declined, held or not made: say so, with the `/roadmap "…"` line to type.

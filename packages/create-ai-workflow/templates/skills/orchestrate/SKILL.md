@@ -83,7 +83,9 @@ with a user-visible fix shipping unannounced, and nothing goes red when it does.
 
 The table still governs. For each path this change touches, write a note where that path's *deserves a note
 when* column says one is deserved — so a docs typo gets nothing, because the column says so — and **propose
-the level and confirm it** before writing. **Say which paths you checked and what each one owed**, including
+the level, with a one-line reason, and confirm it before writing as often as that file's *When a note's
+level is confirmed* answer says**: every note under *always* or with no such section, a `major` alone
+under *major only*, none under *never*. **Say which paths you checked and what each one owed**, including
 when the answer is *none*. A path the table does not cover is named rather than guessed at: write no note
 for it and name `/onboard`. Name no release tool; that file says what records a note here.
 
@@ -253,9 +255,9 @@ stopped you**, when:
 - **a commit on the branch fails the record check** in *Gate 1 leaves a record*, run before every push.
 - **the push will not fast-forward**, or the repository has no remote to push to.
 
-**Step 2's release-note ask still happens.** The level is a judgment and `release.md` has it confirmed
-before the note is written; this flag names where the run ends, not that nobody is reading. A run that
-waits there is working as intended.
+**Step 2's release-note ask still happens** wherever `release.md`'s answer asks one. How often a level
+is confirmed is that file's answer, not this flag's; this flag names where the run ends, not that nobody
+is reading. A run that waits there is working as intended.
 
 ### What the flag is not
 
@@ -294,7 +296,8 @@ loopbacks, any non-blocking observations the review raised — which die here �
 outlived the change, any backlog entry step 4's `/roadmap` added — or only *proposed*, with the
 `/roadmap "…"` line to type, where its ask was declined or could not be made — how each issue it ran from
 is closed, by the keyword in the commit or the command that ran, or the line still to type — and any
-release note written, with the paths that were checked and owed nothing.
+release note written, with its level and the reason for it, and the paths that were checked and owed
+nothing.
 
 **Under `--pr`**, also the branch that was pushed and the pull request that was opened — or the line in
 step 7 that stopped short of one — plus what [`review.md`](review.md) says each round reports, and that

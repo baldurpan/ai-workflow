@@ -60,15 +60,25 @@ repository rather than of the path a change happened to touch.
 plan and no ledger, so *per phase* and *once per feature* are both unreadable there: **the change is the
 unit.** It still consults the table above, so a docs typo gets no note because column three says so.
 
-**The bump level is confirmed where the note leaves this machine, not where it is written.** A note is a
-tracked file that publishes nothing until a version moves, so the level is cheap to correct right up to the
-release. `/feature-close` shows the notes a feature carries and confirms their levels — writing them under
-*once per feature*, reading what the phases wrote under *per phase* — and [`git.md`](git.md)'s
-*Push and pull request* answer decides whether that is the last moment before a push or before a handover.
+**The bump level is confirmed where the note leaves this machine, not where it is written**, as often as
+the next answer says. A note is a tracked file that publishes nothing until a version moves, so the level
+is cheap to correct right up to the release. `/feature-close` shows the notes a feature carries and
+confirms their levels — writing them under *once per feature*, reading what the phases wrote under
+*per phase* — and [`git.md`](git.md)'s *Push and pull request* answer decides whether that is the last
+moment before a push or before a handover.
 
 **`/release` is where that gap finally closes, and it says so while asking.** It lists every note it is
 about to consume — including ones written for work somebody else has already merged — and after it has run
 there is no note left to correct. A level is cheap right up to that confirmation and not past it.
+
+## When a note's level is confirmed
+
+**Always.** Every note's bump level is proposed and confirmed with the user before the note leaves this
+machine, whichever command wrote it.
+
+**A file without this section reads as *always*.** An install from before the answer existed keeps asking
+until `/onboard` writes it. Where a level is not confirmed, the report and the pull request body name it
+with its one-line reason, so it is reviewed there; `/release` still shows every level before it is final.
 
 ## What a release ships, and on what event
 

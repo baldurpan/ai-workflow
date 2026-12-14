@@ -87,7 +87,7 @@ A fix goes through what steps 2 to 5 of [`SKILL.md`](SKILL.md) already say: the 
 [`context/executors.md`](../../../context/executors.md) names, Gate 1 over
 [`context/verify.md`](../../../context/verify.md), Gate 2's reviewer, two loops per gate. **The release-note
 ask is part of it** — a round that touches a path [`context/release.md`](../../../context/release.md) says
-owes a note writes one, at a level proposed and confirmed, exactly as step 2 does.
+owes a note writes one, at a level proposed and confirmed, as often as step 2 does.
 
 **A review comment does not skip a gate.** A one-line fix a reviewer asked for by name is still code that
 nothing has verified, and the push is what makes it everyone's.

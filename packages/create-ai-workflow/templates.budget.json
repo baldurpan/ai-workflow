@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 452096,
-      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
+      "limit": 455680,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     }
   },
   "files": {
@@ -49,8 +49,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "context/release.notes.md": {
-      "limit": 13312,
-      "why": "§24.11 — the restated standard cut back to a pointer"
+      "limit": 14336,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "context/roles/coder.md": {
       "limit": 8192,
@@ -77,8 +77,8 @@
       "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
     },
     "skills/feature-close/SKILL.md": {
-      "limit": 20480,
-      "why": "§44 — Gate 1 leaves a record, and the push checks it"
+      "limit": 20992,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "skills/feature-close/tracker.md": {
       "limit": 6656,
@@ -117,16 +117,16 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "skills/onboard/SKILL.md": {
-      "limit": 58368,
-      "why": "§37 — Step 4 offers the GitHub merge settings"
+      "limit": 58880,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "skills/orchestrate/review.md": {
       "limit": 10240,
       "why": "§29 — the wait, the label going back on, and standing"
     },
     "skills/orchestrate/SKILL.md": {
-      "limit": 21504,
-      "why": "§38 — under --pr a command close waits for the merge"
+      "limit": 22016,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "skills/prototype/SKILL.md": {
       "limit": 6656,
@@ -161,8 +161,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "stubs/release.md": {
-      "limit": 8192,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 8704,
+      "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "stubs/roadmap.md": {
       "limit": 1536,

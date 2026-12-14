@@ -7792,3 +7792,53 @@ makes two; `/orchestrate --pr` under *the user commits* was never told its own c
 so a default install would stop on it; the range named no ref and said nothing of hand-made commits; a
 stop on a rewritten commit named no way back; and the release note said the tree line names the tree Gate
 1 ran on. All five are fixed in the rule and in 44.1 above.
+
+## 45. How often a note's level is confirmed is a `release.md` answer
+
+Filed as AIW-15. §11.5 C3 made the bump level *asked rather than read*, and put the ask where the note
+leaves the machine: `/feature-close`, and `/orchestrate`'s step 2, which `--pr` kept (§18). Under an
+autopilot or a verk runner each of those asks is a blocking question, one per change, and the issue reports
+that nearly every one confirms the recommended `patch` or `minor`. The note is a file in the pull request's
+diff, so the level is already in front of whoever reviews the change and can be changed there.
+
+### 45.1 The rule
+
+**A new `release.md` section, *When a note's level is confirmed*, holds one of three answers**: *always*,
+*major only* or *never*. The stub ships *always*, which is what every command did before, and a file without
+the section reads as *always*, so an update changes nothing until `/onboard` writes it or someone does by
+hand. Being a `##` section, it is what `stubGaps` reports under **Next** on update, which is how an existing
+install hears of it (§11.10's path for a renamed heading).
+
+- **`/feature-close` and `/orchestrate`** propose each level with a one-line reason and confirm it as often
+  as the answer says. *Major only* asks only about a proposed `major`, because a major is what breaks
+  somebody's install.
+- **A level nobody confirmed is shown, with its reason**, in the report and the pull request body.
+  `/orchestrate --pr`'s body is its report, so the report line covers both. `/feature-close`'s body gains it.
+- **`/feature-implement` still asks nothing** under *per phase*; it writes at the level it recommends and
+  names it in the phase report. C3's point that `--all` gains no new stop is untouched, and the test that
+  `--all`'s section says nothing of release still holds.
+- **`/onboard` asks only where its sweep found something that records notes**, and offers *major only*
+  first. Elsewhere it writes the shipped *always*, since there is no level to confirm.
+- **`/release` behaves as before**; one sentence now says the level is confirmed where a note is written
+  as often as the answer says, and `orchestrate/review.md` got the same edit. It already lists every
+  pending note and its level before it consumes them, so under every answer a level is seen by a person
+  before it becomes a version.
+
+| Rejected | Why not |
+|---|---|
+| **a flag on the commands, or a rule only the autopilot skills follow** | The autopilots live in personal skills and verk's runner starts the tool's own commands; a flag would have to be typed on every run, and the decision is the repository's, not the run's. |
+| **a per-path column in the answer table** | Nothing asked for it, and it would make every row carry an answer most repositories give once. A single answer can grow a per-path form the day one is needed. |
+| **shipping *major only* in the stub** | The stub's answer must be the one that is true before anyone has looked (§11). Changing the behaviour of every existing install on update is what `/onboard` is there to ask about. |
+
+### 45.2 What it cost
+
+Six raises typed by hand, each with a `§45` `why`: `stubs/release.md` 8192 → 8704,
+`context/release.notes.md` 13312 → 14336, `skills/feature-close/SKILL.md` 20480 → 20992,
+`skills/orchestrate/SKILL.md` 21504 → 22016, `skills/onboard/SKILL.md` 58368 → 58880, and `our-templates`
+452096 → 455680. `feature-implement`, `release` and `orchestrate/review.md` stayed inside theirs. Three new
+tests pin it, each seen failing with the templates reverted to the commit before (§43).
+
+### 45.3 What is unobserved
+
+- **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
+  as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
