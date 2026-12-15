@@ -84,8 +84,9 @@ than ranking it first:
 - **A named entry is planned even when it is blocked.** Planning is not activation, and planning ahead is
   what the split between them is for — say it is blocked and by what, and write the plan.
 
-**Set it after the research.** Step 4 goes looking for what this feature is built on, so its brief gains one
-question: **which open issues have to land before this one?** That is the moment the dependency is known
+**Set it after the research.** Step 4 goes looking for what this feature is built on, so the draft's brief
+gains one question, never the research's, since it names the feature: **which open issues have to land
+before this one?** That is the moment the dependency is known
 with evidence behind it rather than guessed from a sentence, which is why this command corrects what
 `/roadmap` recorded rather than the other way round.
 

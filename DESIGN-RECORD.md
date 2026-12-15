@@ -7842,3 +7842,49 @@ tests pin it, each seen failing with the templates reverted to the commit before
 
 - **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
   as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
+
+## 46. Research answers neutral questions in a context that never sees the entry
+
+Filed as AIW-18. `/feature-plan`'s step 4 handed the planner the roadmap entry and had it research the
+codebase and draft in one context, so the research was done by a reader who already knew what was to be
+built. The issue quotes Dex Horthy of HumanLayer, in *Everything we got wrong about
+Research-Plan-Implement*: good research is all facts, but tell the model what you are building and you get
+opinions; his team hides the ticket from the context that researches. That is the issue's account, taken
+from a transcript in shanraisshan/claude-code-best-practice, and was not checked against the talk.
+
+### 46.1 The rule
+
+**Step 4 is three moves.** The context that read the entry writes questions about the codebase, each
+asking what is and never what should be, naming neither the feature nor its goal. A fresh subagent gets
+those questions and nothing else and returns facts, each cited to a file and line or to command output, and
+says so where the tree cannot answer. The planner drafts from the entry plus the questions and their
+facts, reading for itself only where they leave a gap.
+
+- **Where the project documents itself is always one of the questions**, and the sweep that used to be a
+  bullet of the planner's brief moved with it. What the feature makes untrue there names the feature, so it
+  stays the planner's.
+- **The blocker question stays in the draft's brief** under the tracker answer: *which open issues have to
+  land before this one* names the feature by construction.
+- **A runtime with no subagent answers the questions inline**, and the report says the research saw the
+  entry. The split still costs nothing there, and the report is how a reader knows the facts were not
+  gathered blind.
+- **The planner agent starts from the facts** it is handed, and still researches itself when its brief
+  carries none, since its description lets a host reach it outside `/feature-plan`.
+
+| Rejected | Why not |
+|---|---|
+| **a `researcher.agent.md`** | §4.6: the runtime-neutral sentence reaches any host's subagent mechanism and costs no file, and the brief is three sentences. A file is the step to take if a generic subagent turns out to drift into proposals. |
+| **the planner writes its own questions, then hands them off** | The planner has read the entry before it writes them, which is the same as the command writing them, and it moves the dispatch one layer down for no gain. |
+| **the same split in `/orchestrate`** | Not asked for. Its research is a short read of the files a fix touches, and its issue is usually the bug report itself. |
+
+### 46.2 What it cost
+
+Three raises typed by hand, each with a `§46` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
+`claude/agents/planner.agent.md` 6656 → 7168, and `our-templates` 455680 → 456704. `feature-plan/tracker.md`
+stayed inside its limit. Four new tests pin it, each seen failing with the three templates reverted to the
+commit before (§43).
+
+### 46.3 What is unobserved
+
+- **No plan has been drafted this way yet.** Whether the command's questions stay neutral in practice, and
+  whether a planner briefed with facts reads less of the tree than one that researched itself, is not known.

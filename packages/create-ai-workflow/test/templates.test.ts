@@ -1866,6 +1866,34 @@ describe('documentation is part of the change', () => {
   });
 });
 
+describe('/feature-plan researches in a context that never sees the entry', () => {
+  // §46: research told what is being built comes back with opinions about building it. The questions are
+  // written by the context that read the entry, answered by one that did not, and the draft gets both.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const plan = flat(skillBody('feature-plan'));
+
+  it('the questions ask what is, and name nothing of the feature', () => {
+    assert.match(plan, /\*\*Each asks what is, never what should be\.\*\*/);
+    assert.match(plan, /None names the feature, the change or its goal/);
+  });
+
+  it('the research brief is the questions alone, and running without one is said', () => {
+    assert.match(plan, /Its brief is the questions and nothing else: not the entry, not the draft/);
+    assert.match(plan, /\*\*say in the report that the research saw the entry\*\*/);
+  });
+
+  it('the draft is briefed with the facts, and the planner starts from them', () => {
+    assert.match(plan, /\*\*The questions and their facts, verbatim\.\*\*/);
+    const planner = flat(readTemplate('claude/agents/planner.agent.md'));
+    assert.match(planner, /answered in a context that never saw the feature/);
+    assert.doesNotMatch(planner, /You do your own research rather than delegating it/);
+  });
+
+  it('the blocker question goes to the draft, since it names the feature', () => {
+    assert.match(flat(readTemplate('skills/feature-plan/tracker.md')), /never the research's, since it names the feature/);
+  });
+});
+
 describe('a §-citation names the section it points at', () => {
   // Inserting §7 pushed Verification and Open questions down one. Every citation that carries the section
   // *name* has to move with it — and a citation that does not carry one (`// SMART-CROP-PLAN.md §7.3`,
