@@ -81,6 +81,19 @@ verk edit <n> --plan-file - <<'EOF'
 EOF
 ```
 
+### The area
+
+When the project has areas (`verk areas` lists them with their folders and descriptions) and `verk show <n>
+--json` gives an `area` of null, set it from the plan you wrote: first the folders its phases touch, then the
+area descriptions; when unsure, none, left for triage to set.
+
+```sh
+verk edit <n> --area <name>
+```
+
+If `verk edit <n> --area <name>` fails, say so in the report comment and carry on. An issue that already has an area keeps it. A project that has no areas skips this. An agent never runs
+`verk areas --add` or `verk areas --edit`: the project's owner adds and edits areas.
+
 ## 5. Write the phases
 
 One phase is a change that can land on its own and that its done-when checks. A bug or a small enhancement
@@ -106,9 +119,9 @@ verk phases <n>
 
 ```sh
 verk comment <n> --body-file - <<'EOF'
-<what the plan says in two or three lines, the number of phases, and anything still open>
+<what the plan says in two or three lines, the number of phases, the area set if any, and anything still open>
 EOF
 ```
 
-Never write a secret into a comment. Then stop. Do not change the issue's state, claim it, edit any file in
+The report comment names the area it set, when it set one. Never write a secret into a comment. Then stop. Do not change the issue's state, claim it, edit any file in
 the repository, create a branch, or start the work: the owner reads the plan and starts it.
