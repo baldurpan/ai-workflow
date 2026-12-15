@@ -7843,7 +7843,48 @@ tests pin it, each seen failing with the templates reverted to the commit before
 - **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
   as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
 
-## 46. Research answers neutral questions in a context that never sees the entry
+## 46. An owner check is what only the person can do, and a feature files one list of them
+
+Filed as AIW-16. §21 gave an open §9 item three ends and made **filed** one issue per item, on the bug
+shelf. It worked as designed, and the field report is the pile it built. By 2026-12-15 quotavero had **97
+open owner-check issues**. One feature (#360) had filed 11, and three others four to six each. Most were the
+same few tasks repeated per feature: *read the new words in a browser*, *VoiceOver and contrast pass*, *real
+phone pass*, *print the PDF*, *run the eval*. The owner's verdict was that the workflow was "way too
+thorough on manual testing on different devices", and that browsers could verify about 90% of it. The same
+day they were folded by hand into ten checklist issues. Six evals were run that afternoon with the keys the
+project already kept for them: two passed their bar outright, two failed it and became decisions, and the
+remaining two (one model choice already made, one still running) were left with the owner. That is
+evidence that "waits on the owner" had often meant "nobody ran it".
+
+### 46.1 The rule
+
+- **An item an agent can answer here is not an owner check.** `/feature-close` runs it before putting
+  anything to the user. That covers layout through browser device emulation, keyboard order and focus,
+  contrast, the accessibility tree and live regions, a PDF or print rendered to images, a read of new
+  wording, and an eval whose credentials the project keeps for it. It writes the result into the item as
+  **answered**, saying what emulation could not prove instead of filing that remainder. The tools are the
+  ones `verify.md` names, as for every other command; where it names none the item stays an owner check,
+  so the test *can a tool here answer it* is anchored to something written down rather than to a driver
+  installed for the occasion. A wrong result is a defect in the feature's own code and goes where *What
+  happens to a defect the gate found* sends it: its phase goes back to `blocked`. At the close that has to
+  **stop the retirement** before anything is written, because *Refuse first* has already passed and would
+  otherwise archive a plan with a `blocked` row under a `shipped` history row. Under `--dropped` the row is
+  set back the same way and the retirement continues, since nothing will resume the phase and a `blocked`
+  row is already what that mode archives. Both were review findings on PR #18. §21's
+  examples, *a screen-reader pass* and *a check on a device this project does not drive*, were what produced
+  the pile, so they are gone from the definition. What stays is a judgement only the person can make,
+  their accounts or clicks, a language nobody on the branch reads, or real use over time.
+- **Filed means one issue per feature: a checklist with a box per item.** The destination, the kind and
+  everything else in §21.3 are unchanged. It is still on the bug shelf, never the backlog label, filed as
+  what it is and closed by the person who does the checks, now once every box is ticked or waived.
+
+| Rejected | Why not |
+|---|---|
+| Keep one issue per item and teach a reader to group them | §21.4's point read the other way: the count is what the person sees, and a reader that regroups it is a second store somebody has to maintain |
+| One issue per kind of check across features (all wording reads, all phone passes) | Nothing at the close knows what else is open, and an issue that outlives the features feeding it has no natural close |
+| Drop the device and screen-reader checks entirely | Some are real: a sandboxed frame, a real mail client, a language nobody reads. The test is *can a tool here answer it*, not the kind of check |
+
+## 47. Research answers neutral questions in a context that never sees the entry
 
 Filed as AIW-18. `/feature-plan`'s step 4 handed the planner the roadmap entry and had it research the
 codebase and draft in one context, so the research was done by a reader who already knew what was to be
@@ -7852,7 +7893,7 @@ Research-Plan-Implement*: good research is all facts, but tell the model what yo
 opinions; his team hides the ticket from the context that researches. That is the issue's account, taken
 from a transcript in shanraisshan/claude-code-best-practice, and was not checked against the talk.
 
-### 46.1 The rule
+### 47.1 The rule
 
 **Step 4 is three moves.** The context that read the entry writes questions about the codebase, each
 asking what is and never what should be, naming neither the feature nor its goal. A fresh subagent gets
@@ -7877,14 +7918,15 @@ facts, reading for itself only where they leave a gap.
 | **the planner writes its own questions, then hands them off** | The planner has read the entry before it writes them, which is the same as the command writing them, and it moves the dispatch one layer down for no gain. |
 | **the same split in `/orchestrate`** | Not asked for. Its research is a short read of the files a fix touches, and its issue is usually the bug report itself. |
 
-### 46.2 What it cost
+### 47.2 What it cost
 
-Three raises typed by hand, each with a `§46` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
-`claude/agents/planner.agent.md` 6656 → 7168, and `our-templates` 455680 → 456704. `feature-plan/tracker.md`
+Three raises typed by hand, each with a `§47` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
+`claude/agents/planner.agent.md` 6656 → 7168, and `our-templates` 455680 → 457216, which also holds §46's
+bytes, since that change landed first inside the old ceiling. `feature-plan/tracker.md`
 stayed inside its limit. Four new tests pin it, each seen failing with the three templates reverted to the
 commit before (§43).
 
-### 46.3 What is unobserved
+### 47.3 What is unobserved
 
 - **No plan has been drafted this way yet.** Whether the command's questions stay neutral in practice, and
   whether a planner briefed with facts reads less of the tree than one that researched itself, is not known.
