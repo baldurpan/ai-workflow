@@ -451,7 +451,7 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
 });
 
 describe('a mistake the gates kept catching becomes a rule the user is asked about', () => {
-  // §49: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
+  // §50: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
   const flatten = (text: string) => text.replace(/\s+/g, ' ');
   const workflow = flatten(readTemplate('context/workflow.md'));
@@ -1934,6 +1934,51 @@ describe('/feature-plan researches in a context that never sees the entry', () =
 
   it('the blocker question goes to the draft, since it names the feature', () => {
     assert.match(flat(readTemplate('skills/feature-plan/tracker.md')), /never the research's, since it names the feature/);
+  });
+});
+
+describe('a drafted plan is reviewed in a context that did not write it', () => {
+  // §49: nothing read a plan before code was written against it. The review is an executors.md answer, so a
+  // project can offload it to another model or turn it off; it adds findings and never rewrites the plan.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const plan = flat(skillBody('feature-plan'));
+  const stub = readTemplate('stubs/executors.md');
+
+  it('the answer is an executors.md section, and a file without it reads as none', () => {
+    const headings = sections(stub);
+    assert.ok(headings.includes('Plan review'), 'a section, so an update reports it as missing');
+    assert.ok(headings.indexOf('Plan review') > headings.indexOf('Reviewer'), 'beside the reviewer');
+    assert.match(flat(stub), /A file without this section reads as \*none\*/);
+    assert.match(plan, /\*\*No section reads as none\*\*/);
+    const notes = flat(readTemplate('context/executors.notes.md'));
+    assert.match(notes, /## Plan review .*There is no in-host answer/);
+    assert.match(notes, /\*\*None — `\/feature-plan` writes its draft unreviewed\.\*\*/);
+  });
+
+  it('the reviewer gets the draft and nothing else from the run, and only adds findings', () => {
+    assert.match(plan, /brief the reviewer with that path and nothing else from this run: not the entry, not the questions or their facts/);
+    assert.match(plan, /\*\*It adds findings and never rewrites\*\*: no redrafted phase, no new decision, no plan text/);
+    assert.match(flat(stub), /\*\*adds findings, never plan text\*\*/);
+  });
+
+  it('a review that never read the draft is reported as none', () => {
+    // Review of #21: an offloaded reader scoped to the repository may not reach a draft outside it, and
+    // would return findings guessed from the code. The reply proves the read, or the plan went unreviewed.
+    assert.match(plan, /An executor recorded as needing content inline gets the draft in the brief/);
+    assert.match(plan, /\*\*Its reply first lists the draft's phases by number and title\*\*; one that does not match read nothing, and the plan went unreviewed/);
+  });
+
+  it('the command takes or rejects each finding, and the report says what became of it', () => {
+    assert.match(plan, /\*\*Take or reject each finding yourself\.\*\*/);
+    assert.match(plan, /one that moves a `Files:` line or a phase runs the slice check again/);
+    assert.match(plan, /\*\*The report lists every finding and what became of it\*\*/);
+    assert.match(plan, /who reviewed the draft and what became of each finding/);
+    const review = plan.indexOf('Have the draft reviewed, before you measure');
+    assert.ok(review > plan.indexOf('Check the slice, before you measure') && review < plan.indexOf('### 5. Measure'));
+  });
+
+  it('/onboard asks for it', () => {
+    assert.match(flat(skillBody('onboard')), /\*\*Then ask who reviews a plan\*\* before `\/feature-plan` writes it/);
   });
 });
 

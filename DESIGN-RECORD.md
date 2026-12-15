@@ -8003,7 +8003,78 @@ reply they need, the documentation question carries its sweep, and the subagent 
 one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
 `/feature-plan` delegates research and the draft to one planner, and now says the research left it.
 
-## 49. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
+## 49. A drafted plan is reviewed in a context that did not write it
+
+Filed as AIW-19. Gate 2 reviews code, and nothing read a plan before code was written against it, so a
+wrong §3 decision, or a phase built on a misread of the codebase, was found only once it had been
+implemented. The issue asks for an optional review between drafting and implementing, by a fresh context or
+by another model where `executors.md` names one, that may only add findings, with the planner or the owner
+taking or rejecting each. It cites shanraisshan/claude-code-best-practice: the cross-model workflow's
+*Adds to the plan — never rewrites original phases*, and Boris Cherny's tip that separate, uncorrelated
+contexts find each other's bugs. Both are taken from the issue and were not read for this.
+
+### 49.1 The rule
+
+**Who reviews a plan is a new `executors.md` section, *Plan review*,** beside *Reviewer*: a fresh subagent,
+an external executor, or none. **There is no in-host answer**, because the context that drafted the plan
+reading it again is the correlation the review is there to break. The stub ships the subagent, falling back
+to none where the runtime has no subagent; **a file without the section reads as *none***, so an install
+updated past it plans as before until `/onboard` writes it. Being a `##` section, `stubGaps` names it under
+**Next** on update, which is how an existing install hears of it (§45's path). `/onboard`'s Step 3 asks it
+after the reviewer, and recommends an external executor where it is another model.
+
+**`/feature-plan` runs it at the end of step 4**, after the slice check and before the budget is measured,
+as *Have the draft reviewed, before you measure*:
+
+- **The reviewer is briefed with the draft's path and nothing else from the run**: not the entry, not the
+  research questions or their facts, not the planner's report. The plan itself says what is being built; the
+  point is that the reviewer reads the code for itself rather than through the facts the draft rests on.
+  The draft is the file step 5 already wrote outside `context/` to measure, written earlier.
+- **It checks the plan against the code as it stands** — claims about the codebase, each phase's `Files:`
+  and `Depends on`, a §3 decision the tree contradicts, work no phase carries — and returns findings, each
+  cited to a file and line or command output.
+- **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text.
+- **The command takes or rejects each finding.** A finding taken is the command's own edit, and one that
+  moves a `Files:` line or a phase runs the slice check again. A rejection keeps its reason. One only a
+  person can settle goes into §9 as one that needs a person, where `/feature-close` will find it (§46).
+- **The report lists every finding and what became of it**, or says the plan went unreviewed and why, so
+  the owner reads the rejections and can overrule one before `/feature-implement` runs.
+
+| Rejected | Why not |
+|---|---|
+| **a command of its own, between `/feature-plan` and `/feature-implement`** | A plan already written is one somebody keeps (`/feature-plan` step 5's reason for measuring before the write), and under the tracker answer a taken finding would be a second body write. Inside `/feature-plan` the findings land in the draft before it exists anywhere, and the budget is measured on what they made it. |
+| **a check at the start of `/feature-implement`** | It would need a record of whether a plan was reviewed, which is a status nothing holds and `workflow.md`'s one vocabulary per tier leaves no room for, and it would put a planning question in front of a coder. |
+| **the Gate 2 reviewer, briefed differently** | `reviewer.agent.md` and the external reviewers a host offers are built around a diff, and a project could not turn the plan review off without turning off Gate 2. |
+| **the reviewer edits the plan** | The issue's own condition. Two writers of one plan is the disagreement the ledger rules exist to prevent, and an edit carries no reason a rejection could be weighed against. |
+| **an in-host answer** | It is the drafting context judging its own draft, which costs a pass and buys none of the independence. |
+| **shipping it on in a file without the section** | §45: an update must not change what an install does before `/onboard` has asked. |
+
+### 49.2 What it cost
+
+Four raises typed by hand, each with a `§49` `why`: `skills/feature-plan/SKILL.md` 17920 → 19456,
+`stubs/executors.md` 4608 → 5120, `context/executors.notes.md` 5632 → 7168, and `our-templates`
+460288 → 464384. `skills/onboard/SKILL.md` holds its paragraph inside §45's 58880, with 13 bytes to spare.
+`executors.md` is read at every dispatch, so its section is three sentences and the alternatives live in the
+notes. One new test block pins it, its four tests seen failing with the templates reverted (§43).
+
+### 49.3 What is unobserved
+
+- **No plan has been reviewed this way yet.** Whether a fresh subagent handed only a path finds what the
+  planner missed, rather than restating the plan's own claims, and whether the command rejects findings it
+  should take, is not known.
+
+### 49.4 What review of the pull request corrected
+
+The code reviewer on #21 (`verk-dude`, on `2f0fbba`): the brief is the draft's path, the draft sits outside
+`context/` and often outside the checkout, and an offloaded reader scoped to the repository may not reach
+it. `/onboard`'s read test proves a read inside the repository, not of that path, so the likely failure is a
+reply with findings guessed from the code, reported as a review. An executor recorded as needing content
+inline now gets the draft in its brief, and **the reply first lists the draft's phases by number and
+title**: one that does not match read nothing, and the plan is reported as unreviewed. Moving the draft
+inside the working tree was not done, since step 5 and the *never write outside `context/`* rule already
+pull against each other there. One test pins it, seen failing before the fix.
+
+## 50. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
 
 Filed as AIW-20. A blocking item the loopback fixed had, by §12's table, *nowhere* as its record: "there is
 nothing left to record". That is true of the defect and false of the mistake. The next feature made the
@@ -8011,7 +8082,7 @@ same one, and the gate caught it again or missed it. The issue cites Thariq Shih
 *Gotchas* section, built from the model's failures over time, is its highest-signal content, and Compound
 Engineering's `/ce-compound`. Both are taken from the issue's description; neither was read.
 
-### 49.1 The rule
+### 50.1 The rule
 
 - **The record: one line per loop**, `Loopback: <feature> Gate <n>: <kind>` (`-` for `/orchestrate`), in
   Gate 1's record on the commit that carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
@@ -8050,14 +8121,14 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
 | **write the line, and let the user revert it** | The issue rules it out, and so does `stack.md` being the project's: a rule the owner never read binds every later brief. |
 | **look back through the archived plans** | No command reads `context/archive/` (§21.1), and the tracker answer has no archive file. Commit messages reach every answer and every machine. |
 
-### 49.2 What it cost
+### 50.2 What it cost
 
 `context/workflow.md` 28397 → 28795, inside a raised limit of 29184; the always-loaded ceiling 31744 →
 32256. `skills/feature-close/SKILL.md` 20968 → 22489 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
 (6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26688 (26624 → 27136), and `our-templates`
-460288 → 462848. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §49.
+460288 → 462848. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §50.
 
-### 49.3 What is unobserved
+### 50.3 What is unobserved
 
 - **No loop has written a line yet**, so whether a kind named in plain words matches across features, and
   whether a person committing by hand keeps the line, is untested.
@@ -8065,9 +8136,9 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   GitHub's default does; a repository that rewrites the body loses the cross-feature half, and the
   within-feature half still works from the branch.
 
-### 49.4 What review of the pull request corrected
+### 50.4 What review of the pull request corrected
 
-The code reviewer on the first commit, all four fixed in the rule and in 49.1 above:
+The code reviewer on the first commit, all four fixed in the rule and in 50.1 above:
 
 - **This feature's lines could not be told apart under the shipped git answer.** The repetition test read
   "this branch" against "the default branch", and under *the main working tree* every phase lands on the
