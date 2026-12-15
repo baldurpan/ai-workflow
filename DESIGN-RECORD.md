@@ -8479,3 +8479,12 @@ verification* copied back into `workflow.md`.
   assumption §17.2 and §52.4 make about a file a body names, and no better observed.
 - **199 is still at the top of the range**, and the pair's remaining rules are not branches. What lowers it
   next is fewer words, not another move.
+
+### 53.5 What review of the pull request corrected
+
+The code reviewer on the first commit: `context/README.md`'s *Ownership* table still listed `workflow.md`
+as tool-owned without `gates.md`, although the install table above it and `/onboard`'s *Never touch a
+tool-owned file* had both gained it. A reader of that file could not tell that `update` replaces
+`gates.md`. It is in the cell now. The reviewer also asked whether any file outside the diff still cites a
+moved section in `workflow.md`; a search of every shipped template for the moved titles beside a
+`workflow.md` link found none.

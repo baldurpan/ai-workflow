@@ -75,7 +75,7 @@ hash, `update` walks that manifest, and a project-owned file is not in it — so
 
 | Tool-owned — replaced on `update` | Project-owned — unreachable by the updater |
 |---|---|
-| `README.md`, `workflow.md`, `plan-template*.md`, every `*.notes.md`, `roles/` | `stack.md`, `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md` |
+| `README.md`, `workflow.md`, `gates.md`, `plan-template*.md`, every `*.notes.md`, `roles/` | `stack.md`, `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md` |
 | the skill and agent trees, the `AGENTS.md` block | `roadmap.md`, `history.md` |
 | `standards/` while it is ours and unmodified | `drafts/`, `plans/`, `archive/`, `notes.md`, `CLAUDE.md` |
 
