@@ -3590,6 +3590,17 @@ describe('a question the plan could not settle has an end at close', () => {
     assert.match(close, /not written up as a defect/i);
   });
 
+  it('what an agent can run is answered at the close, and a feature files one checklist', () => {
+    // §46: one issue per item built a pile of 97 in one repository, most of them checks a browser, the
+    // accessibility tree or the project's own eval keys answered the day somebody ran them.
+    assert.match(close, /Run what you can before you ask/, 'the agent runs its checks first');
+    assert.match(close, /browser device emulation/i, 'and the browser is named as the tool');
+    assert.doesNotMatch(close, /a check on a device this project does not drive/i, 'the old example is gone');
+    assert.match(close, /One issue per feature, never one per item/, 'filed is one list per feature');
+    assert.match(close, /once every box is ticked or waived/i, 'and it closes when the list is done');
+    assert.match(flat(workflow), /An item an agent can answer with the browsers and tools it has here is not one/);
+  });
+
   it('a project that files bugs nowhere gets two ends, not an invented store', () => {
     assert.match(close, /two ends rather than three/i);
     assert.match(close, /not invent a store/i);

@@ -415,7 +415,8 @@ whatever it makes untrue in the documentation is fixed by it.
 
 **What is still open at the retirement is an owner check** — an item no gate can close, because it needs a
 person. **It is not a defect**, and it is not a backlog entry: nothing is known to be wrong, and nobody who
-could say has looked.
+could say has looked. **An item an agent can answer with the browsers and tools it has here is not one**:
+the agent runs it, and only what needs the person themselves is left.
 
 > **Every one of them gets an end before `/feature-close` writes anything** — answered, filed or waived,
 > picked by the user item by item. A feature never retires with its open questions archived into a document
