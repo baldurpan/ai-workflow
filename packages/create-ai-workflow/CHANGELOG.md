@@ -1,5 +1,19 @@
 # @baldurpan/create-ai-workflow
 
+## 0.35.0
+
+### Minor Changes
+
+- b31d26b: How the gates run, and what happens to a defect they find, move out of `context/workflow.md` into a new `context/gates.md`, which only `/feature-implement`, `/orchestrate`, `/release` and `/feature-close` read. The other six commands start from 199 instructions instead of 274; `update` installs the new file and replaces `workflow.md` as usual.
+- b550715: `/feature-plan` now researches in two steps: it writes neutral questions about the codebase from the entry, a fresh subagent that never sees the entry answers them with cited facts, and the planner drafts from the entry plus those facts.
+- e3121f9: `/feature-close` now runs the open-question checks an agent can answer itself (layout through browser emulation, keyboard, contrast, the accessibility tree, rendered PDFs, wording, evals) before asking, and files what still needs a person as one checklist issue per feature instead of one issue per item.
+- b2163f4: `/feature-plan` can have its drafted plan checked against the code by a fresh subagent or another model before it writes the plan; the reviewer only adds findings, and the command takes or rejects each in its report. Who reviews is a new *Plan review* section in `context/executors.md`, which `/onboard` asks about; an install without it plans unreviewed, as before.
+- 774ee46: Each gate loopback now leaves a `Loopback:` line on its commit, and `/feature-close` proposes a one-line rule for any mistake the gates caught more than once, for `context/stack.md`'s *Conventions* or a standard, written only if you accept it. The reviewer now holds a change to `stack.md`'s *Conventions*.
+- 009dc6b: `/feature-implement` and `/feature-plan` read less on every run: what only some runs need — activating a feature, `--all`, a failed gate, a release note per phase, the review's non-blocking findings, ranking the backlog, re-planning, a prototype, a worktree per feature — now sits in files beside each skill and is read only where it applies. Nothing about what either command does has changed.
+- 692e4d9: In Claude Code, `/feature-plan` can now only write under `context/` and `/prototype` only under `prototypes/`: a hook the skill registers refuses any other file edit in the repository until another command is typed. It ships as `.claude/hooks/skill-write-guard.sh`; other hosts keep the rule as prose.
+- 707807f: `/feature-close` and `/orchestrate` read less on every run: `--release`, `--dropped`, the push, the owner checks and `--pr` now sit in files beside the skill and are read only where they apply. `/onboard`'s steps 2 to 5 and 7 to 9 each sit in a file read when that step is reached. Nothing about what any command does has changed.
+- 6aa1de0: `/feature-plan` now requires phase 1 of a plan to be a thin slice through every layer the feature touches, exercisable end to end, with later phases widening it. It checks the drafted phases before writing the plan and redrafts a split by layer; a phase that has to be one layer says why in a *One layer:* clause, and the report gives the check's result.
+
 ## 0.34.0
 
 ### Minor Changes
