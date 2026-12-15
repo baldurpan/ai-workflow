@@ -35,40 +35,15 @@ Read `context/roadmap.md`.
 
 **With a name:** take that entry. If none matches, say which names exist and stop.
 
-**With no argument:** rank the `pending` entries and **ask which to plan**, using your runtime's question
-mechanism if it has one, or a plain numbered question if it does not. Writing a plan is a commitment and
-takes real work to produce; silently taking the top entry makes that decision on the user's behalf, badly,
-whenever the backlog order is stale.
-
-**Ranking**, in priority order:
-
-1. **Has a draft** — the entry's **Doc** names a document in `context/drafts/`. Half-researched is better
-   and cheaper. This dominates: an entry with real notes beats a one-line entry almost regardless.
-2. **Unblocked by what just shipped** — it builds on something with a `context/history.md` row, so the
-   ground under it is settled rather than hypothetical.
-3. **Smaller first** — `small`, then `medium`, then `large`. A plan that can be executed beats one that
-   gets admired.
-4. **Backlog order** — ties break by position in the file.
-
-Offer the top four, **best first**, each with a one-line reason drawn from the ranking — say *why* it is
-ranked there, not just what it is. Leave room for the user to name something else.
-
-Special cases, where asking is noise rather than help:
-
-- **Exactly one `pending` entry** — state it and proceed. A one-option question is not a choice.
-- **No `pending` entries** — say the backlog is empty and name `/roadmap "some idea"`. Do not invent one.
+**With no argument:** read [`rank.md`](rank.md) beside this file — it ranks the `pending` entries and asks
+which to plan, since taking the top one silently decides for the user.
 
 **State which entry you picked and why, in one line, before doing anything else.**
 
 ### 2. Already planned? Start a conversation, not a refusal
 
-If the entry's **Doc** already points into `context/plans/`, say so, show the plan, and ask whether to
-iterate on it.
-
-- **Every phase `not started`** → iterate freely.
-- **Any phase `in progress`, `blocked` or `done`** → **warn first, and get an answer before writing.**
-  Rewriting a plan under work that already happened is the "ledger disagrees with the repo" hazard arriving
-  by a new route. Name which phases have moved.
+An entry whose **Doc** already points into `context/plans/` has a plan: read [`replan.md`](replan.md)
+beside this file before writing anything, for when to iterate and when to warn first.
 
 ### 3. Decide the document
 
@@ -115,10 +90,8 @@ planner's own default shape:
 - The roadmap entry verbatim, and the full content of its draft if there was one.
 - **The questions and their facts, verbatim.** A gap they leave is read and cited by the planner, not
   assumed.
-- **If `prototypes/<NAME>/` exists at the repository root**, its `NOTES.md` and the mockups beside it. A
-  sketch someone has already looked at settles a design question that a paragraph would only argue. Carry
-  what it settled into §4 Design and cite the folder; treat anything it marked invented as a proposal, not
-  a fact. **No folder, no step** — this is a conditional read, not a prerequisite.
+- **If `prototypes/<NAME>/` exists at the repository root**, what [`prototype.md`](prototype.md) beside
+  this file says goes in the brief from it.
 - **The full section list from `context/plan-template.md`, stated as required output**, in order, with the
   ledger's exact column set. A general-purpose planner will otherwise emit implementation-steps-and-
   acceptance-criteria — a per-phase artifact, not a plan — and you will throw it away.
@@ -200,12 +173,8 @@ there in step 6, or thrown away — and **say the number in the report.**
 a failed one leaves the research with nowhere to go, and in the tree a plan that is already on disk is a
 plan somebody will keep rather than split.
 
-**If that section is not there** — an install from before it shipped — **name the gap, do not invent a
-number.** Say the budget is not recorded, name `/onboard`, and write the plan. Inventing a ceiling
-mid-run would write policy nobody chose, and refusing to plan over a missing answer would be worse: the
-same rule this workflow applies to a path [`context/release.md`](../../../context/release.md) does not
-cover. `check` carries its own fallback and says when it used it, so an oversized plan is still reported in
-that install.
+**If that section is not there** — an install from before it shipped — read [`no-budget.md`](no-budget.md)
+beside this file, and write the plan without a number of your own.
 
 **It is not *does this fit*. It is *does it fit with room for the rows still to be written*.** The ledger
 is edited for the feature's whole life: every row opens to `in progress` and then closes with a sha and
@@ -251,25 +220,15 @@ what fixes the now-dead `drafts/` link, so do it together.
 **Leave the marker alone unless `--activate` was given.** `pending` with a `plans/` document is the correct
 state for a planned-but-not-started feature.
 
-**With `--activate`:** check the one-active-feature rule in
-[`context/workflow.md`](../../../context/workflow.md) first. If another entry holds the slot, **write the
-plan, skip the activation, and name the feature that holds it.** The plan is valuable and harmless on its
-own; discarding it over a marker would undo the point of the split.
+**With `--activate`**, read [`activate.md`](activate.md) beside this file before setting the marker.
 
 ### 8. The plan and its entry travel together
 
 They are one change: the entry's **Doc** field points at the document, and `check` reports a dead link if
 the entry exists where the plan does not. Never leave one behind.
 
-**Under [`git.md`](../../../context/git.md)'s worktree answer that ordering is load-bearing.** A worktree
-branches from a ref, and it carries only what that ref already holds — so the plan has to be committed, and
-pushed if the configured source ref is a remote one, **before the worktree exists.** Plan first, land it on
-the default branch, then create the tree. A worktree made too early gets an entry whose **Doc** points at
-nothing, and `check` inside that tree is red from its first run.
-
-This is the one place the ordering is not obvious: everywhere else in this workflow a document and the work
-it describes land together, and here the document has to land *first*, in a different tree from the one that
-will use it.
+**Under [`git.md`](../../../context/git.md)'s worktree answer the plan lands first**, before the tree that
+will use it exists: read [`worktree.md`](worktree.md) beside this file.
 
 ### 9. Report and stop
 

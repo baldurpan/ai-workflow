@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   type Budget,
+  instructionsIn,
+  instructionsOf,
   lock,
   ourTemplates,
   readBudget,
   readSets,
   recordSections,
   sizeOf,
+  skillFiles,
   totalOf,
 } from '../scripts/budget.ts';
 
@@ -80,7 +83,11 @@ describe('a limit names the decision behind it', () => {
     assert.ok(sections.size > 50, `found ${sections.size}`);
   });
 
-  for (const [name, entry] of [...Object.entries(budget.files), ...Object.entries(budget.ceilings)]) {
+  for (const [name, entry] of [
+    ...Object.entries(budget.files),
+    ...Object.entries(budget.ceilings),
+    ['instructions', budget.instructions] as const,
+  ]) {
     it(name, () => {
       const section = cited(entry.why);
       assert.ok(section !== undefined, `${name}'s \`why\` names no § of DESIGN-RECORD.md: "${entry.why}"`);
@@ -136,4 +143,65 @@ describe('what a command loads is derived from what it links', () => {
       assert.ok(totalOf(files) >= floor, `${command} is below the floor, which cannot happen`);
     }
   });
+});
+
+describe('how instructions are counted', () => {
+  // §52. One way, every time, so that two counts compare. A sentence of reasoning counts the same as a
+  // sentence of command — both are read, and telling them apart is not something a test can do.
+  it('one per sentence of prose', () => {
+    assert.equal(instructionsOf('Read the file. Then stop! Is it there?\n'), 3);
+    assert.equal(instructionsOf('A path like `a.b` or §6.2 is not a sentence break.\n'), 1);
+  });
+
+  it('one per list item and per table row, with or without a full stop', () => {
+    assert.equal(instructionsOf('- first\n- second. And more\n  wrapped.\n'), 3);
+    assert.equal(instructionsOf('| A | B |\n|---|---|\n| one | two |\n| three | four |\n'), 3);
+  });
+
+  it('frontmatter, headings and code are not instructions', () => {
+    const text = '---\nname: x\ndescription: "One. Two."\n---\n\n# Title\n\n## 1. Step\n\n```\nrun this. and this.\n```\n\nDo it.\n';
+    assert.equal(instructionsOf(text), 1);
+  });
+});
+
+describe('every skill body is under the instruction budget, or only falls toward it', () => {
+  // §52. The body is what every invocation reads; a file beside it loads only where its branch applies,
+  // and the report prints those so a heavy branch is in view. Dex Horthy puts the point past which
+  // attention to instructions degrades at 150–200, so a body stays at or under 150.
+  const { limit, slack, over } = budget.instructions;
+
+  for (const { command, body } of skillFiles()) {
+    it(command, () => {
+      const count = instructionsIn(body);
+      const allowed = over[body] ?? limit;
+      assert.ok(
+        count <= allowed,
+        `${body} has ${count} instructions against ${allowed}. Move a branch — what only some invocations ` +
+          'act on — into a file beside the body that it names and says when to read (§52), or say it in ' +
+          'fewer sentences.',
+      );
+    });
+  }
+
+  it('the list of bodies over it only shrinks', () => {
+    // The three that were over when the budget was set. A body may leave this list; none may join it.
+    const was = ['skills/feature-close/SKILL.md', 'skills/onboard/SKILL.md', 'skills/orchestrate/SKILL.md'];
+    for (const rel of Object.keys(over)) assert.ok(was.includes(rel), `${rel} joined the over list`);
+  });
+
+  for (const [rel, recorded] of Object.entries(over)) {
+    it(`${rel} is still over, and a cut is locked in`, () => {
+      const count = instructionsIn(rel);
+      assert.ok(recorded > limit, `${rel} is recorded at ${recorded}, which is not over ${limit} — remove it`);
+      assert.ok(
+        count > limit,
+        `${rel} is down to ${count}, under ${limit}. Run \`npm run budget:relock\` to take it off the list.`,
+      );
+      assert.ok(
+        count > recorded - slack,
+        `${rel} is ${recorded - count} instructions under its recorded ${recorded}. Run ` +
+          '`npm run budget:relock` and commit the lower number with the change that earned it.',
+      );
+    });
+  }
 });

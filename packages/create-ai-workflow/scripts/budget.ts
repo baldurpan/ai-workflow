@@ -1,7 +1,8 @@
 /**
  * The prose budget — DESIGN-RECORD §24.5.
  *
- *   npm run budget:report   what every command loads, and every file against its limit
+ *   npm run budget:report   what every command loads, every file against its limit, and every skill's
+ *                           instructions against §52's
  *   npm run budget:relock   write back the limits that have fallen, and only those
  *
  * `--relock` lowers a limit and can never raise one. A raise is typed by hand, with a `why` naming the
@@ -26,6 +27,12 @@ export interface Budget {
   note: string;
   slack: number;
   ceilings: Record<string, Entry & { files?: string[] }>;
+  /**
+   * §52: a limit on what every invocation of a command reads of its own instructions — the skill's body.
+   * `over` holds the bodies that were past it when it was set, each at its count then: those may only
+   * fall, and leave the list once they are under.
+   */
+  instructions: Entry & { slack: number; over: Record<string, number> };
   files: Record<string, Entry>;
 }
 
@@ -87,6 +94,57 @@ export function readSets(): { command: string; files: string[] }[] {
 export const totalOf = (files: readonly string[]): number =>
   files.reduce((sum, rel) => sum + sizeOf(rel), 0);
 
+/**
+ * How many instructions a markdown file puts in front of a model — DESIGN-RECORD §52. One per sentence of
+ * prose, one per list item and one per table row, with the frontmatter, headings, code fences and a
+ * table's separator line left out. A sentence of reasoning counts as much as a sentence of command: both
+ * compete for the same attention, and telling them apart is a judgement a test cannot make. So this is
+ * an upper bound on the instructions in the sense Dex Horthy used, measured the same way every time.
+ */
+export function instructionsOf(text: string): number {
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^```[\s\S]*?^```$/gm, '');
+  const units: string[] = [];
+  for (const block of body.split(/\n\s*\n/)) {
+    let unit: string[] = [];
+    const flush = (): void => {
+      if (unit.length > 0) units.push(unit.join(' '));
+      unit = [];
+    };
+    for (const line of block.split('\n')) {
+      if (/^#{1,6} /.test(line)) flush();
+      else if (/^\s*\|/.test(line)) {
+        flush();
+        if (!/^\s*\|[\s:|-]+\|\s*$/.test(line)) units.push(line);
+      } else if (/^\s*(?:[-*]|\d+\.) /.test(line)) {
+        flush();
+        unit.push(line);
+      } else unit.push(line);
+    }
+    flush();
+  }
+  return units.reduce((sum, unit) => {
+    const sentences = unit
+      .replace(/`[^`]*`/g, 'code')
+      .split(/[.!?](?=["*)_]*(?:\s|$))/)
+      .filter((s) => /[A-Za-z]/.test(s));
+    return sum + Math.max(sentences.length, /[A-Za-z]/.test(unit) ? 1 : 0);
+  }, 0);
+}
+
+export const instructionsIn = (rel: string): number =>
+  instructionsOf(readFileSync(path.join(templatesDir, rel), 'utf8'));
+
+/** Every skill's files, the body first: what each command can load, and which of it loads every time. */
+export function skillFiles(): { command: string; body: string; branches: string[] }[] {
+  return readdirSync(path.join(templatesDir, 'skills'))
+    .sort()
+    .map((name) => ({
+      command: `/${name}`,
+      body: `skills/${name}/SKILL.md`,
+      branches: ourTemplates().filter((rel) => rel.startsWith(`skills/${name}/`) && !rel.endsWith('/SKILL.md')),
+    }));
+}
+
 function report(): void {
   const budget = readBudget();
   const rows = ourTemplates().map((rel) => ({
@@ -107,6 +165,19 @@ function report(): void {
   console.log(
     `\nalways loaded: ${totalOf(budget.ceilings['always-loaded']?.files ?? [])}` +
       `  ·  our templates: ${totalOf(ourTemplates())} across ${ourTemplates().length} files`,
+  );
+  const { limit, over } = budget.instructions;
+  console.log(`\ninstructions — every body against ${limit}; a branch file loads only where its branch applies:\n`);
+  for (const { command, body, branches } of skillFiles()) {
+    const count = instructionsIn(body);
+    const mark = count > limit ? `  OVER, may not pass ${over[body] ?? limit}` : '';
+    console.log(`${command.padEnd(20)} ${String(count).padStart(5)}${mark}`);
+    for (const rel of branches) {
+      console.log(`  ${path.basename(rel).padEnd(18)} ${String(instructionsIn(rel)).padStart(5)}`);
+    }
+  }
+  console.log(
+    `\nalways loaded: ${budget.ceilings['always-loaded']?.files?.reduce((n, rel) => n + instructionsIn(rel), 0)} instructions`,
   );
 }
 
@@ -145,6 +216,18 @@ function relock(): void {
     if (size <= all.limit && lock(size) < all.limit) {
       lowered.push(`our-templates ${all.limit} → ${lock(size)}`);
       all.limit = lock(size);
+    }
+  }
+  const instructions = budget.instructions;
+  for (const [rel, recorded] of Object.entries(instructions.over)) {
+    const count = instructionsIn(rel);
+    if (count > recorded) refused.push(`${rel} has ${count} instructions, ${count - recorded} past its ${recorded}`);
+    else if (count <= instructions.limit) {
+      lowered.push(`${rel} is under ${instructions.limit} instructions at ${count}, and leaves the over list`);
+      delete instructions.over[rel];
+    } else if (count < recorded) {
+      lowered.push(`${rel} ${recorded} → ${count} instructions`);
+      instructions.over[rel] = count;
     }
   }
   budget.files = Object.fromEntries(Object.entries(budget.files).sort(([a], [b]) => a.localeCompare(b)));
