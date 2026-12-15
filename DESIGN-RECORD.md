@@ -8341,13 +8341,15 @@ tests pin it between the slice check and the measurement. What this change had a
 at 158, so four more branches moved, `prototype.md`, `no-budget.md`, `activate.md` and `worktree.md`, and
 the pointers of the first two were cut to one sentence each. `/onboard`'s entry on the over list is its count
 on the merged tree, 498, since that is the day the list was set. §50 (AIW-22) merged after it and took the
-next number, so this section is §52. Its edits to `/feature-plan` touched nothing that moved, and added
+next number, so this section was §51. Its edits to `/feature-plan` touched nothing that moved, and added
 one instruction: 178 at the merge, 146 after it.
 
 §51 (AIW-20) merged next and took that number too, so this section is §52. It added a sentence to the
 loopback paragraph, which this change had moved, so the sentence went into `loopback.md` and the body's
 pointer names the `Loopback:` line; its edits to `/feature-close` and `/orchestrate` changed their counts
-on the over list, which are recorded at the merged tree's. Four content pins were pointed at the files their sentences moved to. The new tests were
+on the over list, which are recorded at the merged tree's.
+
+Four content pins were pointed at the files their sentences moved to. The new tests were
 each seen failing with their rule broken (§43): twenty sentences added to `/feature-plan`'s body, a moved
 sentence copied back, a pointer dropped, a fourth body added to the over list, a recorded count raised past
 the slack, and the counter left counting code.
@@ -8371,3 +8373,7 @@ holds the slot. Read as written, `/feature-implement "x"` with `y` active skippe
 the one-active-feature stop and the marker. The condition is now the resolved feature not being `active`,
 in the body and in `activate.md`'s opening line, and the content test quotes it. PLAN.md's test counts,
 which the edited sentence carried, were brought up to date.
+
+The same reviewer, after the third merge: renumbering this section from §51 to §52 rewrote every `§51`
+in it, including the one in §52.3 that said what the section was called after AIW-22's merge. That
+sentence is history and says §51 again, so the two renumberings read in order.
