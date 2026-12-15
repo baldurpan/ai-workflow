@@ -146,7 +146,7 @@ describe('what a command loads is derived from what it links', () => {
 });
 
 describe('how instructions are counted', () => {
-  // §49. One way, every time, so that two counts compare. A sentence of reasoning counts the same as a
+  // §50. One way, every time, so that two counts compare. A sentence of reasoning counts the same as a
   // sentence of command — both are read, and telling them apart is not something a test can do.
   it('one per sentence of prose', () => {
     assert.equal(instructionsOf('Read the file. Then stop! Is it there?\n'), 3);
@@ -165,7 +165,7 @@ describe('how instructions are counted', () => {
 });
 
 describe('every skill body is under the instruction budget, or only falls toward it', () => {
-  // §49. The body is what every invocation reads; a file beside it loads only where its branch applies,
+  // §50. The body is what every invocation reads; a file beside it loads only where its branch applies,
   // and the report prints those so a heavy branch is in view. Dex Horthy puts the point past which
   // attention to instructions degrades at 150–200, so a body stays at or under 150.
   const { limit, slack, over } = budget.instructions;
@@ -177,7 +177,7 @@ describe('every skill body is under the instruction budget, or only falls toward
       assert.ok(
         count <= allowed,
         `${body} has ${count} instructions against ${allowed}. Move a branch — what only some invocations ` +
-          'act on — into a file beside the body that it names and says when to read (§49), or say it in ' +
+          'act on — into a file beside the body that it names and says when to read (§50), or say it in ' +
           'fewer sentences.',
       );
     });

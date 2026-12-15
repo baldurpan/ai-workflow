@@ -8003,7 +8003,78 @@ reply they need, the documentation question carries its sweep, and the subagent 
 one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
 `/feature-plan` delegates research and the draft to one planner, and now says the research left it.
 
-## 49. A skill's body stays under an instruction budget, and its branches load only where they apply
+## 49. A drafted plan is reviewed in a context that did not write it
+
+Filed as AIW-19. Gate 2 reviews code, and nothing read a plan before code was written against it, so a
+wrong §3 decision, or a phase built on a misread of the codebase, was found only once it had been
+implemented. The issue asks for an optional review between drafting and implementing, by a fresh context or
+by another model where `executors.md` names one, that may only add findings, with the planner or the owner
+taking or rejecting each. It cites shanraisshan/claude-code-best-practice: the cross-model workflow's
+*Adds to the plan — never rewrites original phases*, and Boris Cherny's tip that separate, uncorrelated
+contexts find each other's bugs. Both are taken from the issue and were not read for this.
+
+### 49.1 The rule
+
+**Who reviews a plan is a new `executors.md` section, *Plan review*,** beside *Reviewer*: a fresh subagent,
+an external executor, or none. **There is no in-host answer**, because the context that drafted the plan
+reading it again is the correlation the review is there to break. The stub ships the subagent, falling back
+to none where the runtime has no subagent; **a file without the section reads as *none***, so an install
+updated past it plans as before until `/onboard` writes it. Being a `##` section, `stubGaps` names it under
+**Next** on update, which is how an existing install hears of it (§45's path). `/onboard`'s Step 3 asks it
+after the reviewer, and recommends an external executor where it is another model.
+
+**`/feature-plan` runs it at the end of step 4**, after the slice check and before the budget is measured,
+as *Have the draft reviewed, before you measure*:
+
+- **The reviewer is briefed with the draft's path and nothing else from the run**: not the entry, not the
+  research questions or their facts, not the planner's report. The plan itself says what is being built; the
+  point is that the reviewer reads the code for itself rather than through the facts the draft rests on.
+  The draft is the file step 5 already wrote outside `context/` to measure, written earlier.
+- **It checks the plan against the code as it stands** — claims about the codebase, each phase's `Files:`
+  and `Depends on`, a §3 decision the tree contradicts, work no phase carries — and returns findings, each
+  cited to a file and line or command output.
+- **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text.
+- **The command takes or rejects each finding.** A finding taken is the command's own edit, and one that
+  moves a `Files:` line or a phase runs the slice check again. A rejection keeps its reason. One only a
+  person can settle goes into §9 as one that needs a person, where `/feature-close` will find it (§46).
+- **The report lists every finding and what became of it**, or says the plan went unreviewed and why, so
+  the owner reads the rejections and can overrule one before `/feature-implement` runs.
+
+| Rejected | Why not |
+|---|---|
+| **a command of its own, between `/feature-plan` and `/feature-implement`** | A plan already written is one somebody keeps (`/feature-plan` step 5's reason for measuring before the write), and under the tracker answer a taken finding would be a second body write. Inside `/feature-plan` the findings land in the draft before it exists anywhere, and the budget is measured on what they made it. |
+| **a check at the start of `/feature-implement`** | It would need a record of whether a plan was reviewed, which is a status nothing holds and `workflow.md`'s one vocabulary per tier leaves no room for, and it would put a planning question in front of a coder. |
+| **the Gate 2 reviewer, briefed differently** | `reviewer.agent.md` and the external reviewers a host offers are built around a diff, and a project could not turn the plan review off without turning off Gate 2. |
+| **the reviewer edits the plan** | The issue's own condition. Two writers of one plan is the disagreement the ledger rules exist to prevent, and an edit carries no reason a rejection could be weighed against. |
+| **an in-host answer** | It is the drafting context judging its own draft, which costs a pass and buys none of the independence. |
+| **shipping it on in a file without the section** | §45: an update must not change what an install does before `/onboard` has asked. |
+
+### 49.2 What it cost
+
+Four raises typed by hand, each with a `§49` `why`: `skills/feature-plan/SKILL.md` 17920 → 19456,
+`stubs/executors.md` 4608 → 5120, `context/executors.notes.md` 5632 → 7168, and `our-templates`
+460288 → 464384. `skills/onboard/SKILL.md` holds its paragraph inside §45's 58880, with 13 bytes to spare.
+`executors.md` is read at every dispatch, so its section is three sentences and the alternatives live in the
+notes. One new test block pins it, its four tests seen failing with the templates reverted (§43).
+
+### 49.3 What is unobserved
+
+- **No plan has been reviewed this way yet.** Whether a fresh subagent handed only a path finds what the
+  planner missed, rather than restating the plan's own claims, and whether the command rejects findings it
+  should take, is not known.
+
+### 49.4 What review of the pull request corrected
+
+The code reviewer on #21 (`verk-dude`, on `2f0fbba`): the brief is the draft's path, the draft sits outside
+`context/` and often outside the checkout, and an offloaded reader scoped to the repository may not reach
+it. `/onboard`'s read test proves a read inside the repository, not of that path, so the likely failure is a
+reply with findings guessed from the code, reported as a review. An executor recorded as needing content
+inline now gets the draft in its brief, and **the reply first lists the draft's phases by number and
+title**: one that does not match read nothing, and the plan is reported as unreviewed. Moving the draft
+inside the working tree was not done, since step 5 and the *never write outside `context/`* rule already
+pull against each other there. One test pins it, seen failing before the fix.
+
+## 50. A skill's body stays under an instruction budget, and its branches load only where they apply
 
 Filed as AIW-21. The skills branch in prose — tree or tracker, `--pr` or not, the flag, the answer a stub
 gives — and every branch costs instructions the model reads whether or not it applies. The issue quotes
@@ -8013,7 +8084,7 @@ you can use control flow for control flow*. That is the issue's account, from a 
 shanraisshan/claude-code-best-practice, and was not checked against the talk. §17.2's `tracker.md` split
 had already done this for one branch, and §24.5's byte budget measures size, not this.
 
-### 49.1 How an instruction is counted
+### 50.1 How an instruction is counted
 
 **One per sentence of prose, one per list item and one per table row**, with the frontmatter, headings,
 code fences and a table's separator line left out — `instructionsOf` in `scripts/budget.ts`, and three
@@ -8035,7 +8106,7 @@ Measured at `b550715`, before any change:
 
 And the always-loaded pair, which no skill controls: `workflow.md` 239 and the `AGENTS.md` block 31.
 
-### 49.2 The rule
+### 50.2 The rule
 
 **A skill's body — what every invocation reads — holds at most 150 instructions**, the low end of the
 issue's range. Where it is over, the branches move out: **a section only some invocations act on goes in a
@@ -8053,11 +8124,15 @@ the file it moved to.
 | `feature-implement/loopback.md` | step 10 | a gate failed | |
 | `feature-implement/all.md` | step 14 | `--all` was typed | **232 → 135** |
 | `feature-plan/rank.md` | step 1 | no entry was named | |
-| `feature-plan/replan.md` | step 2 | the entry already has a plan | **163 → 144** |
+| `feature-plan/replan.md` | step 2 | the entry already has a plan | |
+| `feature-plan/prototype.md` | step 4 | `prototypes/<NAME>/` exists | |
+| `feature-plan/no-budget.md` | step 5 | `tracking.md` records no plan budget | |
+| `feature-plan/activate.md` | step 7 | `--activate` was typed | |
+| `feature-plan/worktree.md` | step 8 | `git.md` answers *a worktree per feature* | **177 → 145** |
 
 **The limit is a ratchet, like §24.5's.** `templates.budget.json` holds it under `instructions`, with the
-three bodies still over it — `/feature-close` 195, `/orchestrate` 169, `/onboard` 496 — each at its count
-on the day it was set. Those may only fall: more than 10 under the recorded count fails until
+three bodies still over it — `/feature-close` 195, `/orchestrate` 169, `/onboard` 498 — each at its count
+on the day it was set, against the tree it merged into. Those may only fall: more than 10 under the recorded count fails until
 `budget:relock` writes the lower number, and a body that reaches 150 leaves the list. The list may not
 grow; a test names the three. `npm run budget:report` prints every body and every branch file's count.
 
@@ -8075,18 +8150,25 @@ minority of runs take.
 | **40, Horthy's split** | His was one planning prompt broken into stages a harness runs in turn; a skill body is the whole of a command that runs once. A body at 40 would be a body of pointers. |
 | **the other three over-budget bodies in this change** | The issue says to start with `/feature-implement` and `/feature-plan`. The ratchet holds the rest where they are until AIW-23 works them. |
 
-### 49.3 What it cost
+### 50.3 What it cost
 
-Seven new files, each with the two or three lines that say when it is read and where to go on, so the
-template prose grew 3,927 bytes in total while every invocation of the two commands reads less:
-`feature-implement/SKILL.md` 26,538 → 16,900 bytes and `feature-plan/SKILL.md` 17,662 → 16,206. The
-`our-templates` ceiling was raised by hand, 460,288 → 464,384, citing this section; the two bodies' limits
-fell by relock. Four content pins were pointed at the files their sentences moved to. The new tests were
+Eleven new files, each with the two or three lines that say when it is read and where to go on, so the
+template prose grew 6,018 bytes against the base it merged into, while every invocation of the two
+commands reads less: `feature-implement/SKILL.md` 26,538 → 16,900 bytes and `feature-plan/SKILL.md`
+19,354 → 16,495. The `our-templates` ceiling was raised by hand, 464,384 → 470,016, citing this section;
+the two bodies' limits fell by relock.
+
+**The base moved under it.** §49 (AIW-19) merged while this was in review, and its review step took
+`/feature-plan` from 163 to 177 and `/onboard` from 496 to 498. Its step stayed where it is, because its own
+tests pin it between the slice check and the measurement. What this change had already moved left the body
+at 158, so four more branches moved, `prototype.md`, `no-budget.md`, `activate.md` and `worktree.md`, and
+the pointers of the first two were cut to one sentence each. `/onboard`'s entry on the over list is its count
+on the merged tree, 498, since that is the day the list was set. Four content pins were pointed at the files their sentences moved to. The new tests were
 each seen failing with their rule broken (§43): twenty sentences added to `/feature-plan`'s body, a moved
 sentence copied back, a pointer dropped, a fourth body added to the over list, a recorded count raised past
 the slack, and the counter left counting code.
 
-### 49.4 What is unobserved
+### 50.4 What is unobserved
 
 - **No agent has run either command since the split.** That a model opens a branch file where the body
   says to, and only there, is §17.2's assumption about `tracker.md`, and is no better observed here.

@@ -73,8 +73,12 @@ answer: *always* (shipped, and what a file without it reads as), *major only* or
 **Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
 questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
 
-**Pending, not yet released: §49** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
-(232 → 135) and `/feature-plan` (163 → 144) move their branches into seven files beside the body, each read
+**Pending, not yet released: §49** (AIW-19), `/feature-plan` has its draft reviewed against the code by
+the reader `executors.md`'s new *Plan review* names, before it measures and writes; the review only adds
+findings, and the command takes or rejects each in its report.
+
+**Pending, not yet released: §50** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
+(232 → 135) and `/feature-plan` (177 → 145) move their branches into eleven files beside the body, each read
 only where its branch applies. `/feature-close`, `/orchestrate` and `/onboard` are still over and held by a
 ratchet, and `workflow.md` with the block is 270 on every invocation: AIW-23 and AIW-24.
 

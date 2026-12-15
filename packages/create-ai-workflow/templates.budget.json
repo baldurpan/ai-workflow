@@ -11,17 +11,17 @@
       ]
     },
     "our-templates": {
-      "limit": 464384,
-      "why": "§49 — seven branch files, each with the lines that say when it is read"
+      "limit": 470016,
+      "why": "§47, §48, §49, §50 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; eleven branch files, each with the lines that say when it is read"
     }
   },
   "instructions": {
     "limit": 150,
-    "why": "§49 — a skill's body stays under an instruction budget, and its branches load only where they apply",
+    "why": "§50 — a skill's body stays under an instruction budget, and its branches load only where they apply",
     "slack": 10,
     "over": {
       "skills/feature-close/SKILL.md": 195,
-      "skills/onboard/SKILL.md": 496,
+      "skills/onboard/SKILL.md": 498,
       "skills/orchestrate/SKILL.md": 169
     }
   },
@@ -39,8 +39,8 @@
       "why": "§43 — a test with no record of failing with the rule broken is a finding"
     },
     "context/executors.notes.md": {
-      "limit": 5632,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
     "context/git.notes.md": {
       "limit": 5120,
@@ -96,19 +96,19 @@
     },
     "skills/feature-implement/activate.md": {
       "limit": 3072,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/all.md": {
       "limit": 4096,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/loopback.md": {
       "limit": 2048,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/observations.md": {
       "limit": 2560,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/parallel.md": {
       "limit": 18432,
@@ -116,27 +116,39 @@
     },
     "skills/feature-implement/release-note.md": {
       "limit": 2560,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/SKILL.md": {
       "limit": 17408,
-      "why": "§49 — the body under 150 instructions, its branches in files beside it"
+      "why": "§50 — the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-implement/tracker.md": {
       "limit": 10752,
       "why": "§40 — the plan is read where tracking.md puts it"
     },
+    "skills/feature-plan/activate.md": {
+      "limit": 1024,
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
+    },
+    "skills/feature-plan/no-budget.md": {
+      "limit": 1024,
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
+    },
+    "skills/feature-plan/prototype.md": {
+      "limit": 1024,
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
+    },
     "skills/feature-plan/rank.md": {
       "limit": 2048,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-plan/replan.md": {
       "limit": 1024,
-      "why": "§49 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 16384,
-      "why": "§49 — the body under 150 instructions, its branches in files beside it"
+      "limit": 16896,
+      "why": "§47, §48, §49, §50 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,
@@ -145,6 +157,10 @@
     "skills/feature-plan/tracker.md": {
       "limit": 10752,
       "why": "§40 — the plan is written where tracking.md puts it"
+    },
+    "skills/feature-plan/worktree.md": {
+      "limit": 1536,
+      "why": "§50 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-status/SKILL.md": {
       "limit": 8192,
@@ -187,8 +203,8 @@
       "why": "§40 — a plan is migrated to where tracking.md puts it"
     },
     "stubs/executors.md": {
-      "limit": 4608,
-      "why": "§26.11 — the cap on how many phases run at once"
+      "limit": 5120,
+      "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
     "stubs/git.md": {
       "limit": 7168,

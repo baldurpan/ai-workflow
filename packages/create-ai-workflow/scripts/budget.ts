@@ -2,7 +2,7 @@
  * The prose budget — DESIGN-RECORD §24.5.
  *
  *   npm run budget:report   what every command loads, every file against its limit, and every skill's
- *                           instructions against §49's
+ *                           instructions against §50's
  *   npm run budget:relock   write back the limits that have fallen, and only those
  *
  * `--relock` lowers a limit and can never raise one. A raise is typed by hand, with a `why` naming the
@@ -28,7 +28,7 @@ export interface Budget {
   slack: number;
   ceilings: Record<string, Entry & { files?: string[] }>;
   /**
-   * §49: a limit on what every invocation of a command reads of its own instructions — the skill's body.
+   * §50: a limit on what every invocation of a command reads of its own instructions — the skill's body.
    * `over` holds the bodies that were past it when it was set, each at its count then: those may only
    * fall, and leave the list once they are under.
    */
@@ -95,7 +95,7 @@ export const totalOf = (files: readonly string[]): number =>
   files.reduce((sum, rel) => sum + sizeOf(rel), 0);
 
 /**
- * How many instructions a markdown file puts in front of a model — DESIGN-RECORD §49. One per sentence of
+ * How many instructions a markdown file puts in front of a model — DESIGN-RECORD §50. One per sentence of
  * prose, one per list item and one per table row, with the frontmatter, headings, code fences and a
  * table's separator line left out. A sentence of reasoning counts as much as a sentence of command: both
  * compete for the same attention, and telling them apart is a judgement a test cannot make. So this is

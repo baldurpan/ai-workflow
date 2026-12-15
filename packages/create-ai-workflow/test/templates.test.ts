@@ -1897,6 +1897,51 @@ describe('/feature-plan researches in a context that never sees the entry', () =
   });
 });
 
+describe('a drafted plan is reviewed in a context that did not write it', () => {
+  // §49: nothing read a plan before code was written against it. The review is an executors.md answer, so a
+  // project can offload it to another model or turn it off; it adds findings and never rewrites the plan.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const plan = flat(skillBody('feature-plan'));
+  const stub = readTemplate('stubs/executors.md');
+
+  it('the answer is an executors.md section, and a file without it reads as none', () => {
+    const headings = sections(stub);
+    assert.ok(headings.includes('Plan review'), 'a section, so an update reports it as missing');
+    assert.ok(headings.indexOf('Plan review') > headings.indexOf('Reviewer'), 'beside the reviewer');
+    assert.match(flat(stub), /A file without this section reads as \*none\*/);
+    assert.match(plan, /\*\*No section reads as none\*\*/);
+    const notes = flat(readTemplate('context/executors.notes.md'));
+    assert.match(notes, /## Plan review .*There is no in-host answer/);
+    assert.match(notes, /\*\*None — `\/feature-plan` writes its draft unreviewed\.\*\*/);
+  });
+
+  it('the reviewer gets the draft and nothing else from the run, and only adds findings', () => {
+    assert.match(plan, /brief the reviewer with that path and nothing else from this run: not the entry, not the questions or their facts/);
+    assert.match(plan, /\*\*It adds findings and never rewrites\*\*: no redrafted phase, no new decision, no plan text/);
+    assert.match(flat(stub), /\*\*adds findings, never plan text\*\*/);
+  });
+
+  it('a review that never read the draft is reported as none', () => {
+    // Review of #21: an offloaded reader scoped to the repository may not reach a draft outside it, and
+    // would return findings guessed from the code. The reply proves the read, or the plan went unreviewed.
+    assert.match(plan, /An executor recorded as needing content inline gets the draft in the brief/);
+    assert.match(plan, /\*\*Its reply first lists the draft's phases by number and title\*\*; one that does not match read nothing, and the plan went unreviewed/);
+  });
+
+  it('the command takes or rejects each finding, and the report says what became of it', () => {
+    assert.match(plan, /\*\*Take or reject each finding yourself\.\*\*/);
+    assert.match(plan, /one that moves a `Files:` line or a phase runs the slice check again/);
+    assert.match(plan, /\*\*The report lists every finding and what became of it\*\*/);
+    assert.match(plan, /who reviewed the draft and what became of each finding/);
+    const review = plan.indexOf('Have the draft reviewed, before you measure');
+    assert.ok(review > plan.indexOf('Check the slice, before you measure') && review < plan.indexOf('### 5. Measure'));
+  });
+
+  it('/onboard asks for it', () => {
+    assert.match(flat(skillBody('onboard')), /\*\*Then ask who reviews a plan\*\* before `\/feature-plan` writes it/);
+  });
+});
+
 describe('a §-citation names the section it points at', () => {
   // Inserting §7 pushed Verification and Open questions down one. Every citation that carries the section
   // *name* has to move with it — and a citation that does not carry one (`// SMART-CROP-PLAN.md §7.3`,
@@ -2205,7 +2250,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('--all gains no new stop, because nothing in the loop asks', () => {
     // The one cell that would have broken the flag: per phase + a published package + a level that has to
     // be confirmed. Resolved by moving the confirmation to /feature-close, so the stop list is untouched.
-    // §49: step 14 is a pointer, and what the flag says lives in all.md.
+    // §50: step 14 is a pointer, and what the flag says lives in all.md.
     const main = skillMain('feature-implement');
     const step = flat(main.slice(main.indexOf('## 14. `--all`')));
     const all = flat(readTemplate('skills/feature-implement/all.md'));
@@ -2949,7 +2994,7 @@ describe('a bug is not a backlog entry', () => {
     // answer /roadmap writes no file — it asks, then opens an issue at once or nothing — so the claim was
     // false in every repository that runs it, and the reports said "a /roadmap you ran" where nothing ran.
     // And the ask was a pause between phases that step 14's stop list never named.
-    // §49: /feature-implement's ends for an observation live in observations.md, read where the review
+    // §50: /feature-implement's ends for an observation live in observations.md, read where the review
     // raised one; its report, which says *proposed*, stays in the body.
     const ends = { 'feature-implement': 'skills/feature-implement/observations.md', orchestrate: 'skills/orchestrate/SKILL.md' };
     for (const name of GATES) {
@@ -3922,7 +3967,7 @@ describe('an expected value has a source, and it is never the code under test', 
 });
 
 describe('a branch loads only where it applies', () => {
-  // §49. Every branch costs instructions the model reads whether or not it applies, so the two largest
+  // §50. Every branch costs instructions the model reads whether or not it applies, so the two largest
   // loop commands keep their bodies under the instruction budget by moving what only some invocations act
   // on into files beside them — tracker.md's and split.md's shape. Each row: the file, the body's line that
   // says when to open it, and a sentence that now lives only in the file.
@@ -3934,7 +3979,11 @@ describe('a branch loads only where it applies', () => {
     ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'Escalating is not a substitute for recording'],
     ['feature-implement', 'all.md', /With it, read \[`all\.md`\]/, 'Never widen the flag to cover what it does not'],
     ['feature-plan', 'rank.md', /\*\*With no argument:\*\* read \[`rank\.md`\]/, 'Offer the top four'],
-    ['feature-plan', 'replan.md', /has a plan\. Read \[`replan\.md`\]/, 'warn first, and get an answer before writing'],
+    ['feature-plan', 'replan.md', /has a plan: read \[`replan\.md`\]/, 'warn first, and get an answer before writing'],
+    ['feature-plan', 'prototype.md', /exists at the repository root\*\*, what \[`prototype\.md`\]/, 'treat anything it marked invented as a proposal'],
+    ['feature-plan', 'no-budget.md', /an install from before it shipped — read \[`no-budget\.md`\]/, 'Inventing a ceiling mid-run would write policy nobody chose'],
+    ['feature-plan', 'activate.md', /\*\*With `--activate`\*\*, read \[`activate\.md`\]/, 'skip the activation, and name the feature that holds it'],
+    ['feature-plan', 'worktree.md', /worktree answer the plan lands first\*\*, before the tree that will use it exists: read \[`worktree\.md`\]/, 'A worktree made too early gets an entry'],
   ] as const;
 
   for (const [name, file, when, moved] of BRANCHES) {
