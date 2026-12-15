@@ -8432,7 +8432,8 @@ the line. The risk §24.8 named is still real, so the split is made to answer it
 
 The read set `budget:report` derives from a body's links fell with it, because the six `*.notes.md` files
 are now linked from the step files that read them: `/onboard` 175,259 bytes across 15 files → 88,269
-across 9, before any step opens. `/feature-close` fell 97,995 → 81,978, losing `executors.md` and
+across 9, before any step opens. That describes where the links sit, not what a run reads: every step's
+file is read on every run, and each links the notes file it needs. `/feature-close` fell 97,995 → 81,978, losing `executors.md` and
 `verify.md`, which only `push.md` and `owner-checks.md` read.
 
 ### 53.3 A branch file is held to the same line
@@ -8492,4 +8493,6 @@ The code reviewer on the first commit, three findings, all taken:
   6 would look for a file or skip the step. The body, the changeset and PLAN.md now say steps 2 to 5 and 7
   to 9.
 - **The release note said nothing about any command changed**, which the gate made untrue. With the gate
-  gone it is true again, and the note no longer says a re-run opens fewer steps.
+  gone it is true again, and the note no longer says a re-run opens fewer steps. The follow-up review
+  found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
+  `/orchestrate` only, and the read-set figure above says it measures where the links sit.
