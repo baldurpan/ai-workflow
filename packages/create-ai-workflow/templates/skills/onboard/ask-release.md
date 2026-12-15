@@ -1,8 +1,8 @@
 # /onboard — Step 9, what a change announces, and to whom
 
-Read this from step 9 of [`SKILL.md`](SKILL.md), and only where that step has something to fill: a section of
-[`context/release.md`](../../../context/release.md) that is missing, still holds its shipped answer, or that
-the user asked to change. Every rule in `SKILL.md` holds here.
+Read this from step 9 of [`SKILL.md`](SKILL.md), and only where step 9 is reached: after step 8, never ahead
+of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
+holds here, *An answer already written is not re-asked* among them.
 
 Ask what a change here announces, and write the answer to
 [`context/release.md`](../../../context/release.md). **It runs after Stack** because it needs the layout

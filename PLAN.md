@@ -89,8 +89,8 @@ kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the
 only where its branch applies. `workflow.md` with the block is 270 on every invocation: AIW-24.
 
 **Pending, not yet released: §53** (AIW-23), the three bodies §52 left over the line come under it:
-`/feature-close` (209 → 135), `/orchestrate` (170 → 131) and `/onboard` (498 → 114), whose steps 2 to 9
-each keep their questions in a file read only where the step has something to fill. Every branch file is held
+`/feature-close` (209 → 135), `/orchestrate` (170 → 131) and `/onboard` (498 → 113), whose steps 2 to 5 and
+7 to 9 each sit in a file read when that step is reached. Every branch file is held
 to the same 150, so `parallel.md`'s shared-path rules moved into `overlap.md`, and the over list is empty.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.

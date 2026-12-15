@@ -4090,10 +4090,11 @@ describe('a branch loads only where it applies', () => {
     });
   }
 
-  it("/onboard still walks every step, and reads a step's file only where the step has work", () => {
+  it("/onboard still walks every step, and reads each step's file whether or not it is answered", () => {
     // §24.8 declined per-step files for /onboard on the risk that a command which fetches its own steps
     // skips one. §53 moved them anyway, for the instruction budget, so every step keeps its heading in the
-    // body, in order, and the body says a step with nothing to fill still reports.
+    // body, in order. Review of #27 (§53.6): a step's file holds sweeps and offers that run on every
+    // invocation, so it is never skipped because the step's sections are already answered.
     const raw = skillMain('onboard');
     const at = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => raw.indexOf(`## Step ${n} — `));
     for (const [i, index] of at.entries()) assert.ok(index > 0, `step ${i + 1} has its heading in the body`);
@@ -4104,8 +4105,9 @@ describe('a branch loads only where it applies', () => {
       assert.ok(step.includes(`[\`${file}.md\`](${file}.md)`), `step ${n} names ${file}.md`);
     }
     const body = flat(raw);
-    assert.match(body, /Take all ten steps in order/);
-    assert.match(body, /report each in a line\*\* — \*An answer already written is not re-asked\*/, 'a skipped file is still a report');
-    assert.match(body, /that still holds its shipped answer, or that the user asked to change is the step's work/);
+    assert.match(body, /\*\*Steps 2 to 5 and 7 to 9 each keep their work in a file beside this one\*\*/, 'seven files, not eight');
+    assert.match(body, /Take all ten steps in order, and read each of those seven files when its step is reached, never ahead of it/);
+    assert.match(body, /\*\*A step's file is read whether or not its sections are already answered\*\*/, 'its sweeps run every time');
+    assert.doesNotMatch(body, /without reading its file/, 'no gate skips a step');
   });
 });

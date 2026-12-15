@@ -1,8 +1,8 @@
 # /onboard — Step 5, where workflow state lives
 
-Read this from step 5 of [`SKILL.md`](SKILL.md), and only where that step has something to fill: a section of
-[`context/tracking.md`](../../../context/tracking.md) that is missing, still holds its shipped answer, or that
-the user asked to change. Every rule in `SKILL.md` holds here.
+Read this from step 5 of [`SKILL.md`](SKILL.md), and only where step 5 is reached: after step 4, never ahead
+of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
+holds here, *An answer already written is not re-asked* among them.
 
 Ask where the backlog, the plans and the phase ledgers live, and write the answer to
 [`context/tracking.md`](../../../context/tracking.md). Two answers:

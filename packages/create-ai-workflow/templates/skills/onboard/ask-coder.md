@@ -1,8 +1,8 @@
 # /onboard — Step 2, how a coder is dispatched
 
-Read this from step 2 of [`SKILL.md`](SKILL.md), and only where that step has something to fill: the *Coder*
-section of [`context/executors.md`](../../../context/executors.md) that is missing, still holds its shipped
-answer, or that the user asked to change. Every rule in `SKILL.md` holds here.
+Read this from step 2 of [`SKILL.md`](SKILL.md), and only where step 2 is reached: after step 1, never ahead
+of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
+holds here, *An answer already written is not re-asked* among them.
 
 Ask which of three ways implementation runs. **Find out what this host actually offers before asking** —
 the subagent answer is only real if there is a mechanism behind it. The answers are written out in

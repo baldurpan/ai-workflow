@@ -8395,7 +8395,7 @@ its heading, and each file opens with *Read this from … and only where …*. I
 | `feature-close/push.md` | *Then push, if `git.md` says so* | `git.md` says the agent pushes and opens a pull request | |
 | `feature-close/dropped.md` | *Mode 2 — `--dropped`* | `--dropped` was typed | **209 → 135** |
 | `orchestrate/pr.md` | step 7 | `--pr` was typed | **170 → 131** |
-| `onboard/ask-coder.md` … `ask-release.md` | steps 2, 3, 4, 5, 7, 8 and 9 | the step has something to fill (53.2) | **498 → 114** |
+| `onboard/ask-coder.md` … `ask-release.md` | steps 2, 3, 4, 5, 7, 8 and 9 | the step is reached (53.2) | **498 → 113** |
 | `feature-implement/overlap.md` | `parallel.md`, *When two phases touched the same path* | a later phase's diff shares a path with one already landed | `parallel.md` **152 → 141** |
 
 What stays in each body is what every invocation acts on. In `/feature-close` the refusal, the sweep, the
@@ -8418,20 +8418,17 @@ the line. The risk §24.8 named is still real, so the split is made to answer it
 - **Every step keeps its heading in the body, in order, all ten**, with a sentence saying what it writes and
   which file holds its questions. Steps 1, 6 and 10 stay whole: adoption runs first on every invocation,
   the standards step is 8 instructions, and pruning runs last on every invocation.
-- **The condition for opening a file is the rule the body already had**, *An answer already written is not
-  re-asked*: a step whose sections all hold an answer other than the shipped one is reported in a line each
-  and its file is not read. A missing section, a shipped answer or a change the user asked for opens it. On
-  a first run that is every file, one at a time as each step is reached. On the re-run after an `update`,
-  which is the one the installer tells the user to make, only the steps with a gap open theirs.
+- **Each file is read when its step is reached, never ahead of it, and whether or not the step's sections
+  are already answered.** A step's file holds its sweeps and offers as well as its questions: step 9's
+  six-line sweep, step 7's `.phase-trees/` proof, step 4's merge settings and `.gitattributes`, step 5's look
+  at the tree and its labels. Those run on every invocation, including the re-run after an `update` that the
+  installer asks for, and step 9's sweep is the one channel that reaches an install already set up. Whether
+  a step *asks* anything is the rule the body already had, *An answer already written is not re-asked*, so
+  nothing any step does changed. For `/onboard` the files are stages rather than branches: what they buy is
+  a body under the line and each step's instructions read when that step runs, not a run that reads less.
 - **A test walks the body**: all ten headings present and in order, each of the seven steps naming its file,
-  and the sentence that makes a skipped file still a report. It was seen failing with step 8's pointer
-  removed.
-
-Step 5 and step 9 each say they report *always*. Under the old body that meant a re-run with every section
-answered still said them back; now that is the line per section the gate asks for, and step 9's six-line
-sweep runs where `release.md` has something to fill. That is the reading *An answer already written is not
-re-asked* already gave those steps, and nothing else in the steps depended on the sweep running on a file
-that was complete.
+  and the sentence that says a step's file is read whether or not it is answered. It was seen failing with
+  step 8's pointer removed.
 
 The read set `budget:report` derives from a body's links fell with it, because the six `*.notes.md` files
 are now linked from the step files that read them: `/onboard` 175,259 bytes across 15 files → 88,269
@@ -8453,7 +8450,7 @@ round, so it is a branch of a branch, read from `parallel.md`.
 | **leave branch files reported and unlimited** | The issue's other answer. It leaves the next growth of a branch file to be noticed in a report, which is what §24.2 watched happen to bytes. The cost of a limit was the second number, and it is the same one. |
 | **one `detect.md` for `/onboard`'s three detection recipes** | §24.8's own shape. It measures bytes, and the body would have kept every step's questions, well over 300 instructions. |
 | **steps 1, 6 and 10 in files of their own** | Each runs on every invocation, so a file would be a pointer every run follows and no branch at all. |
-| **a per-step file opened on every run, whatever its sections hold** | Moves the instructions without moving any of them out of a run. The rule that an answer already written is not re-asked was already the branch. |
+| **skip a step's file where every section it writes is already answered** | The first commit did this, and review of #27 found it was a behaviour change (53.6): the files hold work that never depended on a section being empty. A gate on the asking alone would have to be written into each file, and the asking already has one. |
 | **a per-path limit** — the body plus its branches | §52.2's reason holds: a branch that loads is one that applies. |
 
 ### 53.4 What it cost
@@ -8476,8 +8473,23 @@ current, and both skill trees carry every new file.
 
 - **No agent has run any of the three commands since the split.** That a model opens a branch file where
   the body says to, and only there, is §17.2's and §52.4's assumption, no better observed here.
-- **`/onboard`'s gate is a judgement the model makes per step** — whether a section holds its shipped
-  answer — and it made the same judgement before, inside each step. Whether it makes it as well from the
-  body, before reading the step's file, is not observed.
+- **That a model reads all seven of `/onboard`'s step files, in order**, is the risk §24.8 named, and the
+  test that walks the body is a check on the prose, not on a run.
 - **The floor is unchanged.** `workflow.md` and the block are still about 270 instructions on every
   invocation, before any body. That is AIW-24.
+
+### 53.6 What review of the pull request corrected
+
+The code reviewer on the first commit, three findings, all taken:
+
+- **The body gated each of `/onboard`'s step files on its sections**: where every section a step writes held
+  an answer other than its shipped one, the step was reported in a line and its file not read. That was
+  written as the existing rule, but the files hold more than questions. Step 9's sweep, step 7's
+  `.phase-trees/` proof, step 4's merge-settings and `.gitattributes` offers and step 5's look at the tree
+  run whatever the sections hold, and the content test on step 9 already said the sweep is the channel for
+  what is found in the field. The gate is gone: every step's file is read when its step is reached (53.2).
+- **It said steps 2 to 9 each had a file, and *those eight*.** Step 6 stayed in the body, so a model at step
+  6 would look for a file or skip the step. The body, the changeset and PLAN.md now say steps 2 to 5 and 7
+  to 9.
+- **The release note said nothing about any command changed**, which the gate made untrue. With the gate
+  gone it is true again, and the note no longer says a re-run opens fewer steps.

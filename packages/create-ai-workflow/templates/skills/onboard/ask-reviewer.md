@@ -1,9 +1,8 @@
 # /onboard — Step 3, how a review is dispatched
 
-Read this from step 3 of [`SKILL.md`](SKILL.md), and only where that step has something to fill: the
-*Reviewer* or *Plan review* section of [`context/executors.md`](../../../context/executors.md) that is
-missing, still holds its shipped answer, or that the user asked to change. Every rule in `SKILL.md` holds
-here.
+Read this from step 3 of [`SKILL.md`](SKILL.md), and only where step 3 is reached: after step 2, never ahead
+of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
+holds here, *An answer already written is not re-asked* among them.
 
 Ask how Gate 2 should get a review, from three answers. As in Step 2, **a Reviewer section that already
 names something other than the shipped answer is reported in a line and left alone** unless the user asks

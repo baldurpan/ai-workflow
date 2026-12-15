@@ -43,12 +43,11 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
 Show every proposed edit before writing it, and **do not commit.** The user reviews and commits. One write
 is not a file: Step 4 offers to change the GitHub repository's merge settings, and runs that only on a yes.
 
-**Steps 2 to 9 each keep their questions in a file beside this one**, named in the step. Take all ten steps
-in order. At each of those eight, look first at the sections it writes: **where every one already holds an
-answer other than its shipped one, report each in a line** — *An answer already written is not re-asked*,
-above — **and go to the next step without reading its file.** A section that is missing, that still holds
-its shipped answer, or that the user asked to change is the step's work, so read its file then and not
-before. On a first run that is every file, one at a time.
+**Steps 2 to 5 and 7 to 9 each keep their work in a file beside this one**, named in the step; steps 1, 6
+and 10 are here whole. Take all ten steps in order, and read each of those seven files when its step is
+reached, never ahead of it. **A step's file is read whether or not its sections are already answered**:
+it holds the step's sweeps and offers as well as its questions, and those run on every invocation. Whether
+it asks anything is *An answer already written is not re-asked*, above.
 
 ## Step 1 — Adopt what the repository already says
 

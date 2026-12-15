@@ -90,8 +90,8 @@ Nothing is committed. Review the diff yourself.
 
 **What a command reads is split by when it is needed.** The issue-tracker half of five skills sits in a
 `tracker.md` beside the body, read only where `tracking.md` names the tracker, and a branch only some runs
-take — activating a feature, `--all`, a gate that failed, `--pr`, `--dropped`, a step of `/onboard` with
-something to fill — sits beside its body the same way. The
+take — activating a feature, `--all`, a gate that failed, `--pr`, `--dropped` — sits beside its body the same way, and
+each of `/onboard`'s longer steps sits in a file read when that step is reached. The
 reasoning behind `workflow.md` is in `workflow.notes.md`, which no command cites. Each stub's guidance — what its sections
 take, and the alternative answers written out — is in a notes file beside it that `/onboard` reads in the step that fills that stub. A
 repository on the working-tree answer never loads the tracker half, and nothing in the loop loads a notes

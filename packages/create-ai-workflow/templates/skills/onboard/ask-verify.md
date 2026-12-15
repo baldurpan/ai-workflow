@@ -1,8 +1,8 @@
 # /onboard — Step 7, the verification commands
 
-Read this from step 7 of [`SKILL.md`](SKILL.md), and only where that step has something to fill: a section of
-[`context/verify.md`](../../../context/verify.md) that is missing, still holds its shipped answer, or that the
-user asked to change. Every rule in `SKILL.md` holds here.
+Read this from step 7 of [`SKILL.md`](SKILL.md), and only where step 7 is reached: after step 6, never ahead
+of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
+holds here, *An answer already written is not re-asked* among them.
 
 **This is the most valuable step in this command.** Do it properly. What each section of the file takes is
 in [`context/verify.notes.md`](../../../context/verify.notes.md).
