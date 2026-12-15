@@ -6,11 +6,15 @@ import {
   AGENT_INVOCABLE,
   CLAUDE_ONLY_KEYS,
   CLAUDE_SKILL_SETTINGS,
+  CLAUDE_WRITE_GUARD,
+  claudeFrontmatterLines,
   claudeSkillTransform,
   SKILL_NAMES,
   STUBS,
   agentsBlockBody,
   readTemplate,
+  WRITE_GUARD_PATH,
+  writeGuardHooks,
 } from '../src/layout.ts';
 import { parseHistory, parseLedgers, parseRoadmap } from '../src/check/parse.ts';
 import { stripComments } from '../src/check/markdown.ts';
@@ -19,6 +23,9 @@ import { exists, packageRoot, templatesDir, walk } from '../src/paths.ts';
 
 /** The shared body alone — frontmatter and the working-tree procedure. */
 const skillMain = (name: string) => readTemplate(`skills/${name}/SKILL.md`);
+
+/** Prose with its line breaks folded, so a phrase can be matched across a wrap. */
+const squash = (text: string) => text.replace(/\s+/g, ' ');
 
 /**
  * Everything a skill can put in front of an agent: the body, plus every supporting file beside it. Those
@@ -75,18 +82,43 @@ describe('skill frontmatter', () => {
   });
 
   it('the Claude copy differs from the shared body by its frontmatter lines only', () => {
-    // Three keys, all Claude Code's: the switch that keeps a skill from auto-firing, and the model and
-    // effort the command's own orchestration runs on. Nothing below the frontmatter may differ.
+    // Four keys, all Claude Code's: the switch that keeps a skill from auto-firing, the model and effort
+    // the command's own orchestration runs on, and the write guard's hooks (§50). Nothing below the
+    // frontmatter may differ.
     for (const name of SKILL_NAMES) {
       const body = skillMain(name);
       const claude = claudeSkillTransform(body);
       const added = claude.split('\n').filter((line) => !body.split('\n').includes(line));
       const settings = CLAUDE_SKILL_SETTINGS[name];
+      const folder = CLAUDE_WRITE_GUARD[name];
       assert.deepEqual(added, [
         ...(AGENT_INVOCABLE.has(name) ? [] : ['disable-model-invocation: true']),
         ...(settings ? [`model: ${settings.model}`, `effort: ${settings.effort}`] : []),
+        ...(folder ? writeGuardHooks(name, folder) : []),
       ]);
+      assert.deepEqual(added, claudeFrontmatterLines(name), name);
     }
+  });
+
+  it('the write guard covers /feature-plan and /prototype, each in the folder its prose names', () => {
+    // §50. The hook enforces the prose rule and never a different one: a folder here that the skill's own
+    // Rules section does not name would be a rule only one host follows.
+    assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes' });
+    assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
+    assert.match(squash(skillMain('prototype')), /Nothing outside `prototypes\/` is written/);
+    for (const name of Object.keys(CLAUDE_WRITE_GUARD)) {
+      assert.match(squash(skillMain(name)), /Where the host runs skill hooks, a hook refuses any other write/, name);
+      const claude = claudeSkillTransform(skillMain(name));
+      assert.match(claude, /^  PreToolUse:\n    - matcher: "Edit\|Write\|NotebookEdit"$/m, name);
+      assert.match(claude, /^  UserPromptExpansion:$/m, `${name}: a typed command lifts the guard`);
+      assert.ok(claude.includes(`/${WRITE_GUARD_PATH}" ${name} `), `${name} runs the shipped script`);
+    }
+  });
+
+  it("/feature-plan's measured draft is a temporary file outside the repository, where the guard lets it be", () => {
+    const text = squash(skillMain('feature-plan'));
+    assert.doesNotMatch(text, /draft to a path outside `context\/`/);
+    assert.equal(text.match(/draft to a temporary file outside the repository/g)?.length, 2);
   });
 
   it('every typed-only skill has a model and an effort, as aliases rather than dated ids', () => {
@@ -2250,7 +2282,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('--all gains no new stop, because nothing in the loop asks', () => {
     // The one cell that would have broken the flag: per phase + a published package + a level that has to
     // be confirmed. Resolved by moving the confirmation to /feature-close, so the stop list is untouched.
-    // §50: step 14 is a pointer, and what the flag says lives in all.md.
+    // §51: step 14 is a pointer, and what the flag says lives in all.md.
     const main = skillMain('feature-implement');
     const step = flat(main.slice(main.indexOf('## 14. `--all`')));
     const all = flat(readTemplate('skills/feature-implement/all.md'));
@@ -2994,7 +3026,7 @@ describe('a bug is not a backlog entry', () => {
     // answer /roadmap writes no file — it asks, then opens an issue at once or nothing — so the claim was
     // false in every repository that runs it, and the reports said "a /roadmap you ran" where nothing ran.
     // And the ask was a pause between phases that step 14's stop list never named.
-    // §50: /feature-implement's ends for an observation live in observations.md, read where the review
+    // §51: /feature-implement's ends for an observation live in observations.md, read where the review
     // raised one; its report, which says *proposed*, stays in the body.
     const ends = { 'feature-implement': 'skills/feature-implement/observations.md', orchestrate: 'skills/orchestrate/SKILL.md' };
     for (const name of GATES) {
@@ -3967,7 +3999,7 @@ describe('an expected value has a source, and it is never the code under test', 
 });
 
 describe('a branch loads only where it applies', () => {
-  // §50. Every branch costs instructions the model reads whether or not it applies, so the two largest
+  // §51. Every branch costs instructions the model reads whether or not it applies, so the two largest
   // loop commands keep their bodies under the instruction budget by moving what only some invocations act
   // on into files beside them — tracker.md's and split.md's shape. Each row: the file, the body's line that
   // says when to open it, and a sentence that now lives only in the file.

@@ -145,8 +145,8 @@ worst placed to find what it got wrong. [`context/executors.md`](../../../contex
 review* says who reads it instead: a fresh subagent, the executor it names, or none. **No section reads as
 none**, and the report names `/onboard`.
 
-Write the draft to a path outside `context/`, the file step 5 measures, and brief the reviewer with that
-path and nothing else from this run: not the entry, not the questions or their facts, not the planner's
+Write the draft to a temporary file outside the repository, the file step 5 measures, and brief the
+reviewer with that path and nothing else from this run: not the entry, not the questions or their facts, not the planner's
 report. It checks the plan against the code as it stands: each claim about the codebase, each phase's
 `Files:` and `Depends on`, each §3 decision the tree contradicts, and work a phase needs that no phase
 carries. It returns findings, each naming the section or phase and citing a file and line or command
@@ -166,7 +166,7 @@ a **reserve**. Measure the drafted plan's own size, add the reserve for each pha
 total to the ceiling.
 
 **Measure the file, not your impression of it.** Nothing can count the characters of a draft it is holding
-in context. Write the draft to a path outside `context/` and run `wc -m` on it — the plan is written from
+in context. Write the draft to a temporary file outside the repository and run `wc -m` on it — the plan is written from
 there in step 6, or thrown away — and **say the number in the report.**
 
 **Do this before the write, not after one fails** — under the tracker answer the body is a single write and
@@ -242,7 +242,8 @@ once they are satisfied.
 
 - **Never implement anything.** Not "just the first phase", not "a quick scaffold".
 - **Never mark a phase `done`**, and never mark a phase anything other than `not started`.
-- **Never write outside `context/`.** No source files, no config.
+- **Never write outside `context/`.** No source files, no config. Where the host runs skill hooks, a hook
+  refuses any other write in the repository until another command is typed.
 - **Never shrink a plan to fit its budget.** A plan over the line in
   [`context/tracking.md`](../../../context/tracking.md) says the feature is too large; splitting it is the
   answer, and trimming the research to fit hides the finding. Step 5 is where that is measured, and it is

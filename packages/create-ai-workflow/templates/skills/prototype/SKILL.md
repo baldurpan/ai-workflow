@@ -110,6 +110,8 @@ Then name exactly one next step, and **do not run it**:
 
 - **Nothing outside `prototypes/` is written.** Not application source, not `context/`, not `roadmap.md`.
   This command creates no entry, marks nothing active, and touches no ledger row.
+  Where the host runs skill hooks, a hook refuses any other write in the repository until another command
+  is typed.
 - **No gates.** Nothing here is verified or reviewed, because there is nothing to verify — no test covers
   a throwaway file, and review time spent on one is time wasted. Work that needs a gate is not a mockup.
 - **Throwaway means throwaway.** When the feature ships, delete `prototypes/<NAME>/` and the citation that

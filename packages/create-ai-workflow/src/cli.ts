@@ -32,7 +32,7 @@ ${bold('Options')}
 ${bold('What it installs')}
   context/            the workflow's documents. Tool-owned files are replaced on update; your
                       roadmap, plans, stack, verify and executors never are.
-  .claude/            ${SKILL_NAMES.length} skills and two subagent definitions, for Claude Code.
+  .claude/            ${SKILL_NAMES.length} skills, two subagent definitions and one hook script, for Claude Code.
   .agents/            the same ${SKILL_NAMES.length} skills, for Codex and anything else reading that tree.
   AGENTS.md           a delimited block, merged into whatever is already there.
   CLAUDE.md           a single ${cyan('@AGENTS.md')} line, and only if the file does not exist.
