@@ -6,7 +6,14 @@ import { describe, it } from 'node:test';
 import { render } from '../src/agents-block.ts';
 import { install } from '../src/commands/install.ts';
 import { update } from '../src/commands/update.ts';
-import { AGENT_INVOCABLE, AGENTS_BLOCK_KEY, CLAUDE_ONLY_KEYS, SKILL_NAMES, STANDARDS_PREFIX } from '../src/layout.ts';
+import {
+  AGENT_INVOCABLE,
+  AGENTS_BLOCK_KEY,
+  CLAUDE_ONLY_KEYS,
+  claudeFrontmatterLines,
+  SKILL_NAMES,
+  STANDARDS_PREFIX,
+} from '../src/layout.ts';
 import { UserError } from '../src/log.ts';
 import { readManifest, writeManifest } from '../src/manifest.ts';
 import { exists, hash } from '../src/paths.ts';
@@ -102,10 +109,11 @@ describe('install', () => {
       } else {
         assert.match(claude, /^model: /m, `${name}: the Claude copy names its model`);
       }
+      const added = new Set(claudeFrontmatterLines(name));
       assert.equal(
         claude
           .split('\n')
-          .filter((line) => !claudeOnly.test(line))
+          .filter((line) => !claudeOnly.test(line) && !added.has(line))
           .join('\n'),
         agents,
         `${name}: one body, two trees`,
