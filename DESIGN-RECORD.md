@@ -8074,7 +8074,107 @@ title**: one that does not match read nothing, and the plan is reported as unrev
 inside the working tree was not done, since step 5 and the *never write outside `context/`* rule already
 pull against each other there. One test pins it, seen failing before the fix.
 
-## 50. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
+## 50. `/feature-plan` and `/prototype` are kept to their folder by a hook, where the host runs skill hooks
+
+Filed as AIW-22. `/feature-plan` *never writes outside `context/`* and `/prototype` writes *nothing outside
+`prototypes/`*, and both rules were prose only. The planner and reviewer subagents are built without Edit
+and Write, but the two commands run in the main context, where nothing held them to it. The issue asks for
+the hooks Claude Code lets a skill register in its own frontmatter, after Thariq Shihipar's `/freeze`
+example, which *blocks any Edit/Write that's not in a specific directory*; the source it cites,
+shanraisshan/claude-code-best-practice's `tips/claude-thariq-tips-17-mar-26.md`, was taken from the issue
+and not read for this.
+
+### 50.1 The rule
+
+**The Claude copy of each command registers one script on two events**, injected by `claudeSkillTransform`
+like the `model` and `effort` lines, so the shared body and the `.agents/` tree are untouched and a host
+without skill hooks keeps the prose rule as all there is. The script ships as
+`.claude/hooks/skill-write-guard.sh`, tool-owned, plain `sh` and `sed`:
+
+- **`PreToolUse` on `Edit|Write|NotebookEdit`** refuses, with exit 2 and a reason the agent reads, a path
+  inside the project and outside the command's folder: `context/` for `/feature-plan`, `prototypes/` for
+  `/prototype`. A path outside the project is let through, and so is everything a command does through the
+  shell — `/feature-plan`'s `git mv` of a draft among it. The guard checks the file tools and nothing else.
+- **`UserPromptExpansion`**, which fires on a typed command, arms the guard when the command is its own and
+  lifts it when it is any other. The lift is a file per conversation and command, holding the prompt id
+  that typed it. **In a later prompt the transcript has the last word**: where the last command it records
+  is this one, the guard is armed whatever the file says (§50.4).
+
+**The issue's premise was half wrong, and the second event is the correction.** It asks for hooks a skill
+registers *only while it runs*. Claude Code's hooks reference (*Hooks in skills and agents*, read on
+2026-12-15) says a skill's hooks do not run before the skill is invoked and are removed when the
+conversation is cleared or left — not when the skill is done. Verified against Claude Code 2.1.348 the same
+day, in a throwaway repository run headless with three prompts in one session: a guarded skill's write to
+its folder went through and one outside it was refused; a plain follow-up prompt asking for a write outside
+it was refused too; and once a second command was typed, its write outside the folder went through and the
+lift was on disk. Without the lift, `/feature-implement` typed after `/feature-plan` in the same
+conversation could not write a source file.
+
+**`/feature-plan`'s folder is `context/`, not the issue's `context/plans/` and `context/drafts/`**: step 7
+repoints the roadmap entry, which is `context/roadmap.md`, and `context/` is the folder its own rule names.
+The draft step 5 measures was *a path outside `context/`*; inside the repository and outside `context/` is
+exactly what the guard refuses, so it is now *a temporary file outside the repository*.
+
+**Shipping a script is not §23.4's refusal over again.** That one refused a script that would run a
+project's test runner, a command `verify.md` alone may name. This one runs no project command, is the
+host's plumbing for a rule the tool already ships, and is replaced on `update` like every other managed
+file.
+
+| Rejected | Why not |
+|---|---|
+| **the hook in `.claude/settings.json`** | Registered in every conversation, whatever runs, so it would need to know which command is running, and it writes into a file the project owns. |
+| **`once: true`** | Claude Code removes a `once` hook after its first successful run, so the first write the guard allowed would end it. |
+| **lifting on a `PreToolUse` for `Skill`** | Only `/roadmap` is agent-invocable (§30), and an agent invoking it in the middle of a plan would end the guard from inside the command it guards. A typed command is the user's. |
+| **`node` or `jq` for the JSON** | Neither is certain on a machine running Claude Code from its native installer; `sh` and `sed` are, and the one field read from an untrusted string is bounded by its quotes, so a path written inside the content is not mistaken for the path. |
+| **narrower folders, as the issue named** | They refuse the roadmap edit step 7 makes, and a hook that disagrees with the command's own rule is a second rule. |
+
+### 50.2 What it cost
+
+Two raises typed by hand, each with a `§50` `why`: `skills/feature-plan/SKILL.md` 19456 → 19968 and
+`skills/prototype/SKILL.md` 6656 → 7168. `our-templates` holds, and the script is not prose the budget
+counts. One new test file runs the script through each case, and one block in `templates.test.ts` pins the
+folders against each command's prose; both were seen failing with the rule broken (§43).
+
+### 50.3 What is unobserved
+
+- **No `/feature-plan` or `/prototype` has run under the guard.** The verification above used a stand-in
+  skill with the same hooks.
+- **A plain prompt after the command stays guarded** until a command is typed or the conversation is
+  cleared. The refusal says so, which is the intent: work after a plan belongs to `/feature-implement` or
+  `/orchestrate`. Whether that reads as friction in practice is not known.
+- **Windows.** A path with backslashes does not match the project prefix and is let through, so there the
+  guard fails open and the prose rule is what holds.
+- **Subagents.** Whether a skill's frontmatter hooks fire on a subagent's tool calls was not checked; the
+  research subagent has Write and the planner and reviewer do not.
+- **The lift is a small file per conversation under `$TMPDIR/claude-skill-guard/`**, never cleaned up by
+  the tool.
+- **The transcript's shape is the host's, not a contract.** The script finds a typed command by the
+  user-message line Claude Code 2.1.348 writes for one. If that shape changes, nothing matches and the lift
+  file alone decides again: a resumed conversation's re-run goes unguarded, as before §50.4, and nothing
+  that should be lifted is refused.
+
+### 50.4 What review of the pull request corrected
+
+The code reviewer on #24 (`verk-dude`, on `298f366`): the guard was armed only by the lift file being absent,
+so a lift could outlive the hooks that wrote it and leave a later run unguarded from its first write.
+Checked against Claude Code 2.1.348 in the throwaway repository. `/clear` starts a new session id, so a lift
+never crosses it. A skill's own `UserPromptExpansion` does not fire for the prompt that invoked it, since its
+hooks are registered after. And **`--resume` keeps the session id**: `/guarded`, `/other`, then `/guarded`
+again in the resumed conversation wrote outside its folder with no refusal.
+
+The lift now records the prompt id that typed it, which every hook input carries. In that prompt it holds
+without reading anything else, because the transcript is written asynchronously and may not have the prompt
+yet. In any later prompt the script reads `transcript_path` for the last user message that is a typed
+command: this command means the guard is armed and the stale lift is removed; any other, or a transcript it
+cannot read, leaves it lifted. The same three-step run then refused the resumed re-run's write. Deriving
+everything from the transcript, the reviewer's other option, was not taken alone: with no lift file the
+guard is armed whatever the transcript says, so a transcript that lags can never switch a fresh run off.
+Four tests pin it, two seen failing with the rule broken: against the old script, and with the transcript
+match loosened to any `<command-name>`, which a tool call quoting one would then fool. The reviewer's second
+finding, wording that still named three Claude-only keys in a `layout.ts` comment and the README's *Scope*,
+is corrected.
+
+## 51. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
 
 Filed as AIW-20. A blocking item the loopback fixed had, by §12's table, *nowhere* as its record: "there is
 nothing left to record". That is true of the defect and false of the mistake. The next feature made the
@@ -8082,7 +8182,7 @@ same one, and the gate caught it again or missed it. The issue cites Thariq Shih
 *Gotchas* section, built from the model's failures over time, is its highest-signal content, and Compound
 Engineering's `/ce-compound`. Both are taken from the issue's description; neither was read.
 
-### 50.1 The rule
+### 51.1 The rule
 
 - **The record: one line per loop**, `Loopback: <feature> Gate <n>: <kind>` (`-` for `/orchestrate`), in
   Gate 1's record on the commit that carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
@@ -8121,14 +8221,14 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
 | **write the line, and let the user revert it** | The issue rules it out, and so does `stack.md` being the project's: a rule the owner never read binds every later brief. |
 | **look back through the archived plans** | No command reads `context/archive/` (§21.1), and the tracker answer has no archive file. Commit messages reach every answer and every machine. |
 
-### 50.2 What it cost
+### 51.2 What it cost
 
 `context/workflow.md` 28397 → 28795, inside a raised limit of 29184; the always-loaded ceiling 31744 →
 32256. `skills/feature-close/SKILL.md` 20968 → 22489 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
 (6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26688 (26624 → 27136), and `our-templates`
-460288 → 462848. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §50.
+460288 → 466944, which also holds §49's raise, since that pull request landed first. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §51.
 
-### 50.3 What is unobserved
+### 51.3 What is unobserved
 
 - **No loop has written a line yet**, so whether a kind named in plain words matches across features, and
   whether a person committing by hand keeps the line, is untested.
@@ -8136,9 +8236,9 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   GitHub's default does; a repository that rewrites the body loses the cross-feature half, and the
   within-feature half still works from the branch.
 
-### 50.4 What review of the pull request corrected
+### 51.4 What review of the pull request corrected
 
-The code reviewer on the first commit, all four fixed in the rule and in 50.1 above:
+The code reviewer on the first commit, all four fixed in the rule and in 51.1 above:
 
 - **This feature's lines could not be told apart under the shipped git answer.** The repetition test read
   "this branch" against "the default branch", and under *the main working tree* every phase lands on the

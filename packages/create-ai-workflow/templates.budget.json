@@ -4,7 +4,7 @@
   "ceilings": {
     "always-loaded": {
       "limit": 32256,
-      "why": "§43, §44, §50 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about",
+      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about",
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
@@ -12,7 +12,7 @@
     },
     "our-templates": {
       "limit": 466944,
-      "why": "§47, §48, §49, §50 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "why": "§47, §48, §49, §51 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     }
   },
   "files": {
@@ -70,7 +70,7 @@
     },
     "context/workflow.md": {
       "limit": 29184,
-      "why": "§43, §44, §50 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "context/workflow.notes.md": {
       "limit": 25600,
@@ -78,11 +78,11 @@
     },
     "skills/feature-close/SKILL.md": {
       "limit": 22528,
-      "why": "§45, §50 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "why": "§45, §51 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-close/tracker.md": {
       "limit": 7168,
-      "why": "§38, §40, §50 — a command close waits for the merge; the plan is read where tracking.md puts it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "why": "§38, §40, §51 — a command close waits for the merge; the plan is read where tracking.md puts it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-implement/parallel.md": {
       "limit": 18432,
@@ -90,15 +90,15 @@
     },
     "skills/feature-implement/SKILL.md": {
       "limit": 27136,
-      "why": "§44, §50 — Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "why": "§44, §51 — Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-implement/tracker.md": {
       "limit": 10752,
       "why": "§40 — the plan is read where tracking.md puts it"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 19456,
-      "why": "§47, §48, §49 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it"
+      "limit": 19968,
+      "why": "§47, §48, §49, §50 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a hook keeps its writes in context/"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,
@@ -129,8 +129,8 @@
       "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "skills/prototype/SKILL.md": {
-      "limit": 6656,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§50 — a hook keeps its writes in prototypes/"
     },
     "skills/release/SKILL.md": {
       "limit": 16896,

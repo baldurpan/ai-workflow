@@ -69,7 +69,7 @@ checks the drafted phases before it writes them and redrafts a horizontal split.
 **Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
 answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
 
-**Pending, not yet released: §50** (AIW-20), each gate loopback leaves a `Loopback:` line on the commit,
+**Pending, not yet released: §51** (AIW-20), each gate loopback leaves a `Loopback:` line on the commit,
 and `/feature-close` proposes a rule for a kind that repeated, into `stack.md`'s *Conventions* or a
 standard, written only where the user accepts it.
 
@@ -79,6 +79,9 @@ questions in a subagent that never sees the entry, and the planner drafts from t
 **Pending, not yet released: §49** (AIW-19), `/feature-plan` has its draft reviewed against the code by
 the reader `executors.md`'s new *Plan review* names, before it measures and writes; the review only adds
 findings, and the command takes or rejects each in its report.
+
+**Pending, not yet released: §50** (AIW-22), the Claude copy of `/feature-plan` and `/prototype` is
+kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the next typed command lifts.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
