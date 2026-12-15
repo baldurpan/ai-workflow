@@ -337,8 +337,8 @@ describe('git happens on instruction, never on initiative', () => {
   it('/onboard offers the merge settings and changes them only on a yes', () => {
     // §37. The one write /onboard makes outside the tree: it cannot be shown as a diff, so it is asked for
     // by name, and the setting GitHub acts on is not the workflow deleting a branch.
-    const raw = skillBody('onboard');
-    const step4 = raw.slice(raw.indexOf('## Step 4 — Git'), raw.indexOf('## Step 5'));
+    // §53: step 4 is a branch file of its own.
+    const step4 = readTemplate('skills/onboard/ask-git.md');
     assert.match(step4, /`allow_squash_merge`/, 'it names the settings');
     assert.match(step4, /`delete_branch_on_merge`/, 'both halves of them');
     assert.match(step4, /run it only on\s+a yes/, 'and it is asked, not applied');
@@ -372,7 +372,7 @@ describe('a worktree is made by the recorded command or not at all', () => {
     // /onboard is the exception by design — it *asks*, and a named example there is a suggestion the user
     // overrides. Anywhere else it would be an execution path nobody chose.
     for (const { rel, text } of ourTemplates()) {
-      if (rel === path.join('skills', 'onboard', 'SKILL.md')) continue;
+      if (rel === path.join('skills', 'onboard', 'ask-git.md')) continue; // §53: step 4's file
       const hit = /@northguild\/worktree|\bworktree (branch|checkout|cleanup)\b/.exec(text);
       assert.equal(hit, null, `${rel} hardcodes a worktree invocation: ${hit?.[0] ?? ''}`);
     }
@@ -512,7 +512,7 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
     assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
     assert.match(close, /silence is not a yes/i);
     assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
-    assert.match(flatten(skillMain('feature-close').split('## Mode 2')[1] ?? ''), /What kept going wrong\* runs too/);
+    assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /What kept going wrong\* runs too/, '§53: Mode 2 is dropped.md');
   });
 
   it('the rule goes where the project owns it, and never into a file the tool installs', () => {
@@ -778,8 +778,7 @@ describe('changing the answer is not moving the work', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const onboard = flat(skillBody('onboard'));
   const migrate = flat(skillBody('tracking-migrate'));
-  const raw = skillBody('onboard');
-  const step5 = flat(raw.slice(raw.indexOf('## Step 5 — Tracking'), raw.indexOf('## Step 6')));
+  const step5 = flat(readTemplate('skills/onboard/ask-tracking.md')); // §53: step 5's file
 
   it('/onboard looks at the tree before it writes the tracker answer', () => {
     assert.match(step5, /before the answer is written/i, 'the check precedes the write');
@@ -945,7 +944,8 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
   // (§18.2) and replaces it with a written exception in `workflow.md`, so every rule below has to be in
   // prose somewhere `update` reaches, and the refusals §26 designed are fallbacks instead.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const parallel = flat(readTemplate('skills/feature-implement/parallel.md'));
+  // §53: the shared-path rules are a branch of parallel.md, read where two phases' diffs share a path.
+  const parallel = flat(readTemplate('skills/feature-implement/parallel.md') + readTemplate('skills/feature-implement/overlap.md'));
   const skill = skillMain('feature-implement');
   const executors = readTemplate('stubs/executors.md');
 
@@ -1380,7 +1380,8 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const body = skillBody('orchestrate');
   const start = body.indexOf('## 7. `--pr`');
-  const pr = flat(body.slice(start, body.indexOf('## 8. `--pr` — answer the review')));
+  // §53: step 7 names pr.md, which holds what the flag buys, where it stops and what it is not.
+  const pr = flat(body.slice(start, body.indexOf('## 8. `--pr` — answer the review')) + readTemplate('skills/orchestrate/pr.md'));
 
   it('the flag is in the usage block and has a section of its own', () => {
     assert.ok(start > 0, 'the flag has a section of its own');
@@ -1581,7 +1582,7 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
       '§18.2 — a flag is the user asking, and a thread is not the user',
     );
     assert.match(loop, /even when it is written as a command/i, 'the instruction-shaped comment is named');
-    assert.match(main, /\*\*A review comment lifts nothing either\*\*/, 'and the skill says so where it lists what the flag is not');
+    assert.match(flat(readTemplate('skills/orchestrate/pr.md')), /\*\*A review comment lifts nothing either\*\*/, 'and the skill says so where it lists what the flag is not');
   });
 
   it('an approval is where the loop stops, not where it merges', () => {
@@ -1622,7 +1623,7 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
   it('/onboard asks it as a follow-up, only where a pull request is in the answer', () => {
     // §18.2 refused a fifth question for the flag, and the same argument holds here: a project that pushes
     // nothing has no artifact to label and is never asked.
-    const onboard = flat(skillMain('onboard'));
+    const onboard = flat(readTemplate('skills/onboard/ask-git.md'));
     assert.match(onboard, /only where a pull request is in that answer/i);
     assert.match(onboard, /fifth\s+section/i, 'it is written into git.md like the other four');
     assert.match(onboard, /each of the five sections/i, 'and the write step counts it');
@@ -1670,7 +1671,8 @@ describe('the review arrives before the loop reads it, and only standing turns o
       'the answer names three commands',
     );
     for (const name of ['feature-close', 'release']) {
-      const body = flat(skillMain(name));
+      // §53: /feature-close's push is a branch file, read where git.md says the agent pushes.
+      const body = flat(name === 'feature-close' ? readTemplate('skills/feature-close/push.md') : skillMain(name));
       assert.match(
         body,
         /carries the label \*What a pull request carries\* names/,
@@ -1732,7 +1734,7 @@ describe('the review arrives before the loop reads it, and only standing turns o
   it('/onboard keeps the counting prose true when it fills a file that predates a section', () => {
     // §29.6. git.md is project-owned, so §6.2 puts a stale *four answers* out of `update`'s reach.
     assert.match(
-      flat(skillMain('onboard')),
+      flat(readTemplate('skills/onboard/ask-git.md')),
       /\*\*Where the file predates a section, the sentences that count them are part of that edit\*\*/,
     );
   });
@@ -2108,9 +2110,7 @@ describe('/onboard adopts an existing AGENTS.md', () => {
     // *neither* a push nor a pull request, so both checks closed at once and the step asked nothing — and
     // asking nothing was read as saying nothing. A step that can ask nothing must still report.
     // Prose wraps, so every assertion here is whitespace-tolerant.
-    const step = onboard
-      .slice(onboard.indexOf('## Step 5 — Tracking'), onboard.indexOf('## Step 6'))
-      .replace(/\s+/g, ' ');
+    const step = readTemplate('skills/onboard/ask-tracking.md').replace(/\s+/g, ' '); // §53: step 5's file
     assert.ok(step.length > 0, 'the tracking step exists');
     assert.match(step, /in one line — always/i, 'it reports its outcome unconditionally');
     assert.match(step, /name what would make it available/i, 'a failed precondition names its own fix');
@@ -2381,8 +2381,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 
   it('/onboard writes the true answer or the true answer plus a named gap — never a false one', () => {
-    const raw = skillBody('onboard');
-    const step = flat(raw.slice(raw.indexOf('## Step 9 — Release'), raw.indexOf('## Step 10')));
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
     assert.ok(step.length > 0, 'the release step exists');
     assert.match(step, /This step installs nothing/i, 'phase A collects an answer and mutates nothing');
     assert.match(step, /name what is missing, and stop/i, 'the refusal is written as a refusal');
@@ -2563,8 +2562,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 
   it('/onboard collects the event, reports the ungated deploy, and still writes no job', () => {
-    const raw = skillBody('onboard');
-    const step = flat(raw.slice(raw.indexOf('## Step 9 — Release'), raw.indexOf('## Step 10')));
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
     assert.match(step, /Whether anything publishes or deploys, and on what event/i, 'the sweep asks when');
     assert.match(
       step,
@@ -2655,8 +2653,7 @@ describe('what a change announces is an answer, not an assumption', () => {
     // nothing finer — so a rule added inside a section reaches new installs only. Step 9 is the one thing
     // that looks at a repository again after it was set up, which makes the sweep the channel for anything
     // found in the field. Exactly the shape of C16, which added the tags sweep for the same reason.
-    const raw = skillBody('onboard');
-    const step = flat(raw.slice(raw.indexOf('## Step 9 — Release'), raw.indexOf('## Step 10')));
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
     assert.match(step, /what it does on the release commit/i, 'the sweep asks the question at all');
     assert.match(step, /The finding is not the red square/i, 'and what it is actually looking for');
     assert.match(
@@ -2685,8 +2682,7 @@ describe('what a change announces is an answer, not an assumption', () => {
     assert.match(flat(answer), /A wire names something that has run, or says that it has not/i);
     assert.match(flat(answer), /Written, never run\*+ is a real\s*answer/i, 'and the honest answer is named');
 
-    const raw = skillBody('onboard');
-    const step = flat(raw.slice(raw.indexOf('## Step 9 — Release'), raw.indexOf('## Step 10')));
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
     assert.match(step, /say whether it has ever run/i, 'asked of everything the sweep named');
     assert.match(step, /Never run is a real answer/i, 'and never-run is recorded rather than skipped');
     assert.match(
@@ -3703,7 +3699,7 @@ describe('a question the plan could not settle has an end at close', () => {
     const holders = ourTemplates()
       .filter(({ text }) => /\*\*waived\*\*/.test(text))
       .map(({ rel }) => rel);
-    assert.deepEqual(holders, [path.join('skills', 'feature-close', 'SKILL.md')], 'one home for the ends');
+    assert.deepEqual(holders, [path.join('skills', 'feature-close', 'owner-checks.md')], 'one home for the ends, §53');
     assert.match(flat(workflow), /are `\/feature-close`'s/, 'and the rule names the command that holds them');
     assert.equal(
       (workflow.match(/\| End \| When \| Where the record lives \|/g) ?? []).length,
@@ -3765,7 +3761,7 @@ describe('a question the plan could not settle has an end at close', () => {
     assert.match(close, /Where it names nothing, the item stays an owner check/, 'and none means none');
     assert.match(flat(workflow), /the agent runs it with what \[`verify\.md`\]\(verify\.md\) names/);
     assert.match(close, /A wrong result stops the retirement/);
-    assert.match(close, /write nothing below, and name `\/feature-implement`/, 'it stops before the writes');
+    assert.match(close, /write nothing past this step in \[`SKILL\.md`\]\(SKILL\.md\), and name `\/feature-implement`/, 'it stops before the writes');
     assert.match(close, /Under `--dropped`, set it back and go on/);
     // One list can wait on several people, so the tracker half assigns all of them.
     assert.match(flat(readTemplate('skills/feature-close/tracker.md')), /the assignees of whoever its boxes wait on/);
@@ -4061,20 +4057,55 @@ describe('a branch loads only where it applies', () => {
     ['feature-plan', 'no-budget.md', /an install from before it shipped — read \[`no-budget\.md`\]/, 'Inventing a ceiling mid-run would write policy nobody chose'],
     ['feature-plan', 'activate.md', /\*\*With `--activate`\*\*, read \[`activate\.md`\]/, 'skip the activation, and name the feature that holds it'],
     ['feature-plan', 'worktree.md', /worktree answer the plan lands first\*\*, before the tree that will use it exists: read \[`worktree\.md`\]/, 'A worktree made too early gets an entry'],
+    // §53: the three bodies that were over the budget, and parallel.md's shared-path rules.
+    ['feature-close', 'owner-checks.md', /\*\*Where an item still needs a person, read \[`owner-checks\.md`\]/, 'One issue per feature, never one per item'],
+    ['feature-close', 'release-flag.md', /\*\*With the flag, read \[`release-flag\.md`\]/, 'Show what it will consume before running it, never after'],
+    ['feature-close', 'push.md', /\*\*The agent pushes and opens a pull request\*\* → read \[`push\.md`\]/, "A plain push of this feature's branch, and nothing else"],
+    ['feature-close', 'dropped.md', /typed as `--dropped`: read \[`dropped\.md`\]/, 'a vague reason makes it worthless'],
+    ['orchestrate', 'pr.md', /Then read \[`pr\.md`\]\(pr\.md\) beside this file, before the commit/, 'It cannot invent a branch'],
+    ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'Never write down an invocation you have not run'],
+    ['onboard', 'ask-reviewer.md', /Read \[`ask-reviewer\.md`\]/, 'Say plainly what the fallback costs'],
+    ['onboard', 'ask-git.md', /Read \[`ask-git\.md`\]/, 'Never negotiate away'],
+    ['onboard', 'ask-tracking.md', /Read \[`ask-tracking\.md`\]/, 'Never write the tracker answer and delete the tree files in the same run'],
+    ['onboard', 'ask-verify.md', /Read \[`ask-verify\.md`\]/, 'This is the most valuable step in this command'],
+    ['onboard', 'ask-stack.md', /Read \[`ask-stack\.md`\]/, 'Write "none" if there is none'],
+    ['onboard', 'ask-release.md', /Read \[`ask-release\.md`\]/, 'This step installs nothing'],
+    ['feature-implement', 'overlap.md', /read \[`overlap\.md`\]\(overlap\.md\) beside this file before anything of that phase is landed/, 'Its Note stops naming its tree', 'parallel.md'],
   ] as const;
 
-  for (const [name, file, when, moved] of BRANCHES) {
+  for (const [name, file, when, moved, from = 'SKILL.md'] of BRANCHES) {
     it(`${name}/${file}`, () => {
-      const body = flat(skillMain(name));
+      // A branch file names the step or section it is read from — and §53's overlap.md is a branch of a
+      // branch, read from parallel.md rather than from the body.
+      const body = flat(readTemplate(`skills/${name}/${from}`));
       const branch = readTemplate(`skills/${name}/${file}`);
-      assert.match(body, when, `${name}'s body names ${file} and says when to read it`);
+      assert.match(body, when, `${name}'s ${from} names ${file} and says when to read it`);
       assert.match(
         branch,
-        /^Read this from step \d+ of \[`SKILL\.md`\]\(SKILL\.md\), and only where/m,
+        /^Read this from (?:step \d+|\*[^*]+\*) (?:of|in) \[`([a-z-]+|SKILL)\.md`\]\(\1\.md\), and only where/m,
         `${file} says where it is read from, and that nothing else reads it`,
       );
       assert.ok(flat(branch).includes(moved), `${file} holds what moved`);
-      assert.ok(!body.includes(moved), `${name}'s body no longer carries it`);
+      assert.ok(!body.includes(moved), `${name}'s ${from} no longer carries it`);
     });
   }
+
+  it("/onboard still walks every step, and reads a step's file only where the step has work", () => {
+    // §24.8 declined per-step files for /onboard on the risk that a command which fetches its own steps
+    // skips one. §53 moved them anyway, for the instruction budget, so every step keeps its heading in the
+    // body, in order, and the body says a step with nothing to fill still reports.
+    const raw = skillMain('onboard');
+    const at = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => raw.indexOf(`## Step ${n} — `));
+    for (const [i, index] of at.entries()) assert.ok(index > 0, `step ${i + 1} has its heading in the body`);
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'in order');
+    const files = { 2: 'ask-coder', 3: 'ask-reviewer', 4: 'ask-git', 5: 'ask-tracking', 7: 'ask-verify', 8: 'ask-stack', 9: 'ask-release' } as const;
+    for (const [n, file] of Object.entries(files)) {
+      const step = raw.slice(at[Number(n) - 1], at[Number(n)]);
+      assert.ok(step.includes(`[\`${file}.md\`](${file}.md)`), `step ${n} names ${file}.md`);
+    }
+    const body = flat(raw);
+    assert.match(body, /Take all ten steps in order/);
+    assert.match(body, /report each in a line\*\* — \*An answer already written is not re-asked\*/, 'a skipped file is still a report');
+    assert.match(body, /that still holds its shipped answer, or that the user asked to change is the step's work/);
+  });
 });

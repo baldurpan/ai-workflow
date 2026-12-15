@@ -28,9 +28,9 @@ export interface Budget {
   slack: number;
   ceilings: Record<string, Entry & { files?: string[] }>;
   /**
-   * §52: a limit on what every invocation of a command reads of its own instructions — the skill's body.
-   * `over` holds the bodies that were past it when it was set, each at its count then: those may only
-   * fall, and leave the list once they are under.
+   * §52: a limit on the instructions in each file a skill can load — the body, which every invocation reads,
+   * and each branch file beside it (§53). `over` holds the files that were past it when it was set, each at
+   * its count then: those may only fall, and leave the list once they are under.
    */
   instructions: Entry & { slack: number; over: Record<string, number> };
   files: Record<string, Entry>;
@@ -167,13 +167,18 @@ function report(): void {
       `  ·  our templates: ${totalOf(ourTemplates())} across ${ourTemplates().length} files`,
   );
   const { limit, over } = budget.instructions;
-  console.log(`\ninstructions — every body against ${limit}; a branch file loads only where its branch applies:\n`);
+  console.log(
+    `\ninstructions — every file a skill loads against ${limit}; the body loads every time, a branch file only` +
+      ' where its branch applies:\n',
+  );
+  const mark = (rel: string, count: number): string =>
+    count > limit ? `  OVER, may not pass ${over[rel] ?? limit}` : '';
   for (const { command, body, branches } of skillFiles()) {
     const count = instructionsIn(body);
-    const mark = count > limit ? `  OVER, may not pass ${over[body] ?? limit}` : '';
-    console.log(`${command.padEnd(20)} ${String(count).padStart(5)}${mark}`);
+    console.log(`${command.padEnd(20)} ${String(count).padStart(5)}${mark(body, count)}`);
     for (const rel of branches) {
-      console.log(`  ${path.basename(rel).padEnd(18)} ${String(instructionsIn(rel)).padStart(5)}`);
+      const count = instructionsIn(rel);
+      console.log(`  ${path.basename(rel).padEnd(18)} ${String(count).padStart(5)}${mark(rel, count)}`);
     }
   }
   console.log(

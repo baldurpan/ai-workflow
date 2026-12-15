@@ -164,7 +164,7 @@ describe('how instructions are counted', () => {
   });
 });
 
-describe('every skill body is under the instruction budget, or only falls toward it', () => {
+describe('every file a skill loads is under the instruction budget, or only falls toward it', () => {
   // §52. The body is what every invocation reads; a file beside it loads only where its branch applies,
   // and the report prints those so a heavy branch is in view. Dex Horthy puts the point past which
   // attention to instructions degrades at 150–200, so a body stays at or under 150.
@@ -183,9 +183,26 @@ describe('every skill body is under the instruction budget, or only falls toward
     });
   }
 
-  it('the list of bodies over it only shrinks', () => {
-    // The three that were over when the budget was set. A body may leave this list; none may join it.
-    const was = ['skills/feature-close/SKILL.md', 'skills/onboard/SKILL.md', 'skills/orchestrate/SKILL.md'];
+  for (const { branches } of skillFiles()) {
+    for (const rel of branches) {
+      // §53. A branch file is read whole once its branch applies, beside the body, so the same line holds
+      // it: a branch that grows past it splits again, the way parallel.md's shared-path rules did.
+      it(rel, () => {
+        const count = instructionsIn(rel);
+        const allowed = over[rel] ?? limit;
+        assert.ok(
+          count <= allowed,
+          `${rel} has ${count} instructions against ${allowed}. Move what only some of its readers act on ` +
+            'into a file beside it that it names and says when to read (§52, §53), or say it in fewer sentences.',
+        );
+      });
+    }
+  }
+
+  it('the list of files over it only shrinks', () => {
+    // §52 set the list at three bodies, and §53 (AIW-23) took all three under. A file may leave the list;
+    // none may join it, so it stays empty.
+    const was: string[] = [];
     for (const rel of Object.keys(over)) assert.ok(was.includes(rel), `${rel} joined the over list`);
   });
 
