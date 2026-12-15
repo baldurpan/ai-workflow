@@ -36,7 +36,7 @@ This file holds the rules. Why each rule is what it is, and what was tried inste
 | `/feature-plan` | Tier 1 → a plan document | `plans/<NAME>-PLAN.md`; the `active` marker only with `--activate` |
 | `/feature-implement` | activation, and the phases within a plan | the plan's ledger, the code, and a release note where [`release.md`](release.md) says *per phase* |
 | `/feature-status` | nothing — read-only | — |
-| `/feature-close` | Tier 2 → retired | `history.md`, `archive/`, the reference sweep, an end for every open question that still needs a person, a release note where [`release.md`](release.md) says *once per feature*, and the push and pull request where [`git.md`](git.md) says so |
+| `/feature-close` | Tier 2 → retired | `history.md`, `archive/`, the reference sweep, an end for every open question that still needs a person, a rule the user accepted for a repeated loopback, a release note where [`release.md`](release.md) says *once per feature*, and the push and pull request where [`git.md`](git.md) says so |
 | `/orchestrate` | one ad-hoc gated change | the code, a release note where [`release.md`](release.md) says one is owed, and under `--pr` the branch it pushes, the pull request it opens with the label [`git.md`](git.md) names, and a reply to every review comment on it |
 | `/release` | the one act that consumes notes | nothing of its own — it runs what [`release.md`](release.md)'s *Bump* wire names, on a branch [`executors.md`](executors.md) made, and ends at a pull request |
 | `/prototype` | one throwaway HTML/CSS mockup — no gates, no application code | `prototypes/<NAME>/`, and nothing else |
@@ -308,7 +308,7 @@ and say so.
 **Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
 `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
 once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them
-the `Gate-1:` lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
+the record's lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
 commit not on the remote's default branch, merges and the commits `/feature-close` makes itself aside,
 carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree; a commit
 rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by hand is
@@ -321,6 +321,11 @@ a person's own push is theirs.
 file paths, command output — and every item in it is **blocking or it is not.** A `FAIL` is looped back on.
 Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for
 recording** — the conversation ends, the ledger does not, so the row is written before the hand-back.
+
+**A loopback leaves a line too**: `Loopback: <feature> Gate <n>: <kind>` in Gate 1's record, one per loop,
+`<feature>` being `-` under `/orchestrate`. The kind is the mistake in plain words, not the file and line.
+The session that finishes a `blocked` phase writes its Note's reason as one. Nothing checks these lines:
+`/feature-close` reads them.
 
 ## What happens to a defect the gate found
 

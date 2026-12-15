@@ -482,6 +482,49 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
+describe('a mistake the gates kept catching becomes a rule the user is asked about', () => {
+  // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
+  // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
+  const flatten = (text: string) => text.replace(/\s+/g, ' ');
+  const workflow = flatten(readTemplate('context/workflow.md'));
+  const close = flatten(skillMain('feature-close'));
+
+  it('a loopback leaves a line in the commit, naming the kind and not the place', () => {
+    assert.match(workflow, /A loopback leaves a line too/);
+    assert.match(workflow, /`Loopback: <feature> Gate <n>: <kind>`/, 'a line names whose it is');
+    assert.match(workflow, /not the file and line/, 'a kind is what the next time recognises');
+    assert.match(workflow, /The session that finishes a `blocked` phase writes its Note's reason as one/);
+    assert.match(workflow, /Where the user commits, hand them the record's lines/, 'not the Gate-1 lines alone');
+    assert.match(workflow, /Nothing checks these lines/, 'the push check is about Gate 1 alone');
+    // §52: /feature-implement's loopback is a branch file, read where a gate failed; its body names the line.
+    const loops = { 'feature-implement': readTemplate('skills/feature-implement/loopback.md'), orchestrate: skillMain('orchestrate') };
+    assert.match(flatten(skillMain('feature-implement')), /the `Loopback:` line each loop leaves/);
+    for (const name of ['feature-implement', 'orchestrate'] as const) {
+      assert.match(flatten(loops[name]), /Each loop is a `Loopback:` line/, `${name} writes one per loop`);
+      assert.match(flatten(skillMain(name)), /`Loopback:` lines included, for their message/, `${name} hands them over`);
+    }
+  });
+
+  it('the close proposes a rule for a kind that repeated, and writes only what the user accepts', () => {
+    assert.match(close, /What kept going wrong — a rule proposed, never written silently/);
+    assert.match(close, /The ones naming this feature are its own, with or without a branch of its own/);
+    assert.match(close, /two of its phases looped on it, or a line naming another feature, or `-`, has it/);
+    assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
+    assert.match(close, /silence is not a yes/i);
+    assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
+    assert.match(flatten(skillMain('feature-close').split('## Mode 2')[1] ?? ''), /What kept going wrong\* runs too/);
+  });
+
+  it('the rule goes where the project owns it, and never into a file the tool installs', () => {
+    assert.match(close, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
+    assert.match(close, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
+    assert.match(close, /Never a skill, agent or other file this tool installs/);
+    const reviewer = flatten(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /Read `context\/stack\.md`'s \*Conventions\*, on every review/, 'not only for accessibility');
+    assert.match(reviewer, /or a rule in `context\/stack\.md`'s \*Conventions\*\. 2\./, 'and breaking one can block');
+  });
+});
+
 describe('a plan has a size budget, and overflow is a scope signal', () => {
   // An issue body has a hard ceiling. The tempting reading is that the ceiling is a defect of the tracker
   // answer to be worked around; the design's reading is the opposite — a plan that overflows a body is a
@@ -2282,7 +2325,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('--all gains no new stop, because nothing in the loop asks', () => {
     // The one cell that would have broken the flag: per phase + a published package + a level that has to
     // be confirmed. Resolved by moving the confirmation to /feature-close, so the stop list is untouched.
-    // §51: step 14 is a pointer, and what the flag says lives in all.md.
+    // §52: step 14 is a pointer, and what the flag says lives in all.md.
     const main = skillMain('feature-implement');
     const step = flat(main.slice(main.indexOf('## 14. `--all`')));
     const all = flat(readTemplate('skills/feature-implement/all.md'));
@@ -3026,7 +3069,7 @@ describe('a bug is not a backlog entry', () => {
     // answer /roadmap writes no file — it asks, then opens an issue at once or nothing — so the claim was
     // false in every repository that runs it, and the reports said "a /roadmap you ran" where nothing ran.
     // And the ask was a pause between phases that step 14's stop list never named.
-    // §51: /feature-implement's ends for an observation live in observations.md, read where the review
+    // §52: /feature-implement's ends for an observation live in observations.md, read where the review
     // raised one; its report, which says *proposed*, stays in the body.
     const ends = { 'feature-implement': 'skills/feature-implement/observations.md', orchestrate: 'skills/orchestrate/SKILL.md' };
     for (const name of GATES) {
@@ -3999,7 +4042,7 @@ describe('an expected value has a source, and it is never the code under test', 
 });
 
 describe('a branch loads only where it applies', () => {
-  // §51. Every branch costs instructions the model reads whether or not it applies, so the two largest
+  // §52. Every branch costs instructions the model reads whether or not it applies, so the two largest
   // loop commands keep their bodies under the instruction budget by moving what only some invocations act
   // on into files beside them — tracker.md's and split.md's shape. Each row: the file, the body's line that
   // says when to open it, and a sentence that now lives only in the file.

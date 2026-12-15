@@ -10,7 +10,7 @@ Every `§`-number below points into that document.
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 650 tests. The 329 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 653 tests. The 332 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -35,7 +35,7 @@ Every `§`-number below points into that document.
    both skill trees. The 185 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
    from the links each skill carries (§24.5), and an instruction limit on every skill's body, with a
-   ratchet on the three still over it (§51). `ci.yml`
+   ratchet on the three still over it (§52). `ci.yml`
    runs them on every push and pull request against `main`, plus an `engines-floor` job that builds on
    Node 20.10.0 and runs the packed CLI there — the suite itself cannot, since it executes `.ts` directly
    and that needs type stripping.
@@ -70,6 +70,10 @@ checks the drafted phases before it writes them and redrafts a horizontal split.
 **Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
 answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
 
+**Pending, not yet released: §51** (AIW-20), each gate loopback leaves a `Loopback:` line on the commit,
+and `/feature-close` proposes a rule for a kind that repeated, into `stack.md`'s *Conventions* or a
+standard, written only where the user accepts it.
+
 **Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
 questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
 
@@ -80,8 +84,8 @@ findings, and the command takes or rejects each in its report.
 **Pending, not yet released: §50** (AIW-22), the Claude copy of `/feature-plan` and `/prototype` is
 kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the next typed command lifts.
 
-**Pending, not yet released: §51** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
-(232 → 134) and `/feature-plan` (178 → 146) move their branches into eleven files beside the body, each read
+**Pending, not yet released: §52** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
+(233 → 134) and `/feature-plan` (178 → 146) move their branches into eleven files beside the body, each read
 only where its branch applies. `/feature-close`, `/orchestrate` and `/onboard` are still over and held by a
 ratchet, and `workflow.md` with the block is 270 on every invocation: AIW-23 and AIW-24.
 

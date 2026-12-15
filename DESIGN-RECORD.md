@@ -8174,7 +8174,84 @@ match loosened to any `<command-name>`, which a tool call quoting one would then
 finding, wording that still named three Claude-only keys in a `layout.ts` comment and the README's *Scope*,
 is corrected.
 
-## 51. A skill's body stays under an instruction budget, and its branches load only where they apply
+## 51. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
+
+Filed as AIW-20. A blocking item the loopback fixed had, by §12's table, *nowhere* as its record: "there is
+nothing left to record". That is true of the defect and false of the mistake. The next feature made the
+same one, and the gate caught it again or missed it. The issue cites Thariq Shihipar's tip that a skill's
+*Gotchas* section, built from the model's failures over time, is its highest-signal content, and Compound
+Engineering's `/ce-compound`. Both are taken from the issue's description; neither was read.
+
+### 51.1 The rule
+
+- **The record: one line per loop**, `Loopback: <feature> Gate <n>: <kind>` (`-` for `/orchestrate`), in
+  Gate 1's record on the commit that carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
+  (`/feature-implement`, `/orchestrate`) and one reads it, so it sits beside §44's rule, which all three
+  already load, rather than in one command (§24.9). The kind is the mistake in plain words, not the file and
+  line, because a place does not recur and a mistake does. The session that finishes a `blocked` phase
+  writes its Note's reason as one, since the Note is rewritten by then and the close reads only commits.
+  Where the user commits, the record handed over includes these lines. **Nothing checks the lines**: the push check stays
+  §44's, about Gate 1 alone, and a missing line costs a lesson rather than a release.
+- **The read: `/feature-close`, after the open questions and before the writes**, so an accepted line rides
+  the retirement's change. It reads the history `HEAD` reaches, and the feature's name on each line is what
+  marks it as this feature's: under *the main working tree*, which a fresh install ships, the phases land on
+  the default branch and no branch range separates them. A kind *repeated* when two of this feature's
+  phases looped on it, or a line naming another feature or `-` has it. Sameness is a
+  judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
+  line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
+  that what landed is judged whatever the outcome.
+- **The proposal: one imperative line per repeated kind, and the user picks written or declined.** Silence
+  is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
+  section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
+  every coder brief reads `stack.md`. The reviewer agent now reads *Conventions* as binding like a standard,
+  since a rule only the coder sees is one the gate still misses. It reads them on every review, not
+  only for accessibility, and breaking one meets the first of its three conditions for a blocking item. **A file under `context/standards/`** is
+  offered where the rule is that file's subject, with its cost said while asking: `update` treats one
+  edited standard as the whole tree adopted, and stops refreshing it. **Never a skill or another installed
+  file**: `update` reports an edited one as a conflict, so a mistake in the workflow's own steps is named
+  in the report and left for the person to raise with the tool.
+- **It reads no `notes.md`.** §14.5's refusal to triage that file stands: it is a gate's cheap end and
+  unbounded. A `Loopback:` line is bounded by the cap, two per gate per phase.
+
+| Rejected | Why not |
+|---|---|
+| **read the non-blocking findings too** | They go to `notes.md`, a bug or `/roadmap`. Reading the first is the triage §14.5 refused, and the other two already outlive the branch. What this work put there and the gate blocked is the mistake that was the agent's. |
+| **a ledger column, or a phase Note per loop** | The Note is one line (§20.3) and says what a resuming session needs; a column is a second vocabulary in the one table the loop reads in a hurry. The commit is already where §44 put the gate's record, under every tracking answer. |
+| **a `gotchas.md` the coder loads** | A new always-read file for a handful of lines, beside a section (`stack.md` *Conventions*) that exists for exactly this. |
+| **write the line, and let the user revert it** | The issue rules it out, and so does `stack.md` being the project's: a rule the owner never read binds every later brief. |
+| **look back through the archived plans** | No command reads `context/archive/` (§21.1), and the tracker answer has no archive file. Commit messages reach every answer and every machine. |
+
+### 51.2 What it cost
+
+`context/workflow.md` 28397 → 28795, inside a raised limit of 29184; the always-loaded ceiling 31744 →
+32256. `skills/feature-close/SKILL.md` 20968 → 22489 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
+(6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26688 (26624 → 27136), and `our-templates`
+460288 → 466944, which also holds §49's raise, since that pull request landed first. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §51.
+
+### 51.3 What is unobserved
+
+- **No loop has written a line yet**, so whether a kind named in plain words matches across features, and
+  whether a person committing by hand keeps the line, is untested.
+- **A squash merge keeps the lines only where the forge puts the commit messages in the squash body.**
+  GitHub's default does; a repository that rewrites the body loses the cross-feature half, and the
+  within-feature half still works from the branch.
+
+### 51.4 What review of the pull request corrected
+
+The code reviewer on the first commit, all four fixed in the rule and in 51.1 above:
+
+- **This feature's lines could not be told apart under the shipped git answer.** The repetition test read
+  "this branch" against "the default branch", and under *the main working tree* every phase lands on the
+  default branch, so each line matched itself. The line now names its feature.
+- **The handover dropped the lines.** Where the user commits, three places handed over "the `Gate-1:`
+  lines", which read literally leaves the `Loopback:` ones behind. They now hand over the record.
+- **A `blocked` Note was not something the close could read.** The resuming session rewrites the Note, and
+  the close reads commits. That session now writes the Note's reason as a line.
+- **A *Conventions* rule could not block, and might not be read.** The reviewer opened `stack.md` only for
+  accessibility, and a blocking item had to break a checklist item or a standard the plan named. It now
+  reads *Conventions* on every review, and breaking one counts.
+
+## 52. A skill's body stays under an instruction budget, and its branches load only where they apply
 
 Filed as AIW-21. The skills branch in prose — tree or tracker, `--pr` or not, the flag, the answer a stub
 gives — and every branch costs instructions the model reads whether or not it applies. The issue quotes
@@ -8184,7 +8261,7 @@ you can use control flow for control flow*. That is the issue's account, from a 
 shanraisshan/claude-code-best-practice, and was not checked against the talk. §17.2's `tracker.md` split
 had already done this for one branch, and §24.5's byte budget measures size, not this.
 
-### 51.1 How an instruction is counted
+### 52.1 How an instruction is counted
 
 **One per sentence of prose, one per list item and one per table row**, with the frontmatter, headings,
 code fences and a table's separator line left out — `instructionsOf` in `scripts/budget.ts`, and three
@@ -8206,7 +8283,7 @@ Measured at `b550715`, before any change:
 
 And the always-loaded pair, which no skill controls: `workflow.md` 239 and the `AGENTS.md` block 31.
 
-### 51.2 The rule
+### 52.2 The rule
 
 **A skill's body — what every invocation reads — holds at most 150 instructions**, the low end of the
 issue's range. Where it is over, the branches move out: **a section only some invocations act on goes in a
@@ -8222,7 +8299,7 @@ the file it moved to.
 | `feature-implement/release-note.md` | step 7 | `release.md` answers *per phase* | |
 | `feature-implement/observations.md` | step 9 | the review raised a non-blocking observation | |
 | `feature-implement/loopback.md` | step 10 | a gate failed | |
-| `feature-implement/all.md` | step 14 | `--all` was typed | **232 → 134** |
+| `feature-implement/all.md` | step 14 | `--all` was typed | **233 → 134** |
 | `feature-plan/rank.md` | step 1 | no entry was named | |
 | `feature-plan/replan.md` | step 2 | the entry already has a plan | |
 | `feature-plan/prototype.md` | step 4 | `prototypes/<NAME>/` exists | |
@@ -8231,7 +8308,7 @@ the file it moved to.
 | `feature-plan/worktree.md` | step 8 | `git.md` answers *a worktree per feature* | **178 → 146** |
 
 **The limit is a ratchet, like §24.5's.** `templates.budget.json` holds it under `instructions`, with the
-three bodies still over it — `/feature-close` 195, `/orchestrate` 169, `/onboard` 498 — each at its count
+three bodies still over it — `/feature-close` 209, `/orchestrate` 170, `/onboard` 498 — each at its count
 on the day it was set, against the tree it merged into. Those may only fall: more than 10 under the recorded count fails until
 `budget:relock` writes the lower number, and a body that reaches 150 leaves the list. The list may not
 grow; a test names the three. `npm run budget:report` prints every body and every branch file's count.
@@ -8250,12 +8327,12 @@ minority of runs take.
 | **40, Horthy's split** | His was one planning prompt broken into stages a harness runs in turn; a skill body is the whole of a command that runs once. A body at 40 would be a body of pointers. |
 | **the other three over-budget bodies in this change** | The issue says to start with `/feature-implement` and `/feature-plan`. The ratchet holds the rest where they are until AIW-23 works them. |
 
-### 51.3 What it cost
+### 52.3 What it cost
 
 Eleven new files, each with the two or three lines that say when it is read and where to go on, so the
-template prose grew 6,098 bytes against the base it merged into, while every invocation of the two
-commands reads less: `feature-implement/SKILL.md` 26,538 → 16,935 bytes and `feature-plan/SKILL.md`
-19,498 → 16,639. The `our-templates` ceiling was raised by hand, 464,384 → 470,528, citing this section;
+template prose grew 6,137 bytes against the base it merged into, while every invocation of the two
+commands reads less: `feature-implement/SKILL.md` 26,688 → 16,994 bytes and `feature-plan/SKILL.md`
+19,498 → 16,639. The `our-templates` ceiling was raised by hand, 466,944 → 473,088, citing this section;
 the two bodies' limits fell by relock.
 
 **The base moved under it.** §49 (AIW-19) merged while this was in review, and its review step took
@@ -8264,13 +8341,18 @@ tests pin it between the slice check and the measurement. What this change had a
 at 158, so four more branches moved, `prototype.md`, `no-budget.md`, `activate.md` and `worktree.md`, and
 the pointers of the first two were cut to one sentence each. `/onboard`'s entry on the over list is its count
 on the merged tree, 498, since that is the day the list was set. §50 (AIW-22) merged after it and took the
-next number, so this section is §51. Its edits to `/feature-plan` touched nothing that moved, and added
-one instruction: 178 at the merge, 146 after it. Four content pins were pointed at the files their sentences moved to. The new tests were
+next number, so this section is §52. Its edits to `/feature-plan` touched nothing that moved, and added
+one instruction: 178 at the merge, 146 after it.
+
+§51 (AIW-20) merged next and took that number too, so this section is §52. It added a sentence to the
+loopback paragraph, which this change had moved, so the sentence went into `loopback.md` and the body's
+pointer names the `Loopback:` line; its edits to `/feature-close` and `/orchestrate` changed their counts
+on the over list, which are recorded at the merged tree's. Four content pins were pointed at the files their sentences moved to. The new tests were
 each seen failing with their rule broken (§43): twenty sentences added to `/feature-plan`'s body, a moved
 sentence copied back, a pointer dropped, a fourth body added to the over list, a recorded count raised past
 the slack, and the counter left counting code.
 
-### 51.4 What is unobserved
+### 52.4 What is unobserved
 
 - **No agent has run either command since the split.** That a model opens a branch file where the body
   says to, and only there, is §17.2's assumption about `tracker.md`, and is no better observed here.
@@ -8280,7 +8362,7 @@ the slack, and the counter left counting code.
   are filed as AIW-24 and AIW-23 rather than done here.
 - **Whether 150 is the right line** is the issue's number, not a measurement of these skills.
 
-### 51.5 What review of the pull request corrected
+### 52.5 What review of the pull request corrected
 
 The code reviewer on the first commit: step 2's new pointer said to read `activate.md` *where step 1
 found none `active`*, which is narrower than the step it replaced. Step 2 used to run for any feature not

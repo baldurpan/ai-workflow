@@ -198,8 +198,9 @@ at all — has an end of its own, and kind decides which, not size. Where the re
 ## 10. Loopback
 
 Cap: **two loops per gate, per phase.** Where a gate failed, read [`loopback.md`](loopback.md) beside this
-file: what the re-brief carries, the two fixes that never reach the cap, and the `blocked` row written
-before you escalate. A phase whose gates both passed never reaches this step.
+file: what the re-brief carries, the `Loopback:` line each loop leaves, the two fixes that never reach the
+cap, and the `blocked` row written before you escalate. A phase whose gates both passed never reaches this
+step.
 
 ## 11. Close out the ledger row
 
@@ -232,7 +233,7 @@ live. If it does not exist — an install from before it shipped — the answer 
 once, and name `/onboard`.
 
 - **The user commits** → leave the change **unstaged** in the working tree, ledger row and all. Report it,
-  hand it over with Gate 1's `Gate-1:` lines for their message, and stop. Do not stage-and-commit "to be
+  hand it over with Gate 1's record, `Loopback:` lines included, for their message, and stop. Do not stage-and-commit "to be
   helpful", and do not stage without committing either — `git add` is the first half of a commit, and it
   edits what the user's own commit would capture.
 - **The agent commits** → the code and the ledger row in one commit, at the granularity that file names, on
