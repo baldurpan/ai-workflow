@@ -35,7 +35,7 @@ Every `§`-number below points into that document.
    both skill trees. The 185 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
    from the links each skill carries (§24.5), and an instruction limit on every skill's body, with a
-   ratchet on the three still over it (§49). `ci.yml`
+   ratchet on the three still over it (§50). `ci.yml`
    runs them on every push and pull request against `main`, plus an `engines-floor` job that builds on
    Node 20.10.0 and runs the packed CLI there — the suite itself cannot, since it executes `.ts` directly
    and that needs type stripping.
