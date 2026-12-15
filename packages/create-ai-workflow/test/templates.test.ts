@@ -3973,7 +3973,9 @@ describe('a branch loads only where it applies', () => {
   // says when to open it, and a sentence that now lives only in the file.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const BRANCHES = [
-    ['feature-implement', 'activate.md', /An entry already `active` skips this step\.\*\* Where step 1 found none `active` and is activating one, read \[`activate\.md`\]/, 'Never improvise the command'],
+    // Review of #23: keyed on the resolved feature, not on whether any entry is active, so a named feature
+    // still reaches the one-active-feature stop while another entry holds the slot.
+    ['feature-implement', 'activate.md', /A feature that is already `active` skips this step\.\*\* Where the feature step 1 resolved is not `active` — chosen from the ranking or named — read \[`activate\.md`\]/, 'Never improvise the command'],
     ['feature-implement', 'release-note.md', /\*\*Per phase\*\* → the note is part of this phase's scope\. Read \[`release-note\.md`\]/, 'Name no release tool'],
     ['feature-implement', 'observations.md', /Where the review raised one, read \[`observations\.md`\]/, 'Do not brief the next phase on either one'],
     ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'Escalating is not a substitute for recording'],

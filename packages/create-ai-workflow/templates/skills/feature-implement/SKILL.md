@@ -43,9 +43,9 @@ detailed it looks.
 
 ## 2. Activate — only where step 1 activated an entry
 
-**An entry already `active` skips this step.** Where step 1 found none `active` and is activating one,
-read [`activate.md`](activate.md) beside this file first: the approval checkpoint, where the work lands,
-and setting the marker. Nothing else in this command sets it.
+**A feature that is already `active` skips this step.** Where the feature step 1 resolved is not `active`
+— chosen from the ranking or named — read [`activate.md`](activate.md) beside this file first: the approval
+checkpoint, the one-active-feature stop, where the work lands, and setting the marker.
 
 ## 3. Pick the phase
 

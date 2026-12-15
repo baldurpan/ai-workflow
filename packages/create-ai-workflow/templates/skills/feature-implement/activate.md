@@ -1,8 +1,8 @@
 # /feature-implement — activating a feature
 
-Read this from step 2 of [`SKILL.md`](SKILL.md), and only where step 1 found no entry `active` and is about
-to activate one. A feature that is already `active` was activated by an earlier run, and that run read
-this: every phase after the first skips it.
+Read this from step 2 of [`SKILL.md`](SKILL.md), and only where the feature step 1 resolved is not already
+`active`, named or chosen, even while another entry holds the slot: item 3 stops on that. A feature already
+`active` was activated by an earlier run, so every phase after the first skips this.
 
 ## The approval checkpoint — before setting the marker
 

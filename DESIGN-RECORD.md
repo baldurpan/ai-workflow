@@ -8177,3 +8177,13 @@ the slack, and the counter left counting code.
   not put any command's whole read under the issue's range. That, and the three bodies on the over list,
   are filed as AIW-24 and AIW-23 rather than done here.
 - **Whether 150 is the right line** is the issue's number, not a measurement of these skills.
+
+### 50.5 What review of the pull request corrected
+
+The code reviewer on the first commit: step 2's new pointer said to read `activate.md` *where step 1
+found none `active`*, which is narrower than the step it replaced. Step 2 used to run for any feature not
+already active, a named one included, and its item 3 is the stop for a named feature while another entry
+holds the slot. Read as written, `/feature-implement "x"` with `y` active skipped the approval checkpoint,
+the one-active-feature stop and the marker. The condition is now the resolved feature not being `active`,
+in the body and in `activate.md`'s opening line, and the content test quotes it. PLAN.md's test counts,
+which the edited sentence carried, were brought up to date.
