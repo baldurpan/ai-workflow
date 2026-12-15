@@ -177,7 +177,9 @@ path and nothing else from this run: not the entry, not the questions or their f
 report. It checks the plan against the code as it stands: each claim about the codebase, each phase's
 `Files:` and `Depends on`, each §3 decision the tree contradicts, and work a phase needs that no phase
 carries. It returns findings, each naming the section or phase and citing a file and line or command
-output. **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text.
+output. **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text. An
+executor recorded as needing content inline gets the draft in the brief. **Its reply first lists the
+draft's phases by number and title**; one that does not match read nothing, and the plan went unreviewed.
 
 **Take or reject each finding yourself.** A finding taken is your edit to the draft, and one that moves a
 `Files:` line or a phase runs the slice check again. A rejected one keeps its reason. One only a person can

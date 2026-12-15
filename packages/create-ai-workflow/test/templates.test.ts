@@ -1921,6 +1921,13 @@ describe('a drafted plan is reviewed in a context that did not write it', () => 
     assert.match(flat(stub), /\*\*adds findings, never plan text\*\*/);
   });
 
+  it('a review that never read the draft is reported as none', () => {
+    // Review of #21: an offloaded reader scoped to the repository may not reach a draft outside it, and
+    // would return findings guessed from the code. The reply proves the read, or the plan went unreviewed.
+    assert.match(plan, /An executor recorded as needing content inline gets the draft in the brief/);
+    assert.match(plan, /\*\*Its reply first lists the draft's phases by number and title\*\*; one that does not match read nothing, and the plan went unreviewed/);
+  });
+
   it('the command takes or rejects each finding, and the report says what became of it', () => {
     assert.match(plan, /\*\*Take or reject each finding yourself\.\*\*/);
     assert.match(plan, /one that moves a `Files:` line or a phase runs the slice check again/);

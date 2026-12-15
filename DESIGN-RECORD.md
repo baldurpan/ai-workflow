@@ -8062,3 +8062,14 @@ notes. One new test block pins it, its four tests seen failing with the template
 - **No plan has been reviewed this way yet.** Whether a fresh subagent handed only a path finds what the
   planner missed, rather than restating the plan's own claims, and whether the command rejects findings it
   should take, is not known.
+
+### 49.4 What review of the pull request corrected
+
+The code reviewer on #21 (`verk-dude`, on `2f0fbba`): the brief is the draft's path, the draft sits outside
+`context/` and often outside the checkout, and an offloaded reader scoped to the repository may not reach
+it. `/onboard`'s read test proves a read inside the repository, not of that path, so the likely failure is a
+reply with findings guessed from the code, reported as a review. An executor recorded as needing content
+inline now gets the draft in its brief, and **the reply first lists the draft's phases by number and
+title**: one that does not match read nothing, and the plan is reported as unreviewed. Moving the draft
+inside the working tree was not done, since step 5 and the *never write outside `context/`* rule already
+pull against each other there. One test pins it, seen failing before the fix.
