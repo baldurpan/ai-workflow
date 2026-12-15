@@ -7842,3 +7842,54 @@ tests pin it, each seen failing with the templates reverted to the commit before
 
 - **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
   as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
+
+## 46. Phase 1 is a vertical slice, and `/feature-plan` checks the draft
+
+Filed as AIW-17. `/feature-plan` asked for *commit-sized units with checkable outcomes*, and nothing in
+that stopped a plan from being split by layer: schema, then API, then interface. That shape gives no
+end-to-end answer until its last phase, so a wrong assumption in the first layer surfaces only once every
+layer above it is built on it. The issue quotes Dex Horthy (HumanLayer), "we cannot get models to stop
+writing horizontal plans", and reports that Matt Pocock's planning skill, told to use vertical slices,
+still proposed a horizontal first slice. Both are taken from the issue, which cites
+`shanraisshan/claude-code-best-practice`'s notes on the two talks; neither talk was watched for this.
+
+### 46.1 The rule
+
+**Phase 1 crosses every layer the feature touches, thinly, and can be exercised end to end once it lands;
+each later phase widens that path.** Its home is §6.2 of `context/plan-template.notes.md`, beside what a
+phase is. *Layer* is the project's own: whatever a request passes through, as its tree and `stack.md`
+divide it. A project with one layer has nothing to slice and says so once.
+
+**The rule is checked, not only stated**, because the issue's point is that stating it does not work.
+`/feature-plan` gains *Check the slice, before you measure* at the end of step 4. It reads the drafted
+phases and not the planner's summary, names the layers from every phase's `Files:` line together, and
+asks three things: phase 1's `Files:` line reaches each layer, its `Done when:` is exercised end to end,
+and each later phase leaves the feature exercisable when it lands. A phase that fails one is redrafted,
+by the command itself from the research already done if the planner hands back the same shape. The check
+comes before step 5 because a redraft changes the plan's size. Its result goes in the report, as the
+budget measurement's does. The planner is told the rule and told that its caller checks it.
+
+**The exception is named in the phase**, in its `Scope:`, as a clause beginning *One layer:* — a migration
+that must ship before anything reads it, a refactor the slice stands on. A marker is what lets a reader,
+and the check on a later redraft, tell a forced order from a horizontal phase nobody looked at. *This was
+easier to plan* is said not to be one.
+
+| Rejected | Why not |
+|---|---|
+| **the rule stated, with no check** | The issue's evidence is that models ignore it when told. A rule the drafting agent can drop with nothing noticing is the failure being fixed. |
+| **a `check` rule over the plan** | Which paths are which layer is the project's own division and differs per stack; `check` reads structure and cannot tell a schema file from an interface one without inventing a taxonomy. |
+| **a new `Slice:` line in `plan-template.md`** | Every plan would carry a line that says *yes* on almost every phase, and the template is copied verbatim into every install's plans and tracker bodies. The exception is rare, and `Scope:` is where a phase already says what it does. |
+| **slicing every phase, not only the first** | Later phases widen the slice, which is the issue's own ask; requiring each to cross every layer would forbid a phase that adds a second case to one layer, which is a widening. |
+
+### 46.2 What it cost
+
+Four raises typed by hand, each with a `§46` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
+`context/plan-template.notes.md` 8192 → 9216, `claude/agents/planner.agent.md` 6656 → 7168, and
+`our-templates` 455680 → 457728. One new test block pins it, seen failing on all four of its tests before
+the templates changed (§43).
+
+### 46.3 What is unobserved
+
+- **No plan has been drafted under it yet.** Whether the check catches a horizontal draft that a planner
+  hands back with every phase touching one shared file, so that each `Files:` line names more than one
+  layer on paper, is not known.

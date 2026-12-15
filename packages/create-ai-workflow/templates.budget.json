@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 455680,
-      "why": "§45 — how often a note's level is confirmed is a release.md answer"
+      "limit": 457728,
+      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     }
   },
   "files": {
@@ -21,8 +21,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "claude/agents/planner.agent.md": {
-      "limit": 6656,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "claude/agents/reviewer.agent.md": {
       "limit": 7680,
@@ -41,8 +41,8 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "context/plan-template.notes.md": {
-      "limit": 8192,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 9216,
+      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "context/README.md": {
       "limit": 6656,
@@ -97,8 +97,8 @@
       "why": "§40 — the plan is read where tracking.md puts it"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 14848,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 16384,
+      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,

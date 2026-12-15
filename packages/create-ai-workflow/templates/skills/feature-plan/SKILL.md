@@ -126,7 +126,25 @@ planner's own default shape:
   an open question, not an assertion.
 - Phases are **commit-sized units with checkable outcomes**, each with a real `Depends on` value and a
   **Files:** line naming every path it touches. That line is what makes reconciliation a check rather than
-  a judgement call.
+  a judgement call. **Phase 1 is a vertical slice** and later phases widen it, as
+  [`plan-template.notes.md`](../../../context/plan-template.notes.md) §6.2 says.
+
+#### Check the slice, before you measure
+
+Read the drafted phases, not the planner's summary of them. Drafts come back split by layer often enough,
+whatever the brief said, that this is a check and not a reminder:
+
+1. **Name the layers** the feature touches — the parts of this project a request passes through, as its
+   tree and `context/stack.md` divide them — from every phase's `Files:` line together.
+2. **Phase 1's `Files:` line reaches each of them**, and its `Done when:` is exercised end to end:
+   something done at the outermost layer that the innermost answers.
+3. **Each later phase widens that path** and leaves the feature exercisable end to end when it lands,
+   rather than building a layer a later phase connects.
+
+A phase that fails one of these and carries no *One layer:* clause is a horizontal split: **redraft it**,
+yourself from the research already done if the planner hands back the same shape, and check again. An
+exception names a reason the order is forced; *this was easier to plan* is not one. **Say the result in
+the report**: the layers, what phase 1 reaches, and each *One layer:* clause with its reason.
 
 ### 5. Measure against the budget, before you write
 
@@ -215,10 +233,9 @@ will use it.
 
 ### 9. Report and stop
 
-State the document path, the phase count, the documentation surfaces §7 commits to updating, and the open
-questions. Then say plainly that **what you produced
-is a reviewable skeleton plus open questions, not a finished plan of record** — the value is the structure
-and the research. Name the next step: the user reviews and edits the plan, and `/feature-implement` runs it
+State the document path, the phase count, the slice check's result, the documentation surfaces §7 commits
+to updating, and the open questions. Then say plainly that **what you produced is a reviewable skeleton
+plus open questions, not a finished plan of record** — the value is the structure and the research. Name the next step: the user reviews and edits the plan, and `/feature-implement` runs it
 once they are satisfied.
 
 ## Rules

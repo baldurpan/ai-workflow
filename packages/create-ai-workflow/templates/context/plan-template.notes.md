@@ -44,6 +44,15 @@ repo match the ledger" has no answer. A phase is a **commit-sized unit of work w
 not a category of activity — "grammar plus container support for the new token" is a phase; "testing" is
 not.
 
+**Phase 1 is a vertical slice.** It crosses every layer the feature touches — whatever a request passes
+through in this project, storage to interface — thinly, and can be exercised end to end once it lands. Each
+later phase widens that path rather than building a layer for a later phase to connect. A plan split by
+layer, schema then API then interface, gives no end-to-end answer until its last phase, and models draft
+that shape even when told not to, so `/feature-plan` checks the draft rather than trusting the instruction.
+**A phase that has to be one layer says why in its `Scope:`**, in a clause beginning *One layer:* — a
+migration that must ship before anything reads it, a refactor the slice stands on. A project with one
+layer has nothing to slice, and the plan says that once.
+
 **The `Standards:` line is the phase's share of the conditional table**, and the plan is the one place that
 table is traversed. The planner read [`standards/README.md`](standards/README.md) with the research in
 hand; the coder and the reviewer read this line instead of reading the table again, so each loads the
