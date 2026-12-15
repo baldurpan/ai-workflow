@@ -10,7 +10,7 @@ Every `§`-number below points into that document.
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 663 tests. The 332 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 745 tests. The 346 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -32,11 +32,11 @@ Every `§`-number below points into that document.
    fallback for every answer that forbids one and a removal rule that reaches only its own scratch
    trees**, a
    model tier that is an alias and never a dated id, and every relative link resolving after install — in
-   both skill trees. The 195 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
+   both skill trees. The 263 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
-   from the links each skill carries (§24.5), and an instruction limit on every skill's body, with a
-   ratchet on the three still over it (§52), and one on the instructions the always-loaded pair puts in
-   front of every command (§53). `ci.yml`
+   from the links each skill carries (§24.5), an instruction limit on every file a skill loads, its body
+   and each branch beside it (§52, §54), and one on the instructions the always-loaded pair puts in front of
+   every command (§53). `ci.yml`
    runs them on every push and pull request against `main`, plus an `engines-floor` job that builds on
    Node 20.10.0 and runs the packed CLI there — the suite itself cannot, since it executes `.ts` directly
    and that needs type stripping.
@@ -87,8 +87,12 @@ kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the
 
 **Pending, not yet released: §52** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
 (233 → 134) and `/feature-plan` (178 → 146) move their branches into eleven files beside the body, each read
-only where its branch applies. `/feature-close`, `/orchestrate` and `/onboard` are still over and held by a
-ratchet, and `workflow.md` with the block is 270 on every invocation: AIW-23 and AIW-24.
+only where its branch applies. `workflow.md` with the block is 270 on every invocation: AIW-24.
+
+**Pending, not yet released: §54** (AIW-23), the three bodies §52 left over the line come under it:
+`/feature-close` (209 → 135), `/orchestrate` (170 → 131) and `/onboard` (498 → 113), whose steps 2 to 5 and
+7 to 9 each sit in a file read when that step is reached. Every branch file is held
+to the same 150, so `parallel.md`'s shared-path rules moved into `overlap.md`, and the over list is empty.
 
 **Pending, not yet released: §53** (AIW-24), the gates and the defect contract move out of `workflow.md`
 into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`, `/release` and

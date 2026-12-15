@@ -8488,3 +8488,125 @@ tool-owned file* had both gained it. A reader of that file could not tell that `
 `gates.md`. It is in the cell now. The reviewer also asked whether any file outside the diff still cites a
 moved section in `workflow.md`; a search of every shipped template for the moved titles beside a
 `workflow.md` link found none.
+
+## 54. The three bodies left over the instruction budget come under it, and a branch file is held to the same line
+
+Filed as AIW-23, the follow-up §52.4 named. §52 held every skill's body to 150 instructions and put the three
+still over it on a ratchet: `/feature-close` 209, `/orchestrate` 170, `/onboard` 498. This moves each one's
+branches into files beside its body, by §52.2's rule: the moved text is verbatim, each step or section keeps
+its heading, and each file opens with *Read this from … and only where …*. It also settles the question
+§52.2 left open about `feature-implement/parallel.md`.
+
+### 54.1 What moved
+
+| Moved | From | Opened only where | Body before → after |
+|---|---|---|---|
+| `feature-close/owner-checks.md` | *Go through the plan's open questions* | an item in §9 or a ledger Note still needs a person | |
+| `feature-close/release-flag.md` | *`--release` — and only with the flag* | `--release` was typed | |
+| `feature-close/push.md` | *Then push, if `git.md` says so* | `git.md` says the agent pushes and opens a pull request | |
+| `feature-close/dropped.md` | *Mode 2 — `--dropped`* | `--dropped` was typed | **209 → 135** |
+| `orchestrate/pr.md` | step 7 | `--pr` was typed | **170 → 131** |
+| `onboard/ask-coder.md` … `ask-release.md` | steps 2, 3, 4, 5, 7, 8 and 9 | the step is reached (54.2) | **498 → 113** |
+| `feature-implement/overlap.md` | `parallel.md`, *When two phases touched the same path* | a later phase's diff shares a path with one already landed | `parallel.md` **152 → 141** |
+
+What stays in each body is what every invocation acts on. In `/feature-close` the refusal, the sweep, the
+history row and the release note run in both modes, and the first two paragraphs of `--release` stay
+because they are the guard for a run where the flag was *not* typed: it is never inferred, and `/release`
+is the command to name. In `/orchestrate` step 7 keeps the sentence that ends a plain run at step 6, and
+step 8 already pointed at `review.md`. A moved sentence that said *below* or *this mode* now names the
+section of `SKILL.md` it meant.
+
+The files under `/onboard` are named `ask-<topic>.md` rather than after the stub each step writes. A
+`git.md` beside the body would read as `context/git.md`, which every step of the workflow cites.
+
+### 54.2 `/onboard`, and what §24.8 declined
+
+§24.8 declined splitting `/onboard` into per-step files: about 10 KB off a 51,581-byte read, one reader once
+per install, against *a real risk that a command which fetches its own steps skips one*. The measure here is
+different. The body is what the attention argument of §52 is about, and at 498 it was more than three times
+the line. The risk §24.8 named is still real, so the split is made to answer it:
+
+- **Every step keeps its heading in the body, in order, all ten**, with a sentence saying what it writes and
+  which file holds its questions. Steps 1, 6 and 10 stay whole: adoption runs first on every invocation,
+  the standards step is 8 instructions, and pruning runs last on every invocation.
+- **Each file is read when its step is reached, never ahead of it, and whether or not the step's sections
+  are already answered.** A step's file holds its sweeps and offers as well as its questions: step 9's
+  six-line sweep, step 7's `.phase-trees/` proof, step 4's merge settings and `.gitattributes`, step 5's look
+  at the tree and its labels. Those run on every invocation, including the re-run after an `update` that the
+  installer asks for, and step 9's sweep is the one channel that reaches an install already set up. Whether
+  a step *asks* anything is the rule the body already had, *An answer already written is not re-asked*, so
+  nothing any step does changed. For `/onboard` the files are stages rather than branches: what they buy is
+  a body under the line and each step's instructions read when that step runs, not a run that reads less.
+- **A test walks the body**: all ten headings present and in order, each of the seven steps naming its file,
+  and the sentence that says a step's file is read whether or not it is answered. It was seen failing with
+  step 8's pointer removed.
+
+The read set `budget:report` derives from a body's links fell with it, because the six `*.notes.md` files
+are now linked from the step files that read them: `/onboard` 167,464 bytes across 15 files → 80,375
+across 9, before any step opens, measured against the tree it merged into. That describes where the links sit, not what a run reads: every step's
+file is read on every run, and each links the notes file it needs. `/feature-close` fell 98,880 → 82,869, losing `executors.md` and
+`verify.md`, which only `push.md` and `owner-checks.md` read.
+
+### 54.3 A branch file is held to the same line
+
+§52.2 left branch files reported and unlimited, and `parallel.md` at 152 read beside the body wherever a
+round forms. Its reason was that *a third tier of limits for it would be a second number to keep in step*.
+It need not be a second number. **Every file a skill can load is now held to 150**, the body and each file
+beside it, by the same ratchet: `instructions.over` may only shrink, and it is empty. A branch file is read
+whole once its branch applies, so a branch that grows past the line splits again, the way `parallel.md`'s
+shared-path rules did. That branch runs only where two phases' diffs share a path, which is rarer than a
+round, so it is a branch of a branch, read from `parallel.md`.
+
+| Rejected | Why not |
+|---|---|
+| **leave branch files reported and unlimited** | The issue's other answer. It leaves the next growth of a branch file to be noticed in a report, which is what §24.2 watched happen to bytes. The cost of a limit was the second number, and it is the same one. |
+| **one `detect.md` for `/onboard`'s three detection recipes** | §24.8's own shape. It measures bytes, and the body would have kept every step's questions, well over 300 instructions. |
+| **steps 1, 6 and 10 in files of their own** | Each runs on every invocation, so a file would be a pointer every run follows and no branch at all. |
+| **skip a step's file where every section it writes is already answered** | The first commit did this, and review of #27 found it was a behaviour change (54.6): the files hold work that never depended on a section being empty. A gate on the asking alone would have to be written into each file, and the asking already has one. |
+| **a per-path limit** — the body plus its branches | §52.2's reason holds: a branch that loads is one that applies. |
+
+### 54.4 What it cost
+
+Thirteen new files, each with the lines that say when it is read: template prose 474,287 → 481,631 bytes
+against the tree it merged into, and the `our-templates` ceiling raised by hand, 474,624 → 481,792, citing
+this section. The three bodies
+fell 22,489 → 14,522, 21,764 → 17,611 and 58,867 → 12,046 bytes, by relock. Sixteen content pins now read the
+file their sentence moved to: the step-4, step-5 and step-9 slices of `/onboard`, `/orchestrate`'s step 7,
+the shared-path rules, the `--dropped` half of the loopback rule, the label `/feature-close` reads, and the
+one home for the owner-check ends, which is now `owner-checks.md`. One more quotes the sentence that stops a
+retirement on a wrong result, whose *write nothing below* now names `SKILL.md`. The test that keeps worktree invocations out of every
+template but `/onboard`'s step 4 now exempts `ask-git.md`, where that step's example moved.
+
+The new tests were each seen failing with their rule broken (§43): `parallel.md` restored at 152, step 8's
+pointer removed from `/onboard`, a moved sentence copied back into its body, and `/onboard` put back on the
+over list. Packed and installed into an empty repository: `check` clean, `update --dry-run` 178 files
+current, and both skill trees carry every new file.
+
+### 54.5 What is unobserved
+
+- **No agent has run any of the three commands since the split.** That a model opens a branch file where
+  the body says to, and only there, is §17.2's and §52.4's assumption, no better observed here.
+- **That a model reads all seven of `/onboard`'s step files, in order**, is the risk §24.8 named, and the
+  test that walks the body is a check on the prose, not on a run.
+- **The floor is AIW-24's**, §53, which merged while this was in review and took this section's number,
+  so this section is §54. It moved the gates out of `workflow.md` and put a ceiling on the always-loaded
+  pair; its link edits to `/feature-close`, `/orchestrate` and `/onboard` were carried into the files
+  their text had moved to, `push.md` among them.
+
+### 54.6 What review of the pull request corrected
+
+The code reviewer on the first commit, three findings, all taken:
+
+- **The body gated each of `/onboard`'s step files on its sections**: where every section a step writes held
+  an answer other than its shipped one, the step was reported in a line and its file not read. That was
+  written as the existing rule, but the files hold more than questions. Step 9's sweep, step 7's
+  `.phase-trees/` proof, step 4's merge-settings and `.gitattributes` offers and step 5's look at the tree
+  run whatever the sections hold, and the content test on step 9 already said the sweep is the channel for
+  what is found in the field. The gate is gone: every step's file is read when its step is reached (54.2).
+- **It said steps 2 to 9 each had a file, and *those eight*.** Step 6 stayed in the body, so a model at step
+  6 would look for a file or skip the step. The body, the changeset and PLAN.md now say steps 2 to 5 and 7
+  to 9.
+- **The release note said nothing about any command changed**, which the gate made untrue. With the gate
+  gone it is true again, and the note no longer says a re-run opens fewer steps. The follow-up review
+  found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
+  `/orchestrate` only, and the read-set figure above says it measures where the links sit.

@@ -80,7 +80,7 @@ describe('the vendor lives in src/, and that is the whole boundary', () => {
   });
 
   it('/onboard offers it and does not run it, and still installs nothing itself', () => {
-    const body = readTemplate('skills/onboard/SKILL.md').replace(/\s+/g, ' ');
+    const body = readTemplate('skills/onboard/ask-release.md').replace(/\s+/g, ' '); // §54: step 9's file
     assert.match(body, /release-init/, 'Step 9 names the command that closes the gap');
     assert.match(body, /\*\*Offer it; do not run it\.\*\*/, 'and refuses to run it');
     assert.match(body, /\*\*This step installs nothing\.\*\*/, 'the refusal it already had survives');
