@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 458240,
-      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
+      "limit": 458752,
+      "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     }
   },
   "files": {
@@ -22,7 +22,7 @@
     },
     "claude/agents/planner.agent.md": {
       "limit": 7168,
-      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
+      "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "claude/agents/reviewer.agent.md": {
       "limit": 7680,
@@ -42,7 +42,7 @@
     },
     "context/plan-template.notes.md": {
       "limit": 9216,
-      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
+      "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "context/README.md": {
       "limit": 6656,
@@ -98,7 +98,7 @@
     },
     "skills/feature-plan/SKILL.md": {
       "limit": 16384,
-      "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
+      "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,

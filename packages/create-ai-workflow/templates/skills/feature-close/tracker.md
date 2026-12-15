@@ -68,10 +68,10 @@ Only *Who closes it* turns on `git.md`'s answer in this file, and that is why
 [`context/tracking.md`](../../../context/tracking.md) recommends pairing this substrate with the push
 answer rather than requiring it.
 
-**A filed owner check is an issue here like anywhere else, and it stays outside the one bit.** No backlog
+**A feature's owner checks are one issue here, and it stays outside the one bit.** No backlog
 label, no planned label, and **no `blocked by` relationship** — that primitive is between features, and an
-owner check is not one. It carries this project's own labels and whatever assignee the person who will do
-the check has, and nothing in the workflow acts on it again.
+owner check is not one. It carries this project's own labels and the assignees of whoever its boxes wait
+on, all of them, and nothing in the workflow acts on it again.
 
 **The release note is unchanged.** It is an artifact of the change rather than workflow state, so it is a
 file in this repository under both of [`context/tracking.md`](../../../context/tracking.md)'s answers —

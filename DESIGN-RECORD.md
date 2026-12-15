@@ -7843,7 +7843,48 @@ tests pin it, each seen failing with the templates reverted to the commit before
 - **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
   as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
 
-## 46. Phase 1 is a vertical slice, and `/feature-plan` checks the draft
+## 46. An owner check is what only the person can do, and a feature files one list of them
+
+Filed as AIW-16. §21 gave an open §9 item three ends and made **filed** one issue per item, on the bug
+shelf. It worked as designed, and the field report is the pile it built. By 2026-12-15 quotavero had **97
+open owner-check issues**. One feature (#360) had filed 11, and three others four to six each. Most were the
+same few tasks repeated per feature: *read the new words in a browser*, *VoiceOver and contrast pass*, *real
+phone pass*, *print the PDF*, *run the eval*. The owner's verdict was that the workflow was "way too
+thorough on manual testing on different devices", and that browsers could verify about 90% of it. The same
+day they were folded by hand into ten checklist issues. Six evals were run that afternoon with the keys the
+project already kept for them: two passed their bar outright, two failed it and became decisions, and the
+remaining two (one model choice already made, one still running) were left with the owner. That is
+evidence that "waits on the owner" had often meant "nobody ran it".
+
+### 46.1 The rule
+
+- **An item an agent can answer here is not an owner check.** `/feature-close` runs it before putting
+  anything to the user. That covers layout through browser device emulation, keyboard order and focus,
+  contrast, the accessibility tree and live regions, a PDF or print rendered to images, a read of new
+  wording, and an eval whose credentials the project keeps for it. It writes the result into the item as
+  **answered**, saying what emulation could not prove instead of filing that remainder. The tools are the
+  ones `verify.md` names, as for every other command; where it names none the item stays an owner check,
+  so the test *can a tool here answer it* is anchored to something written down rather than to a driver
+  installed for the occasion. A wrong result is a defect in the feature's own code and goes where *What
+  happens to a defect the gate found* sends it: its phase goes back to `blocked`. At the close that has to
+  **stop the retirement** before anything is written, because *Refuse first* has already passed and would
+  otherwise archive a plan with a `blocked` row under a `shipped` history row. Under `--dropped` the row is
+  set back the same way and the retirement continues, since nothing will resume the phase and a `blocked`
+  row is already what that mode archives. Both were review findings on PR #18. §21's
+  examples, *a screen-reader pass* and *a check on a device this project does not drive*, were what produced
+  the pile, so they are gone from the definition. What stays is a judgement only the person can make,
+  their accounts or clicks, a language nobody on the branch reads, or real use over time.
+- **Filed means one issue per feature: a checklist with a box per item.** The destination, the kind and
+  everything else in §21.3 are unchanged. It is still on the bug shelf, never the backlog label, filed as
+  what it is and closed by the person who does the checks, now once every box is ticked or waived.
+
+| Rejected | Why not |
+|---|---|
+| Keep one issue per item and teach a reader to group them | §21.4's point read the other way: the count is what the person sees, and a reader that regroups it is a second store somebody has to maintain |
+| One issue per kind of check across features (all wording reads, all phone passes) | Nothing at the close knows what else is open, and an issue that outlives the features feeding it has no natural close |
+| Drop the device and screen-reader checks entirely | Some are real: a sandboxed frame, a real mail client, a language nobody reads. The test is *can a tool here answer it*, not the kind of check |
+
+## 47. Phase 1 is a vertical slice, and `/feature-plan` checks the draft
 
 Filed as AIW-17. `/feature-plan` asked for *commit-sized units with checkable outcomes*, and nothing in
 that stopped a plan from being split by layer: schema, then API, then interface. That shape gives no
@@ -7853,7 +7894,7 @@ writing horizontal plans", and reports that Matt Pocock's planning skill, told t
 still proposed a horizontal first slice. Both are taken from the issue, which cites
 `shanraisshan/claude-code-best-practice`'s notes on the two talks; neither talk was watched for this.
 
-### 46.1 The rule
+### 47.1 The rule
 
 **Phase 1 crosses every layer the feature touches, thinly, and can be exercised end to end once it lands;
 each later phase widens that path.** Its home is §6.2 of `context/plan-template.notes.md`, beside what a
@@ -7885,23 +7926,23 @@ reader, and the check on a later redraft, tell a forced order from a horizontal 
 | **a new `Slice:` line in `plan-template.md`** | Every plan would carry a line that says *yes* on almost every phase, and the template is copied verbatim into every install's plans and tracker bodies. The exception is rare, and `Scope:` is where a phase already says what it does. |
 | **slicing every phase, not only the first** | Later phases widen the slice, which is the issue's own ask; requiring each to cross every layer would forbid a phase that adds a second case to one layer, which is a widening. |
 
-### 46.2 What it cost
+### 47.2 What it cost
 
-Four raises typed by hand, each with a `§46` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
+Four raises typed by hand, each with a `§47` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
 `context/plan-template.notes.md` 8192 → 9216, `claude/agents/planner.agent.md` 6656 → 7168, and
-`our-templates` 455680 → 458240. One new test block pins it, seen failing on all four of its tests before
-the templates changed (§43).
+`our-templates` 455680 → 458752, the sum once §46 merged beside it. One new test block pins it, seen
+failing on all four of its tests before the templates changed (§43).
 
-### 46.3 What is unobserved
+### 47.3 What is unobserved
 
 - **No plan has been drafted under it yet.** Whether the check catches a horizontal draft that a planner
   hands back with every phase touching one shared file, so that each `Files:` line names more than one
   layer on paper, is not known.
 
-### 46.4 What review of the pull request corrected
+### 47.4 What review of the pull request corrected
 
 The code review of #19 found the exception open at both ends. A phase 1 forced to one layer excused the
 check's second item and left the third with no path to widen, so *phase 1: migration (One layer), phase 2:
 API, phase 3: interface* passed. And the clause was asked of every one-layer phase, so every ordinary
-widening phase would have carried it and the marker would have marked nothing. Both are fixed as 46.1
+widening phase would have carried it and the marker would have marked nothing. Both are fixed as 47.1
 now reads, with a test each, seen failing before the fix.
