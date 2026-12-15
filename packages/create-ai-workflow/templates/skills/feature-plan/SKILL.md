@@ -87,13 +87,34 @@ upper-cased.
 somewhere you cannot reach. Carry its specifics forward; do not summarise them away, and do not silently
 drop a fact because you could not verify it. Mark it as an open question instead.
 
-### 4. Research and draft
+### 4. Research, then draft
 
-Delegate the research and the draft to a planner subagent **if your runtime provides one**; otherwise do it
+**Research that knows what is being built comes back with opinions about building it.** So the codebase is
+researched in a context that never sees the entry, and the plan is drafted from the entry plus the facts.
+
+**Write the questions.** From the entry, its draft and any prototype notes, write the questions about the
+codebase the plan needs answered: how X works today, where Y is called, what pattern Z follows, what tests
+cover W. **Each asks what is, never what should be.** None names the feature, the change or its goal, and
+none could be answered with a recommendation. One is always there, and carries its sweep with it:
+**where does this project document itself?** Start from the Documentation section of `context/stack.md`;
+if that section is empty, missing, or names less than the tree plainly holds, sweep the root `README`, a
+`README` in each package, `docs/`, a docs site or landing page, an API reference or OpenAPI document, a
+changelog, help text and format comments in the code. **An index nobody filled in is not evidence that there
+are no docs.**
+
+**Answer them in a fresh general-purpose subagent if your runtime provides one**, not the planner, whose
+output is a plan. Its brief is the questions and the reply they need: facts, each cited to a file and line
+or to command output, and a question the tree cannot answer said to be one, never a guess or a proposal.
+**Nothing about the feature goes with them**: not the entry, not the draft, not the prototype, not its
+name. With no subagent, answer them inline and **say in the report that the research saw the entry**.
+
+**Then draft.** Delegate it to a planner subagent **if your runtime provides one**; otherwise do it
 inline. Either way the brief is the same, and the output contract is the template's section list, not a
 planner's own default shape:
 
 - The roadmap entry verbatim, and the full content of its draft if there was one.
+- **The questions and their facts, verbatim.** A gap they leave is read and cited by the planner, not
+  assumed.
 - **If `prototypes/<NAME>/` exists at the repository root**, its `NOTES.md` and the mockups beside it. A
   sketch someone has already looked at settles a design question that a paragraph would only argue. Carry
   what it settled into §4 Design and cite the folder; treat anything it marked invented as a proposal, not
@@ -115,13 +136,9 @@ planner's own default shape:
   person, sit in a hot path, or cross a trust boundary? Each *yes* names the standards rows the phases will
   be reviewed against, and each is a row nothing downstream will reach on its own. *None of these* is an
   answer and belongs in the report.
-- **Where this project documents itself, and what this feature makes untrue there.** Start from the
-  Documentation section of `context/stack.md`. **If that section is empty, missing, or names less than the
-  tree plainly holds, sweep for it** — the root `README`, a `README` in each package, `docs/`, a docs site
-  or landing page in the repository, an API reference or OpenAPI document, a changelog, help text and
-  format comments that live in the code. Ask the user about anything hosted elsewhere: a wiki, a docs site
-  built from another repo, a published reference. **An index nobody filled in is not evidence that there
-  are no docs**, and a plan that assumes it is ships the drift.
+- **What this feature makes untrue where the project documents itself**, per surface the facts found. Ask
+  the user about anything hosted elsewhere: a wiki, a docs site built from another repo, a published
+  reference. A plan that assumes there are no docs ships the drift.
 - **Cite file paths and command output for every claim about the current codebase.** Anything unverified is
   an open question, not an assertion.
 - Phases are **commit-sized units with checkable outcomes**, each with a real `Depends on` value and a

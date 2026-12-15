@@ -69,6 +69,9 @@ checks the drafted phases before it writes them and redrafts a horizontal split.
 **Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
 answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
 
+**Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
+questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says
@@ -595,7 +598,8 @@ follows is what the seven repositories prove on top of it, and what they still d
   interruption, and whether an `--all` run holds that ask until it stops (§32.3).
   *Checked:* `ls .agents/skills` in all seven, and every `context/` file, commit message and issue comment
   for a trace of one — all of it is Claude-Code-shaped, which is weaker than proof and is all there is.
-- **The planner subagent answer.** `/feature-plan` offers to delegate research and the draft to one;
+- **The planner subagent answer.** `/feature-plan` offered to delegate research and the draft to one,
+  and since §48 offers it the draft alone, the research going to a general-purpose subagent;
   **nothing in any of the seven records a planner dispatch**, while the reviewer's appears 28 times in
   `piff` alone. Where the prose mentions a planner it is the tool's own template text, not a run. *Checked:*
   grep for `planner` across all seven `context/` trees and all 116 feature issue bodies and ledger rows.

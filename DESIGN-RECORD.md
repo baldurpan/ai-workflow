@@ -7946,3 +7946,59 @@ check's second item and left the third with no path to widen, so *phase 1: migra
 API, phase 3: interface* passed. And the clause was asked of every one-layer phase, so every ordinary
 widening phase would have carried it and the marker would have marked nothing. Both are fixed as 47.1
 now reads, with a test each, seen failing before the fix.
+
+## 48. Research answers neutral questions in a context that never sees the entry
+
+Filed as AIW-18. `/feature-plan`'s step 4 handed the planner the roadmap entry and had it research the
+codebase and draft in one context, so the research was done by a reader who already knew what was to be
+built. The issue quotes Dex Horthy of HumanLayer, in *Everything we got wrong about
+Research-Plan-Implement*: good research is all facts, but tell the model what you are building and you get
+opinions; his team hides the ticket from the context that researches. That is the issue's account, taken
+from a transcript in shanraisshan/claude-code-best-practice, and was not checked against the talk.
+
+### 48.1 The rule
+
+**Step 4 is three moves.** The context that read the entry writes questions about the codebase, each
+asking what is and never what should be, naming neither the feature nor its goal. A fresh
+general-purpose subagent gets those questions and the reply they need, and nothing about the feature. It
+returns facts, each cited to a file and line or to command output, and says so where the tree cannot answer. The planner drafts from the entry plus the questions and their
+facts, reading for itself only where they leave a gap.
+
+- **Where the project documents itself is always one of the questions**, and the sweep that used to be a
+  bullet of the planner's brief moved with it. What the feature makes untrue there names the feature, so it
+  stays the planner's.
+- **The blocker question stays in the draft's brief** under the tracker answer: *which open issues have to
+  land before this one* names the feature by construction.
+- **A runtime with no subagent answers the questions inline**, and the report says the research saw the
+  entry. The split still costs nothing there, and the report is how a reader knows the facts were not
+  gathered blind.
+- **The planner agent starts from the facts** it is handed, and still researches itself when its brief
+  carries none, since its description lets a host reach it outside `/feature-plan`.
+
+| Rejected | Why not |
+|---|---|
+| **a `researcher.agent.md`** | §4.6: the runtime-neutral sentence reaches any host's subagent mechanism and costs no file, and the brief is the questions plus the reply they need. A file is the step to take if a generic subagent turns out to drift into proposals. |
+| **the planner writes its own questions, then hands them off** | The planner has read the entry before it writes them, which is the same as the command writing them, and it moves the dispatch one layer down for no gain. |
+| **the same split in `/orchestrate`** | Not asked for. Its research is a short read of the files a fix touches, and its issue is usually the bug report itself. |
+
+### 48.2 What it cost
+
+Three raises typed by hand, each citing `§47, §48`, because §47 (AIW-17) landed first and raised the same
+limits for `/feature-plan` and the planner: `skills/feature-plan/SKILL.md` 16384 → 17920, and
+`our-templates` 458752 → 460288. `claude/agents/planner.agent.md` holds both inside §47's 7168, and
+`feature-plan/tracker.md` stayed inside its limit. Four new tests pin it, each seen failing with the three
+templates reverted to the commit before (§43).
+
+### 48.3 What is unobserved
+
+- **No plan has been drafted this way yet.** Whether the command's questions stay neutral in practice, and
+  whether a planner briefed with facts reads less of the tree than one that researched itself, is not known.
+
+### 48.4 What review of the pull request corrected
+
+The code reviewer on the first commit: the brief was defined as *the questions and nothing else*, which
+read literally left out the reply contract (cited facts, no proposals) and the documentation sweep, so a
+generic subagent handed bare questions was free to recommend. The brief now carries the questions and the
+reply they need, the documentation question carries its sweep, and the subagent is named a general-purpose
+one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
+`/feature-plan` delegates research and the draft to one planner, and now says the research left it.
