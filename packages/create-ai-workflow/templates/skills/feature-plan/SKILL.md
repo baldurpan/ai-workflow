@@ -95,17 +95,18 @@ researched in a context that never sees the entry, and the plan is drafted from 
 **Write the questions.** From the entry, its draft and any prototype notes, write the questions about the
 codebase the plan needs answered: how X works today, where Y is called, what pattern Z follows, what tests
 cover W. **Each asks what is, never what should be.** None names the feature, the change or its goal, and
-none could be answered with a recommendation. One is always there: **where does this project document
-itself?** Start from the Documentation section of `context/stack.md`; if that section is empty, missing,
-or names less than the tree plainly holds, sweep the root `README`, a `README` in each package, `docs/`, a
-docs site or landing page, an API reference or OpenAPI document, a changelog, help text and format
-comments in the code. **An index nobody filled in is not evidence that there are no docs.**
+none could be answered with a recommendation. One is always there, and carries its sweep with it:
+**where does this project document itself?** Start from the Documentation section of `context/stack.md`;
+if that section is empty, missing, or names less than the tree plainly holds, sweep the root `README`, a
+`README` in each package, `docs/`, a docs site or landing page, an API reference or OpenAPI document, a
+changelog, help text and format comments in the code. **An index nobody filled in is not evidence that there
+are no docs.**
 
-**Answer them in a fresh subagent if your runtime provides one.** Its brief is the questions and nothing
-else: not the entry, not the draft, not the prototype, not the feature's name. It returns facts, each cited
-to a file and line or to command output; a question the tree cannot answer comes back saying so, never as a
-guess or a proposal. With no subagent, answer them inline and **say in the report that the research saw the
-entry**.
+**Answer them in a fresh general-purpose subagent if your runtime provides one**, not the planner, whose
+output is a plan. Its brief is the questions and the reply they need: facts, each cited to a file and line
+or to command output, and a question the tree cannot answer said to be one, never a guess or a proposal.
+**Nothing about the feature goes with them**: not the entry, not the draft, not the prototype, not its
+name. With no subagent, answer them inline and **say in the report that the research saw the entry**.
 
 **Then draft.** Delegate it to a planner subagent **if your runtime provides one**; otherwise do it
 inline. Either way the brief is the same, and the output contract is the template's section list, not a

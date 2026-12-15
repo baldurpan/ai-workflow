@@ -7914,7 +7914,7 @@ facts, reading for itself only where they leave a gap.
 
 | Rejected | Why not |
 |---|---|
-| **a `researcher.agent.md`** | §4.6: the runtime-neutral sentence reaches any host's subagent mechanism and costs no file, and the brief is three sentences. A file is the step to take if a generic subagent turns out to drift into proposals. |
+| **a `researcher.agent.md`** | §4.6: the runtime-neutral sentence reaches any host's subagent mechanism and costs no file, and the brief is the questions plus the reply they need. A file is the step to take if a generic subagent turns out to drift into proposals. |
 | **the planner writes its own questions, then hands them off** | The planner has read the entry before it writes them, which is the same as the command writing them, and it moves the dispatch one layer down for no gain. |
 | **the same split in `/orchestrate`** | Not asked for. Its research is a short read of the files a fix touches, and its issue is usually the bug report itself. |
 
@@ -7930,3 +7930,12 @@ commit before (§43).
 
 - **No plan has been drafted this way yet.** Whether the command's questions stay neutral in practice, and
   whether a planner briefed with facts reads less of the tree than one that researched itself, is not known.
+
+### 47.4 What review of the pull request corrected
+
+The code reviewer on the first commit: the brief was defined as *the questions and nothing else*, which
+read literally left out the reply contract (cited facts, no proposals) and the documentation sweep, so a
+generic subagent handed bare questions was free to recommend. The brief now carries the questions and the
+reply they need, the documentation question carries its sweep, and the subagent is named a general-purpose
+one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
+`/feature-plan` delegates research and the draft to one planner, and now says the research left it.

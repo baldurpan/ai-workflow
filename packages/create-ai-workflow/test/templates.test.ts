@@ -1878,7 +1878,10 @@ describe('/feature-plan researches in a context that never sees the entry', () =
   });
 
   it('the research brief is the questions alone, and running without one is said', () => {
-    assert.match(plan, /Its brief is the questions and nothing else: not the entry, not the draft/);
+    assert.match(plan, /Its brief is the questions and the reply they need: facts, each cited to a file and line/);
+    assert.match(plan, /\*\*Nothing about the feature goes with them\*\*: not the entry, not the draft/);
+    assert.match(plan, /general-purpose subagent if your runtime provides one\*\*, not the planner/);
+    assert.match(plan, /One is always there, and carries its sweep with it/);
     assert.match(plan, /\*\*say in the report that the research saw the entry\*\*/);
   });
 
