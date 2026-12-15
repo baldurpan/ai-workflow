@@ -58,20 +58,20 @@ time. *What happens to a question the plan could not settle* in
 
 **Run what you can before you ask.** Browser device emulation, keyboard and focus, contrast, the
 accessibility tree, a PDF rendered to images, a read of new wording, an eval it has keys for: run
-each now and write the result into the item as **answered**, with what emulation could not prove. A wrong
-result is a defect: *What happens to a defect the gate found* applies.
+each with what [`context/verify.md`](../../../context/verify.md) names, and write the result into the item
+as **answered**, with what emulation could not prove. Where it names nothing, the item stays an owner check.
+**A wrong result stops the retirement**: set its phase back to `blocked`, the reason in its Note, write
+nothing below, and name `/feature-implement`. Under `--dropped`, set it back and go on.
 
 **Every item that still needs a person gets one of three:**
 
-- **answered** → write the answer into the item, in the plan, in place. A phase that settled one has
-  already done this; the user settling one here is the same end.
+- **answered** → write the answer into the item, in the plan, in place.
 - **filed** → a box on **one owner-check issue for this feature**, wherever this project already files
   bugs, carrying this project's own labels, each box saying what to look at and who it waits on.
   **One issue per feature, never one per item.** **Never the backlog label**, and not written up as a
   defect — it is a check nobody has run, not a thing known to be wrong. **It is filed as what it is, and
-  not as a bug**: a pending screen-reader pass recorded as a defect is a defect report nobody can
-  reproduce. **The person who does the checks is what closes it**, once every box is ticked or waived, and
-  the workflow neither ranks it nor acts on it.
+  not as a bug.** **The person who does the checks is what closes it**, once every box is ticked or waived,
+  and the workflow neither ranks it nor acts on it.
 - **waived** → the user says in this turn that it does not matter. Mark the item waived and move on.
 
 **The user picks, item by item, and silence is not a waiver.** Use your runtime's question mechanism if it
@@ -91,7 +91,7 @@ refused further down**, and that refusal stands: that file is a gate's and grows
 the plan's and is bounded by it.
 
 **Then say in the report where each one went**, including when the answer is *none*. An empty report reads
-as "nobody looked", exactly as it does for documentation and for the release note.
+as "nobody looked".
 
 ### Then, as one reviewed change
 

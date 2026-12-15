@@ -3601,6 +3601,19 @@ describe('a question the plan could not settle has an end at close', () => {
     assert.match(flat(workflow), /An item an agent can answer with the browsers and tools it has here is not one/);
   });
 
+  it('the checks run with what verify.md names, and a wrong result stops the retirement', () => {
+    // §46: Refuse first has already passed when the checks run, so without its own stop a failed check set a
+    // phase back to blocked and the command carried on to a shipped row and an archived blocked ledger.
+    assert.match(close, /run each with what \[`context\/verify\.md`\]/, 'the tools are verify.md\'s');
+    assert.match(close, /Where it names nothing, the item stays an owner check/, 'and none means none');
+    assert.match(flat(workflow), /the agent runs it with what \[`verify\.md`\]\(verify\.md\) names/);
+    assert.match(close, /A wrong result stops the retirement/);
+    assert.match(close, /write nothing below, and name `\/feature-implement`/, 'it stops before the writes');
+    assert.match(close, /Under `--dropped`, set it back and go on/);
+    // One list can wait on several people, so the tracker half assigns all of them.
+    assert.match(flat(readTemplate('skills/feature-close/tracker.md')), /the assignees of whoever its boxes wait on/);
+  });
+
   it('a project that files bugs nowhere gets two ends, not an invented store', () => {
     assert.match(close, /two ends rather than three/i);
     assert.match(close, /not invent a store/i);

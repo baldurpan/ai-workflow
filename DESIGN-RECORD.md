@@ -7862,8 +7862,15 @@ evidence that "waits on the owner" had often meant "nobody ran it".
   anything to the user. That covers layout through browser device emulation, keyboard order and focus,
   contrast, the accessibility tree and live regions, a PDF or print rendered to images, a read of new
   wording, and an eval whose credentials the project keeps for it. It writes the result into the item as
-  **answered**, saying what emulation could not prove instead of filing that remainder. A wrong result is a
-  defect in the feature's own code and goes where *What happens to a defect the gate found* sends it. §21's
+  **answered**, saying what emulation could not prove instead of filing that remainder. The tools are the
+  ones `verify.md` names, as for every other command; where it names none the item stays an owner check,
+  so the test *can a tool here answer it* is anchored to something written down rather than to a driver
+  installed for the occasion. A wrong result is a defect in the feature's own code and goes where *What
+  happens to a defect the gate found* sends it: its phase goes back to `blocked`. At the close that has to
+  **stop the retirement** before anything is written, because *Refuse first* has already passed and would
+  otherwise archive a plan with a `blocked` row under a `shipped` history row. Under `--dropped` the row is
+  set back the same way and the retirement continues, since nothing will resume the phase and a `blocked`
+  row is already what that mode archives. Both were review findings on PR #18. §21's
   examples, *a screen-reader pass* and *a check on a device this project does not drive*, were what produced
   the pile, so they are gone from the definition. What stays is a judgement only the person can make,
   their accounts or clicks, a language nobody on the branch reads, or real use over time.
