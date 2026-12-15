@@ -7884,7 +7884,70 @@ evidence that "waits on the owner" had often meant "nobody ran it".
 | One issue per kind of check across features (all wording reads, all phone passes) | Nothing at the close knows what else is open, and an issue that outlives the features feeding it has no natural close |
 | Drop the device and screen-reader checks entirely | Some are real: a sandboxed frame, a real mail client, a language nobody reads. The test is *can a tool here answer it*, not the kind of check |
 
-## 47. Research answers neutral questions in a context that never sees the entry
+## 47. Phase 1 is a vertical slice, and `/feature-plan` checks the draft
+
+Filed as AIW-17. `/feature-plan` asked for *commit-sized units with checkable outcomes*, and nothing in
+that stopped a plan from being split by layer: schema, then API, then interface. That shape gives no
+end-to-end answer until its last phase, so a wrong assumption in the first layer surfaces only once every
+layer above it is built on it. The issue quotes Dex Horthy (HumanLayer), "we cannot get models to stop
+writing horizontal plans", and reports that Matt Pocock's planning skill, told to use vertical slices,
+still proposed a horizontal first slice. Both are taken from the issue, which cites
+`shanraisshan/claude-code-best-practice`'s notes on the two talks; neither talk was watched for this.
+
+### 47.1 The rule
+
+**Phase 1 crosses every layer the feature touches, thinly, and can be exercised end to end once it lands;
+each later phase widens that path.** Its home is §6.2 of `context/plan-template.notes.md`, beside what a
+phase is. *Layer* is the project's own: whatever a request passes through, as its tree and `stack.md`
+divide it. A project with one layer has nothing to slice and says so once.
+
+**The rule is checked, not only stated**, because the issue's point is that stating it does not work.
+`/feature-plan` gains *Check the slice, before you measure* at the end of step 4. It reads the drafted
+phases and not the planner's summary, names the layers from every phase's `Files:` line together, and
+asks three things: phase 1's `Files:` line reaches each layer, its `Done when:` is exercised end to end,
+and each later phase leaves the feature exercisable when it lands. A phase that fails one is redrafted,
+by the command itself from the research already done if the planner hands back the same shape. The check
+comes before step 5 because a redraft changes the plan's size. Its result goes in the report, as the
+budget measurement's does. The planner is told the rule and told that its caller checks it.
+
+**The exception is named in the phase**, in its `Scope:`, as a clause beginning *One layer:*, and only a
+phase that breaks the slice owes one: a phase forced ahead of it that cannot cross every layer (a
+migration that must ship before anything reads it, a refactor the slice stands on), or a later phase that
+leaves the feature not exercisable end to end. Where phase 1 is forced, **the slice is the first phase
+without a clause**, and the check is measured from there; a plan whose every phase carries one has no
+slice and is redrafted. A later phase that widens within one layer owes none. A marker is what lets a
+reader, and the check on a later redraft, tell a forced order from a horizontal phase nobody looked at.
+*This was easier to plan* is said not to be one.
+
+| Rejected | Why not |
+|---|---|
+| **the rule stated, with no check** | The issue's evidence is that models ignore it when told. A rule the drafting agent can drop with nothing noticing is the failure being fixed. |
+| **a `check` rule over the plan** | Which paths are which layer is the project's own division and differs per stack; `check` reads structure and cannot tell a schema file from an interface one without inventing a taxonomy. |
+| **a new `Slice:` line in `plan-template.md`** | Every plan would carry a line that says *yes* on almost every phase, and the template is copied verbatim into every install's plans and tracker bodies. The exception is rare, and `Scope:` is where a phase already says what it does. |
+| **slicing every phase, not only the first** | Later phases widen the slice, which is the issue's own ask; requiring each to cross every layer would forbid a phase that adds a second case to one layer, which is a widening. |
+
+### 47.2 What it cost
+
+Four raises typed by hand, each with a `§47` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
+`context/plan-template.notes.md` 8192 → 9216, `claude/agents/planner.agent.md` 6656 → 7168, and
+`our-templates` 455680 → 458752, the sum once §46 merged beside it. One new test block pins it, seen
+failing on all four of its tests before the templates changed (§43).
+
+### 47.3 What is unobserved
+
+- **No plan has been drafted under it yet.** Whether the check catches a horizontal draft that a planner
+  hands back with every phase touching one shared file, so that each `Files:` line names more than one
+  layer on paper, is not known.
+
+### 47.4 What review of the pull request corrected
+
+The code review of #19 found the exception open at both ends. A phase 1 forced to one layer excused the
+check's second item and left the third with no path to widen, so *phase 1: migration (One layer), phase 2:
+API, phase 3: interface* passed. And the clause was asked of every one-layer phase, so every ordinary
+widening phase would have carried it and the marker would have marked nothing. Both are fixed as 47.1
+now reads, with a test each, seen failing before the fix.
+
+## 48. Research answers neutral questions in a context that never sees the entry
 
 Filed as AIW-18. `/feature-plan`'s step 4 handed the planner the roadmap entry and had it research the
 codebase and draft in one context, so the research was done by a reader who already knew what was to be
@@ -7893,12 +7956,12 @@ Research-Plan-Implement*: good research is all facts, but tell the model what yo
 opinions; his team hides the ticket from the context that researches. That is the issue's account, taken
 from a transcript in shanraisshan/claude-code-best-practice, and was not checked against the talk.
 
-### 47.1 The rule
+### 48.1 The rule
 
 **Step 4 is three moves.** The context that read the entry writes questions about the codebase, each
-asking what is and never what should be, naming neither the feature nor its goal. A fresh subagent gets
-those questions and nothing else and returns facts, each cited to a file and line or to command output, and
-says so where the tree cannot answer. The planner drafts from the entry plus the questions and their
+asking what is and never what should be, naming neither the feature nor its goal. A fresh
+general-purpose subagent gets those questions and the reply they need, and nothing about the feature. It
+returns facts, each cited to a file and line or to command output, and says so where the tree cannot answer. The planner drafts from the entry plus the questions and their
 facts, reading for itself only where they leave a gap.
 
 - **Where the project documents itself is always one of the questions**, and the sweep that used to be a
@@ -7918,20 +7981,20 @@ facts, reading for itself only where they leave a gap.
 | **the planner writes its own questions, then hands them off** | The planner has read the entry before it writes them, which is the same as the command writing them, and it moves the dispatch one layer down for no gain. |
 | **the same split in `/orchestrate`** | Not asked for. Its research is a short read of the files a fix touches, and its issue is usually the bug report itself. |
 
-### 47.2 What it cost
+### 48.2 What it cost
 
-Three raises typed by hand, each with a `§47` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
-`claude/agents/planner.agent.md` 6656 → 7168, and `our-templates` 455680 → 457216, which also holds §46's
-bytes, since that change landed first inside the old ceiling. `feature-plan/tracker.md`
-stayed inside its limit. Four new tests pin it, each seen failing with the three templates reverted to the
-commit before (§43).
+Three raises typed by hand, each citing `§47, §48`, because §47 (AIW-17) landed first and raised the same
+limits for `/feature-plan` and the planner: `skills/feature-plan/SKILL.md` 16384 → 17920, and
+`our-templates` 458752 → 460288. `claude/agents/planner.agent.md` holds both inside §47's 7168, and
+`feature-plan/tracker.md` stayed inside its limit. Four new tests pin it, each seen failing with the three
+templates reverted to the commit before (§43).
 
-### 47.3 What is unobserved
+### 48.3 What is unobserved
 
 - **No plan has been drafted this way yet.** Whether the command's questions stay neutral in practice, and
   whether a planner briefed with facts reads less of the tree than one that researched itself, is not known.
 
-### 47.4 What review of the pull request corrected
+### 48.4 What review of the pull request corrected
 
 The code reviewer on the first commit: the brief was defined as *the questions and nothing else*, which
 read literally left out the reply contract (cited facts, no proposals) and the documentation sweep, so a

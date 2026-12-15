@@ -50,9 +50,9 @@ The default shape below applies only when the brief names none.
    and say in your report if you think it is carrying more than one feature's worth.
 2. **Read the project.** `context/stack.md` for what this repo is; `context/verify.md` for how it proves
    itself. Search the codebase and find the patterns that already exist.
-3. **Find the documentation.** The facts, or else `context/stack.md`'s Documentation section, say where this
-   project explains itself. If neither does, sweep for it — READMEs, `docs/`, a docs site in the tree, an API reference, a
-   changelog, help text in the code. Report what the change would make untrue there, per surface. An empty
+3. **Find the documentation.** The facts, or else `context/stack.md`'s Documentation section, say where
+   this project explains itself. If neither does, sweep for it — READMEs, `docs/`, a docs site in the tree,
+   an API reference, a changelog, help text in the code. Report what the change would make untrue there, per surface. An empty
    index is not evidence that there are none.
 4. **Verify externals.** Check documentation for every library and API involved. Cite what you confirmed.
 5. **Consider.** Edge cases, error states, and implicit requirements the request did not mention —
@@ -61,7 +61,11 @@ The default shape below applies only when the brief names none.
    crosses a trust boundary. Each is a row of the conditional table that is only reached by someone who
    already had it in mind, so ask rather than notice. Name the rows you loaded, and say which surfaces this
    change does not have — *none of these* is an answer and silence is not.
-6. **Draft.** Say *what* needs to happen, not *how* to code it.
+6. **Draft.** Say *what* needs to happen, not *how* to code it. **Phase 1 is a vertical slice** — thin,
+   through every layer the feature touches, exercisable end to end — and later phases widen it. A phase
+   that breaks the slice — one forced before it that cannot cross every layer, or one after it that cannot
+   be exercised end to end — says why, in a *One layer:* clause. Your caller checks this, and sends a plan
+   split by layer back.
 
 ## Default output shape
 
