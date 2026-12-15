@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
+  alwaysLoadedInstructions,
   type Budget,
   instructionsIn,
   instructionsOf,
@@ -11,6 +14,7 @@ import {
   recordSections,
   sizeOf,
   skillFiles,
+  templatesDir,
   totalOf,
 } from '../scripts/budget.ts';
 
@@ -185,7 +189,7 @@ describe('every file a skill loads is under the instruction budget, or only fall
 
   for (const { branches } of skillFiles()) {
     for (const rel of branches) {
-      // §53. A branch file is read whole once its branch applies, beside the body, so the same line holds
+      // §54. A branch file is read whole once its branch applies, beside the body, so the same line holds
       // it: a branch that grows past it splits again, the way parallel.md's shared-path rules did.
       it(rel, () => {
         const count = instructionsIn(rel);
@@ -193,14 +197,14 @@ describe('every file a skill loads is under the instruction budget, or only fall
         assert.ok(
           count <= allowed,
           `${rel} has ${count} instructions against ${allowed}. Move what only some of its readers act on ` +
-            'into a file beside it that it names and says when to read (§52, §53), or say it in fewer sentences.',
+            'into a file beside it that it names and says when to read (§52, §54), or say it in fewer sentences.',
         );
       });
     }
   }
 
   it('the list of files over it only shrinks', () => {
-    // §52 set the list at three bodies, and §53 (AIW-23) took all three under. A file may leave the list;
+    // §52 set the list at three bodies, and §54 (AIW-23) took all three under. A file may leave the list;
     // none may join it, so it stays empty.
     const was: string[] = [];
     for (const rel of Object.keys(over)) assert.ok(was.includes(rel), `${rel} joined the over list`);
@@ -221,4 +225,54 @@ describe('every file a skill loads is under the instruction budget, or only fall
       );
     });
   }
+});
+
+describe('the always-loaded pair has an instruction ceiling beside its byte ceiling', () => {
+  // §53. A body under 150 bounds what one command adds; the block and `workflow.md` are read before every
+  // body, by every command, so their count is the floor under all of them. It is ratcheted like a body on
+  // the over list: it may not pass the recorded number, and a cut is locked in by the change that earns it.
+  const always = budget.ceilings['always-loaded'];
+  const { slack } = budget.instructions;
+
+  it('it has one, and is under it', () => {
+    assert.ok(always?.instructions !== undefined, 'always-loaded has no instructions ceiling');
+    const count = alwaysLoadedInstructions(budget);
+    assert.ok(
+      count <= always.instructions,
+      `the always-loaded pair has ${count} instructions against ${always.instructions}. Move what only the ` +
+        'commands that act on it need into a file those commands link (§53), or raise the ceiling by hand ' +
+        'with a `why` naming the section of DESIGN-RECORD.md that justifies it.',
+    );
+  });
+
+  it('a cut is locked in', () => {
+    const count = alwaysLoadedInstructions(budget);
+    assert.ok(
+      count > (always?.instructions ?? 0) - slack,
+      `the always-loaded pair is ${(always?.instructions ?? 0) - count} instructions under its ceiling. Run ` +
+        '`npm run budget:relock` and commit the lower number with the change that earned it.',
+    );
+  });
+});
+
+describe('the gates are read only by the commands that run one, or push what one gated', () => {
+  // §53. The gate contract and the defect contract were a third of `workflow.md`'s instructions, paid on
+  // every invocation of every command, and six of the ten never run a gate. They live in `gates.md`, which
+  // a command loads by linking it.
+  const readers = readSets()
+    .filter(({ files }) => files.includes('context/gates.md'))
+    .map(({ command }) => command);
+
+  it('exactly these four link it', () => {
+    assert.deepEqual(readers, ['/feature-close', '/feature-implement', '/orchestrate', '/release']);
+  });
+
+  it('and workflow.md keeps the standing rule, not a second copy', () => {
+    const workflow = readFileSync(path.join(templatesDir, 'context/workflow.md'), 'utf8');
+    assert.match(workflow, /^## The gates$/m, 'the heading stays where every command looks');
+    assert.match(workflow, /\[`gates\.md`\]\(gates\.md\)/, 'and points at the file that holds them');
+    for (const moved of [/\*\*Gate 1 — verification\.\*\*/, /^## What happens to a defect the gate found$/m, /^### `notes\.md`$/m]) {
+      assert.doesNotMatch(workflow, moved, `workflow.md still carries ${String(moved)}`);
+    }
+  });
 });

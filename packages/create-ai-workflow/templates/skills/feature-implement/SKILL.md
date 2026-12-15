@@ -11,8 +11,9 @@ independent of each other, up to the cap in [`context/executors.md`](../../../co
 side by side, per [`parallel.md`](parallel.md). `--all` (step 14) runs that same loop back to back instead
 of stopping after the first.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the tier model, the one-active-feature rule
-and the gate contract. This skill cites those rather than restating them.
+Read [`context/workflow.md`](../../../context/workflow.md) for the tier model and the one-active-feature
+rule, and [`context/gates.md`](../../../context/gates.md) for the gate contract. This skill cites those
+rather than restating them.
 
 Read [`context/tracking.md`](../../../context/tracking.md) for where the ledger lives. **Everything below
 is written for the working-tree answer**; where that file names the tracker, read [`tracker.md`](tracker.md)
@@ -156,7 +157,7 @@ Describe **what** needs to happen, never **how** to code it. Scope each delegate
 
 ## 8. Gate 1 — verification
 
-Per the gate contract in [`context/workflow.md`](../../../context/workflow.md): read
+Per the gate contract in [`context/gates.md`](../../../context/gates.md): read
 [`context/verify.md`](../../../context/verify.md) and run every section above *Not run by Gate 1*, in
 order — Lint → Typecheck → Build → Test first, then anything that file adds after them. What a missing
 section, a non-zero exit or an empty file means is in that contract and in `verify.md`'s own rules, not
@@ -180,10 +181,10 @@ the standards, and say that is what happened.
 
 Require concrete evidence — file paths, command output — for every verdict, and for every item in it,
 **one bit: does it block this phase or not.** There is no severity scale to assign — see *What happens to a
-defect the gate found* in [`context/workflow.md`](../../../context/workflow.md).
+defect the gate found* in [`context/gates.md`](../../../context/gates.md).
 
 **Before reading the verdict, sort each note by where its defect came from**, per *A defect this work put
-there is never filed* in [`context/workflow.md`](../../../context/workflow.md) — an earlier phase's defect
+there is never filed* in [`context/gates.md`](../../../context/gates.md) — an earlier phase's defect
 included. **A `PASS WITH NOTES` carrying one that blocks is a `FAIL`**, and step 10 fixes it. Nothing this
 feature wrote is ever filed as a bug.
 
@@ -238,7 +239,7 @@ once, and name `/onboard`.
   edits what the user's own commit would capture.
 - **The agent commits** → the code and the ledger row in one commit, at the granularity that file names, on
   the branch step 2 put you on. **It carries Gate 1's record**, per *Gate 1 leaves a record* in
-  [`context/workflow.md`](../../../context/workflow.md): stage, take the tree, then commit.
+  [`context/gates.md`](../../../context/gates.md): stage, take the tree, then commit.
 
 **A phase never pushes**, whatever *Push and pull request* says. That answer is acted on once, by
 `/feature-close`, when the branch carries the whole feature. A phase that pushes publishes a half-built

@@ -26,10 +26,14 @@ export interface Entry {
 export interface Budget {
   note: string;
   slack: number;
-  ceilings: Record<string, Entry & { files?: string[] }>;
+  /**
+   * `always-loaded` also carries `instructions` (§53): the instructions its files put in front of every
+   * command, ratcheted like a skill body's count — it may only fall, and only by relock.
+   */
+  ceilings: Record<string, Entry & { files?: string[]; instructions?: number }>;
   /**
    * §52: a limit on the instructions in each file a skill can load — the body, which every invocation reads,
-   * and each branch file beside it (§53). `over` holds the files that were past it when it was set, each at
+   * and each branch file beside it (§54). `over` holds the files that were past it when it was set, each at
    * its count then: those may only fall, and leave the list once they are under.
    */
   instructions: Entry & { slack: number; over: Record<string, number> };
@@ -181,10 +185,16 @@ function report(): void {
       console.log(`  ${path.basename(rel).padEnd(18)} ${String(count).padStart(5)}${mark(rel, count)}`);
     }
   }
+  const always = budget.ceilings['always-loaded'];
   console.log(
-    `\nalways loaded: ${budget.ceilings['always-loaded']?.files?.reduce((n, rel) => n + instructionsIn(rel), 0)} instructions`,
+    `\nalways loaded: ${alwaysLoadedInstructions(budget)} instructions, against a ceiling of ${always?.instructions ?? '—'}`,
   );
+  for (const rel of always?.files ?? []) console.log(`  ${rel.padEnd(22)} ${String(instructionsIn(rel)).padStart(5)}`);
 }
+
+/** What every command reads before its own body, counted the way a body is — §53. */
+export const alwaysLoadedInstructions = (budget: Budget): number =>
+  (budget.ceilings['always-loaded']?.files ?? []).reduce((n, rel) => n + instructionsIn(rel), 0);
 
 function relock(): void {
   const budget = readBudget();
@@ -213,6 +223,15 @@ function relock(): void {
     if (size <= always.limit && lock(size) < always.limit) {
       lowered.push(`always-loaded ${always.limit} → ${lock(size)}`);
       always.limit = lock(size);
+    }
+    if (always.instructions !== undefined) {
+      const count = alwaysLoadedInstructions(budget);
+      if (count > always.instructions) {
+        refused.push(`always-loaded has ${count} instructions, ${count - always.instructions} past its ${always.instructions}`);
+      } else if (count < always.instructions) {
+        lowered.push(`always-loaded ${always.instructions} → ${count} instructions`);
+        always.instructions = count;
+      }
     }
   }
   const all = budget.ceilings['our-templates'];

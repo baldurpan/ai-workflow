@@ -3,21 +3,22 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 32256,
-      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about",
+      "limit": 24576,
+      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated",
+      "instructions": 199,
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 480768,
-      "why": "§47, §48, §49, §51, §52 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; §53 — thirteen more branch files, each with the lines that say when it is read"
+      "limit": 481792,
+      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read"
     }
   },
   "instructions": {
     "limit": 150,
-    "why": "§52, §53 — every file a skill loads stays under an instruction budget, and a branch loads only where it applies",
+    "why": "§52, §54 — every file a skill loads stays under an instruction budget, and a branch loads only where it applies",
     "slack": 10,
     "over": {}
   },
@@ -38,6 +39,14 @@
       "limit": 7168,
       "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
+    "context/gates.md": {
+      "limit": 8704,
+      "why": "§53 — the gates and the defect contract, moved verbatim out of workflow.md"
+    },
+    "context/gates.notes.md": {
+      "limit": 7680,
+      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md"
+    },
     "context/git.notes.md": {
       "limit": 5120,
       "why": "§28.8 — the fifth answer, with its two copy-ready forms"
@@ -51,8 +60,8 @@
       "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "context/README.md": {
-      "limit": 6656,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§53 — the two rows for gates.md and gates.notes.md"
     },
     "context/release.notes.md": {
       "limit": 14336,
@@ -75,32 +84,32 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 29184,
-      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "limit": 20992,
+      "why": "§53 — the gates and the defect contract moved into gates.md"
     },
     "context/workflow.notes.md": {
-      "limit": 25600,
-      "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
+      "limit": 18432,
+      "why": "§53 — their reasoning moved into gates.notes.md"
     },
     "skills/feature-close/dropped.md": {
       "limit": 2560,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/owner-checks.md": {
       "limit": 2560,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/push.md": {
       "limit": 2560,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/release-flag.md": {
       "limit": 3072,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/SKILL.md": {
       "limit": 14848,
-      "why": "§45, §51, §53 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; the body under 150 instructions, its branches in files beside it"
+      "why": "§45, §51, §54 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-close/tracker.md": {
       "limit": 7168,
@@ -124,11 +133,11 @@
     },
     "skills/feature-implement/overlap.md": {
       "limit": 1536,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/parallel.md": {
       "limit": 17920,
-      "why": "§26.22, §53 — the tree moves into the working tree, with the keep rule and the holes; the shared-path rules are a branch of their own"
+      "why": "§26.22, §54 — the tree moves into the working tree, with the keep rule and the holes; the shared-path rules are a branch of their own"
     },
     "skills/feature-implement/release-note.md": {
       "limit": 2560,
@@ -188,39 +197,39 @@
     },
     "skills/onboard/ask-coder.md": {
       "limit": 3072,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-git.md": {
       "limit": 8192,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-release.md": {
       "limit": 14848,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-reviewer.md": {
       "limit": 3072,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-stack.md": {
       "limit": 3072,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-tracking.md": {
       "limit": 11776,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/ask-verify.md": {
       "limit": 8704,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/onboard/SKILL.md": {
       "limit": 12288,
-      "why": "§45, §53 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, steps 2 to 9 in files beside it"
+      "why": "§45, §54 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, steps 2 to 9 in files beside it"
     },
     "skills/orchestrate/pr.md": {
       "limit": 5120,
-      "why": "§53 — a branch of its skill, moved out of the body so it loads only where it applies"
+      "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/orchestrate/review.md": {
       "limit": 10240,
@@ -228,7 +237,7 @@
     },
     "skills/orchestrate/SKILL.md": {
       "limit": 17920,
-      "why": "§45, §53 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, step 7's flag in a file beside it"
+      "why": "§45, §54 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, step 7's flag in a file beside it"
     },
     "skills/prototype/SKILL.md": {
       "limit": 7168,

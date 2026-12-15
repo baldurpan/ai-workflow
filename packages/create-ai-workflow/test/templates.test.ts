@@ -337,7 +337,7 @@ describe('git happens on instruction, never on initiative', () => {
   it('/onboard offers the merge settings and changes them only on a yes', () => {
     // §37. The one write /onboard makes outside the tree: it cannot be shown as a diff, so it is asked for
     // by name, and the setting GitHub acts on is not the workflow deleting a branch.
-    // §53: step 4 is a branch file of its own.
+    // §54: step 4 is a branch file of its own.
     const step4 = readTemplate('skills/onboard/ask-git.md');
     assert.match(step4, /`allow_squash_merge`/, 'it names the settings');
     assert.match(step4, /`delete_branch_on_merge`/, 'both halves of them');
@@ -372,7 +372,7 @@ describe('a worktree is made by the recorded command or not at all', () => {
     // /onboard is the exception by design — it *asks*, and a named example there is a suggestion the user
     // overrides. Anywhere else it would be an execution path nobody chose.
     for (const { rel, text } of ourTemplates()) {
-      if (rel === path.join('skills', 'onboard', 'ask-git.md')) continue; // §53: step 4's file
+      if (rel === path.join('skills', 'onboard', 'ask-git.md')) continue; // §54: step 4's file
       const hit = /@northguild\/worktree|\bworktree (branch|checkout|cleanup)\b/.exec(text);
       assert.equal(hit, null, `${rel} hardcodes a worktree invocation: ${hit?.[0] ?? ''}`);
     }
@@ -454,7 +454,7 @@ describe('one home for the tracker', () => {
 describe('Gate 1 leaves a record, and the push checks it', () => {
   // §44: "never on a self-report" was a rule whose evidence lived in the conversation and ended with it.
   // The record rides the commit, keyed to the tree it holds, and the two commands that push read it first.
-  const workflow = readTemplate('context/workflow.md').replace(/\s+/g, ' ');
+  const workflow = readTemplate('context/gates.md').replace(/\s+/g, ' ');
 
   it('the record has one home, with a fixed shape and the tree it vouches for', () => {
     assert.match(workflow, /Gate 1 leaves a record, not a claim/);
@@ -486,7 +486,7 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
   const flatten = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = flatten(readTemplate('context/workflow.md'));
+  const workflow = flatten(readTemplate('context/gates.md'));
   const close = flatten(skillMain('feature-close'));
 
   it('a loopback leaves a line in the commit, naming the kind and not the place', () => {
@@ -512,7 +512,7 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
     assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
     assert.match(close, /silence is not a yes/i);
     assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
-    assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /What kept going wrong\* runs too/, '§53: Mode 2 is dropped.md');
+    assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /What kept going wrong\* runs too/, '§54: Mode 2 is dropped.md');
   });
 
   it('the rule goes where the project owns it, and never into a file the tool installs', () => {
@@ -778,7 +778,7 @@ describe('changing the answer is not moving the work', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const onboard = flat(skillBody('onboard'));
   const migrate = flat(skillBody('tracking-migrate'));
-  const step5 = flat(readTemplate('skills/onboard/ask-tracking.md')); // §53: step 5's file
+  const step5 = flat(readTemplate('skills/onboard/ask-tracking.md')); // §54: step 5's file
 
   it('/onboard looks at the tree before it writes the tracker answer', () => {
     assert.match(step5, /before the answer is written/i, 'the check precedes the write');
@@ -944,7 +944,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
   // (§18.2) and replaces it with a written exception in `workflow.md`, so every rule below has to be in
   // prose somewhere `update` reaches, and the refusals §26 designed are fallbacks instead.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  // §53: the shared-path rules are a branch of parallel.md, read where two phases' diffs share a path.
+  // §54: the shared-path rules are a branch of parallel.md, read where two phases' diffs share a path.
   const parallel = flat(readTemplate('skills/feature-implement/parallel.md') + readTemplate('skills/feature-implement/overlap.md'));
   const skill = skillMain('feature-implement');
   const executors = readTemplate('stubs/executors.md');
@@ -1380,7 +1380,7 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const body = skillBody('orchestrate');
   const start = body.indexOf('## 7. `--pr`');
-  // §53: step 7 names pr.md, which holds what the flag buys, where it stops and what it is not.
+  // §54: step 7 names pr.md, which holds what the flag buys, where it stops and what it is not.
   const pr = flat(body.slice(start, body.indexOf('## 8. `--pr` — answer the review')) + readTemplate('skills/orchestrate/pr.md'));
 
   it('the flag is in the usage block and has a section of its own', () => {
@@ -1671,7 +1671,7 @@ describe('the review arrives before the loop reads it, and only standing turns o
       'the answer names three commands',
     );
     for (const name of ['feature-close', 'release']) {
-      // §53: /feature-close's push is a branch file, read where git.md says the agent pushes.
+      // §54: /feature-close's push is a branch file, read where git.md says the agent pushes.
       const body = flat(name === 'feature-close' ? readTemplate('skills/feature-close/push.md') : skillMain(name));
       assert.match(
         body,
@@ -2110,7 +2110,7 @@ describe('/onboard adopts an existing AGENTS.md', () => {
     // *neither* a push nor a pull request, so both checks closed at once and the step asked nothing — and
     // asking nothing was read as saying nothing. A step that can ask nothing must still report.
     // Prose wraps, so every assertion here is whitespace-tolerant.
-    const step = readTemplate('skills/onboard/ask-tracking.md').replace(/\s+/g, ' '); // §53: step 5's file
+    const step = readTemplate('skills/onboard/ask-tracking.md').replace(/\s+/g, ' '); // §54: step 5's file
     assert.ok(step.length > 0, 'the tracking step exists');
     assert.match(step, /in one line — always/i, 'it reports its outcome unconditionally');
     assert.match(step, /name what would make it available/i, 'a failed precondition names its own fix');
@@ -2381,7 +2381,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 
   it('/onboard writes the true answer or the true answer plus a named gap — never a false one', () => {
-    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §54: step 9's file
     assert.ok(step.length > 0, 'the release step exists');
     assert.match(step, /This step installs nothing/i, 'phase A collects an answer and mutates nothing');
     assert.match(step, /name what is missing, and stop/i, 'the refusal is written as a refusal');
@@ -2562,7 +2562,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 
   it('/onboard collects the event, reports the ungated deploy, and still writes no job', () => {
-    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §54: step 9's file
     assert.match(step, /Whether anything publishes or deploys, and on what event/i, 'the sweep asks when');
     assert.match(
       step,
@@ -2653,7 +2653,7 @@ describe('what a change announces is an answer, not an assumption', () => {
     // nothing finer — so a rule added inside a section reaches new installs only. Step 9 is the one thing
     // that looks at a repository again after it was set up, which makes the sweep the channel for anything
     // found in the field. Exactly the shape of C16, which added the tags sweep for the same reason.
-    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §54: step 9's file
     assert.match(step, /what it does on the release commit/i, 'the sweep asks the question at all');
     assert.match(step, /The finding is not the red square/i, 'and what it is actually looking for');
     assert.match(
@@ -2682,7 +2682,7 @@ describe('what a change announces is an answer, not an assumption', () => {
     assert.match(flat(answer), /A wire names something that has run, or says that it has not/i);
     assert.match(flat(answer), /Written, never run\*+ is a real\s*answer/i, 'and the honest answer is named');
 
-    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §53: step 9's file
+    const step = flat(readTemplate('skills/onboard/ask-release.md')); // §54: step 9's file
     assert.match(step, /say whether it has ever run/i, 'asked of everything the sweep named');
     assert.match(step, /Never run is a real answer/i, 'and never-run is recorded rather than skipped');
     assert.match(
@@ -2725,7 +2725,7 @@ describe('a defect the gate found has one home, and it is the ledger', () => {
   // makes it not the deleted one is that no gate reads it and no branch outlives it. The tests marked §14
   // below are that boundary.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = readTemplate('context/workflow.md');
+  const workflow = readTemplate('context/gates.md');
 
   it('nothing the tool installs mentions the file, or ships it', () => {
     for (const { rel, text } of ourTemplates()) {
@@ -2899,10 +2899,10 @@ describe('a defect this work put there is never filed', () => {
   // with the suite green" issue per area of a single feature. Each became a pull request of its own after
   // the feature merged. Where the defect came from is asked before kind, and it blocks.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = flat(readTemplate('context/workflow.md'));
+  const workflow = flat(readTemplate('context/gates.md'));
 
   it('the contract asks where it came from before kind, and says it blocks', () => {
-    assert.match(readTemplate('context/workflow.md'), /^### A defect this work put there is never filed$/m);
+    assert.match(readTemplate('context/gates.md'), /^### A defect this work put there is never filed$/m);
     assert.match(workflow, /Ask where a defect came from before its kind/);
     assert.match(workflow, /\*\*this work put it there\*\*[^|]*\| \*\*blocks\*\*, whatever the reviewer called it/);
     assert.match(workflow, /a test this phase writes/, 'a missing test in its own code is the phase’s');
@@ -3004,7 +3004,7 @@ describe('a bug is not a backlog entry', () => {
   // them ranking against its actual roadmap. A defect is a third category the loop had no word for:
   // recorded, unlike a task, and not planned, unlike a feature.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = readTemplate('context/workflow.md');
+  const workflow = readTemplate('context/gates.md');
   const GATES = ['feature-implement', 'orchestrate'] as const;
 
   it('the contract names the category and says where it goes', () => {
@@ -3377,7 +3377,7 @@ describe('Gate 1 reads a list, not four headings', () => {
   // that broke it — and exiling it to *Not run by Gate 1* is the same outcome with a heading on it.
   it('every place that names the order says where the list ends', () => {
     const named = [
-      ['context/workflow.md', readTemplate('context/workflow.md')],
+      ['context/gates.md', readTemplate('context/gates.md')],
       ['feature-implement', skillBody('feature-implement')],
       ['orchestrate', skillBody('orchestrate')],
     ] as const;
@@ -3658,12 +3658,12 @@ describe('/roadmap counts what is open outside the backlog, and lists none of it
   it('nothing still says the workflow never reads a bug', () => {
     // §22: a sentence a change contradicts, left where it was. What holds is that nothing ranks, carries or
     // branches on one — and the count is the one read.
-    const workflow = flat(readTemplate('context/workflow.md'));
+    const workflow = flat(readTemplate('context/gates.md'));
     assert.match(workflow, /only `\/roadmap`'s print counts it/);
     assert.match(workflow, /branches on nothing else/);
     const STALE = /does not read it, rank it|reads it, ranks it|neither reads it|nothing in the workflow reads it/i;
     for (const rel of [
-      'context/workflow.md',
+      'context/gates.md',
       'stubs/tracking.md',
       'skills/feature-close/SKILL.md',
       'skills/feature-close/tracker.md',
@@ -3687,7 +3687,7 @@ describe('a question the plan could not settle has an end at close', () => {
 
   it('the contract has a section of its own, beside the one it is modelled on', () => {
     assert.match(workflow, /^## What happens to a question the plan could not settle$/m);
-    assert.match(workflow, /^## What happens to a defect the gate found$/m, 'the sibling is still there');
+    assert.match(readTemplate('context/gates.md'), /^## What happens to a defect the gate found$/m, 'the sibling is in gates.md');
     assert.match(flat(workflow), /It is not a defect/, 'and the two are told apart');
   });
 
@@ -3699,10 +3699,10 @@ describe('a question the plan could not settle has an end at close', () => {
     const holders = ourTemplates()
       .filter(({ text }) => /\*\*waived\*\*/.test(text))
       .map(({ rel }) => rel);
-    assert.deepEqual(holders, [path.join('skills', 'feature-close', 'owner-checks.md')], 'one home for the ends, §53');
+    assert.deepEqual(holders, [path.join('skills', 'feature-close', 'owner-checks.md')], 'one home for the ends, §54');
     assert.match(flat(workflow), /are `\/feature-close`'s/, 'and the rule names the command that holds them');
     assert.equal(
-      (workflow.match(/\| End \| When \| Where the record lives \|/g) ?? []).length,
+      (readTemplate('context/gates.md').match(/\| End \| When \| Where the record lives \|/g) ?? []).length,
       2,
       'and no third copy of the destinations table is left behind',
     );
@@ -4057,7 +4057,7 @@ describe('a branch loads only where it applies', () => {
     ['feature-plan', 'no-budget.md', /an install from before it shipped — read \[`no-budget\.md`\]/, 'Inventing a ceiling mid-run would write policy nobody chose'],
     ['feature-plan', 'activate.md', /\*\*With `--activate`\*\*, read \[`activate\.md`\]/, 'skip the activation, and name the feature that holds it'],
     ['feature-plan', 'worktree.md', /worktree answer the plan lands first\*\*, before the tree that will use it exists: read \[`worktree\.md`\]/, 'A worktree made too early gets an entry'],
-    // §53: the three bodies that were over the budget, and parallel.md's shared-path rules.
+    // §54: the three bodies that were over the budget, and parallel.md's shared-path rules.
     ['feature-close', 'owner-checks.md', /\*\*Where an item still needs a person, read \[`owner-checks\.md`\]/, 'One issue per feature, never one per item'],
     ['feature-close', 'release-flag.md', /\*\*With the flag, read \[`release-flag\.md`\]/, 'Show what it will consume before running it, never after'],
     ['feature-close', 'push.md', /\*\*The agent pushes and opens a pull request\*\* → read \[`push\.md`\]/, "A plain push of this feature's branch, and nothing else"],
@@ -4075,7 +4075,7 @@ describe('a branch loads only where it applies', () => {
 
   for (const [name, file, when, moved, from = 'SKILL.md'] of BRANCHES) {
     it(`${name}/${file}`, () => {
-      // A branch file names the step or section it is read from — and §53's overlap.md is a branch of a
+      // A branch file names the step or section it is read from — and §54's overlap.md is a branch of a
       // branch, read from parallel.md rather than from the body.
       const body = flat(readTemplate(`skills/${name}/${from}`));
       const branch = readTemplate(`skills/${name}/${file}`);
@@ -4092,8 +4092,8 @@ describe('a branch loads only where it applies', () => {
 
   it("/onboard still walks every step, and reads each step's file whether or not it is answered", () => {
     // §24.8 declined per-step files for /onboard on the risk that a command which fetches its own steps
-    // skips one. §53 moved them anyway, for the instruction budget, so every step keeps its heading in the
-    // body, in order. Review of #27 (§53.6): a step's file holds sweeps and offers that run on every
+    // skips one. §54 moved them anyway, for the instruction budget, so every step keeps its heading in the
+    // body, in order. Review of #27 (§54.6): a step's file holds sweeps and offers that run on every
     // invocation, so it is never skipped because the step's sections are already answered.
     const raw = skillMain('onboard');
     const at = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => raw.indexOf(`## Step ${n} — `));

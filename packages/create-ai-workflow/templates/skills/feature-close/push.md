@@ -11,7 +11,7 @@ in the same file — and where that names none, or names one this repository doe
 leave the pull request as it is. A finished feature does not fail on a label.
 
 **Check Gate 1's record first**, per *Gate 1 leaves a record* in
-[`context/workflow.md`](../../../context/workflow.md): a commit on the branch that fails it is a stop,
+[`context/gates.md`](../../../context/gates.md): a commit on the branch that fails it is a stop,
 named, before anything is pushed. A user who overrides has been told what shipped without one.
 
 **A plain push of this feature's branch, and nothing else.** If it will not fast-forward, **stop and say
