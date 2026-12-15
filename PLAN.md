@@ -72,6 +72,10 @@ answer: *always* (shipped, and what a file without it reads as), *major only* or
 **Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
 questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
 
+**Pending, not yet released: §49** (AIW-19), `/feature-plan` has its draft reviewed against the code by
+the reader `executors.md`'s new *Plan review* names, before it measures and writes; the review only adds
+findings, and the command takes or rejects each in its report.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says

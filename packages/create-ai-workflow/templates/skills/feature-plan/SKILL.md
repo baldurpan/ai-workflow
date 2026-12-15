@@ -165,6 +165,25 @@ same shape, and check again. An exception names a reason the order is forced; *t
 easier to plan* is not one. **Say the result in the report**: the layers, which phase is the slice and
 what it reaches, and each *One layer:* clause with its reason.
 
+#### Have the draft reviewed, before you measure
+
+**A plan is cheapest to correct before code is written against it**, and the context that drafted it is the
+worst placed to find what it got wrong. [`context/executors.md`](../../../context/executors.md)'s *Plan
+review* says who reads it instead: a fresh subagent, the executor it names, or none. **No section reads as
+none**, and the report names `/onboard`.
+
+Write the draft to a path outside `context/`, the file step 5 measures, and brief the reviewer with that
+path and nothing else from this run: not the entry, not the questions or their facts, not the planner's
+report. It checks the plan against the code as it stands: each claim about the codebase, each phase's
+`Files:` and `Depends on`, each §3 decision the tree contradicts, and work a phase needs that no phase
+carries. It returns findings, each naming the section or phase and citing a file and line or command
+output. **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text.
+
+**Take or reject each finding yourself.** A finding taken is your edit to the draft, and one that moves a
+`Files:` line or a phase runs the slice check again. A rejected one keeps its reason. One only a person can
+settle goes into §9 as one that needs a person. **The report lists every finding and what became of it**,
+so the user can overrule a rejection.
+
 ### 5. Measure against the budget, before you write
 
 [`context/tracking.md`](../../../context/tracking.md)'s *How much a plan may hold* gives a **ceiling** and
@@ -252,8 +271,9 @@ will use it.
 
 ### 9. Report and stop
 
-State the document path, the phase count, the slice check's result, the documentation surfaces §7 commits
-to updating, and the open questions. Then say plainly that **what you produced is a reviewable skeleton
+State the document path, the phase count, the slice check's result, who reviewed the draft and what
+became of each finding (or that it went unreviewed, and why), the documentation surfaces §7 commits to
+updating, and the open questions. Then say plainly that **what you produced is a reviewable skeleton
 plus open questions, not a finished plan of record** — the value is the structure and the research. Name the next step: the user reviews and edits the plan, and `/feature-implement` runs it
 once they are satisfied.
 

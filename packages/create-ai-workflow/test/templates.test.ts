@@ -1897,6 +1897,44 @@ describe('/feature-plan researches in a context that never sees the entry', () =
   });
 });
 
+describe('a drafted plan is reviewed in a context that did not write it', () => {
+  // §49: nothing read a plan before code was written against it. The review is an executors.md answer, so a
+  // project can offload it to another model or turn it off; it adds findings and never rewrites the plan.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const plan = flat(skillBody('feature-plan'));
+  const stub = readTemplate('stubs/executors.md');
+
+  it('the answer is an executors.md section, and a file without it reads as none', () => {
+    const headings = sections(stub);
+    assert.ok(headings.includes('Plan review'), 'a section, so an update reports it as missing');
+    assert.ok(headings.indexOf('Plan review') > headings.indexOf('Reviewer'), 'beside the reviewer');
+    assert.match(flat(stub), /A file without this section reads as \*none\*/);
+    assert.match(plan, /\*\*No section reads as none\*\*/);
+    const notes = flat(readTemplate('context/executors.notes.md'));
+    assert.match(notes, /## Plan review .*There is no in-host answer/);
+    assert.match(notes, /\*\*None — `\/feature-plan` writes its draft unreviewed\.\*\*/);
+  });
+
+  it('the reviewer gets the draft and nothing else from the run, and only adds findings', () => {
+    assert.match(plan, /brief the reviewer with that path and nothing else from this run: not the entry, not the questions or their facts/);
+    assert.match(plan, /\*\*It adds findings and never rewrites\*\*: no redrafted phase, no new decision, no plan text/);
+    assert.match(flat(stub), /\*\*adds findings, never plan text\*\*/);
+  });
+
+  it('the command takes or rejects each finding, and the report says what became of it', () => {
+    assert.match(plan, /\*\*Take or reject each finding yourself\.\*\*/);
+    assert.match(plan, /one that moves a `Files:` line or a phase runs the slice check again/);
+    assert.match(plan, /\*\*The report lists every finding and what became of it\*\*/);
+    assert.match(plan, /who reviewed the draft and what became of each finding/);
+    const review = plan.indexOf('Have the draft reviewed, before you measure');
+    assert.ok(review > plan.indexOf('Check the slice, before you measure') && review < plan.indexOf('### 5. Measure'));
+  });
+
+  it('/onboard asks for it', () => {
+    assert.match(flat(skillBody('onboard')), /\*\*Then ask who reviews a plan\*\* before `\/feature-plan` writes it/);
+  });
+});
+
 describe('a §-citation names the section it points at', () => {
   // Inserting §7 pushed Verification and Open questions down one. Every citation that carries the section
   // *name* has to move with it — and a citation that does not carry one (`// SMART-CROP-PLAN.md §7.3`,
