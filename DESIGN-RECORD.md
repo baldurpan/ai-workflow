@@ -7869,10 +7869,14 @@ by the command itself from the research already done if the planner hands back t
 comes before step 5 because a redraft changes the plan's size. Its result goes in the report, as the
 budget measurement's does. The planner is told the rule and told that its caller checks it.
 
-**The exception is named in the phase**, in its `Scope:`, as a clause beginning *One layer:* — a migration
-that must ship before anything reads it, a refactor the slice stands on. A marker is what lets a reader,
-and the check on a later redraft, tell a forced order from a horizontal phase nobody looked at. *This was
-easier to plan* is said not to be one.
+**The exception is named in the phase**, in its `Scope:`, as a clause beginning *One layer:*, and only a
+phase that breaks the slice owes one: a phase forced ahead of it that cannot cross every layer (a
+migration that must ship before anything reads it, a refactor the slice stands on), or a later phase that
+leaves the feature not exercisable end to end. Where phase 1 is forced, **the slice is the first phase
+without a clause**, and the check is measured from there; a plan whose every phase carries one has no
+slice and is redrafted. A later phase that widens within one layer owes none. A marker is what lets a
+reader, and the check on a later redraft, tell a forced order from a horizontal phase nobody looked at.
+*This was easier to plan* is said not to be one.
 
 | Rejected | Why not |
 |---|---|
@@ -7885,7 +7889,7 @@ easier to plan* is said not to be one.
 
 Four raises typed by hand, each with a `§46` `why`: `skills/feature-plan/SKILL.md` 14848 → 16384,
 `context/plan-template.notes.md` 8192 → 9216, `claude/agents/planner.agent.md` 6656 → 7168, and
-`our-templates` 455680 → 457728. One new test block pins it, seen failing on all four of its tests before
+`our-templates` 455680 → 458240. One new test block pins it, seen failing on all four of its tests before
 the templates changed (§43).
 
 ### 46.3 What is unobserved
@@ -7893,3 +7897,11 @@ the templates changed (§43).
 - **No plan has been drafted under it yet.** Whether the check catches a horizontal draft that a planner
   hands back with every phase touching one shared file, so that each `Files:` line names more than one
   layer on paper, is not known.
+
+### 46.4 What review of the pull request corrected
+
+The code review of #19 found the exception open at both ends. A phase 1 forced to one layer excused the
+check's second item and left the third with no path to widen, so *phase 1: migration (One layer), phase 2:
+API, phase 3: interface* passed. And the clause was asked of every one-layer phase, so every ordinary
+widening phase would have carried it and the marker would have marked nothing. Both are fixed as 46.1
+now reads, with a test each, seen failing before the fix.

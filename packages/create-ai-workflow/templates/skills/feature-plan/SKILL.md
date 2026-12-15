@@ -136,15 +136,17 @@ whatever the brief said, that this is a check and not a reminder:
 
 1. **Name the layers** the feature touches — the parts of this project a request passes through, as its
    tree and `context/stack.md` divide them — from every phase's `Files:` line together.
-2. **Phase 1's `Files:` line reaches each of them**, and its `Done when:` is exercised end to end:
-   something done at the outermost layer that the innermost answers.
-3. **Each later phase widens that path** and leaves the feature exercisable end to end when it lands,
-   rather than building a layer a later phase connects.
+2. **The slice reaches each of them** — phase 1, or where phase 1 is forced, the first phase without a
+   *One layer:* clause. Its `Files:` line names every layer, and its `Done when:` is exercised end to
+   end: something done at the outermost layer that the innermost answers.
+3. **Each phase after the slice widens that path** and leaves the feature exercisable end to end when it
+   lands, rather than building a layer a later phase connects. Widening within one layer is still widening.
 
-A phase that fails one of these and carries no *One layer:* clause is a horizontal split: **redraft it**,
-yourself from the research already done if the planner hands back the same shape, and check again. An
-exception names a reason the order is forced; *this was easier to plan* is not one. **Say the result in
-the report**: the layers, what phase 1 reaches, and each *One layer:* clause with its reason.
+A phase that fails one of these and carries no *One layer:* clause is a horizontal split, and so is a plan
+whose every phase carries one: **redraft it**, yourself from the research if the planner hands back the
+same shape, and check again. An exception names a reason the order is forced; *this was
+easier to plan* is not one. **Say the result in the report**: the layers, which phase is the slice and
+what it reaches, and each *One layer:* clause with its reason.
 
 ### 5. Measure against the budget, before you write
 

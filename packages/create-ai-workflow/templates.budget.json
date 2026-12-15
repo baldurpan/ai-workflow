@@ -11,7 +11,7 @@
       ]
     },
     "our-templates": {
-      "limit": 457728,
+      "limit": 458240,
       "why": "§46 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     }
   },

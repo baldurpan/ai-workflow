@@ -61,7 +61,8 @@ The default shape below applies only when the brief names none.
    change does not have — *none of these* is an answer and silence is not.
 6. **Draft.** Say *what* needs to happen, not *how* to code it. **Phase 1 is a vertical slice** — thin,
    through every layer the feature touches, exercisable end to end — and later phases widen it. A phase
-   that has to be one layer says why, in a *One layer:* clause. Your caller checks this, and sends a plan
+   that breaks the slice — one forced before it that cannot cross every layer, or one after it that cannot
+   be exercised end to end — says why, in a *One layer:* clause. Your caller checks this, and sends a plan
    split by layer back.
 
 ## Default output shape

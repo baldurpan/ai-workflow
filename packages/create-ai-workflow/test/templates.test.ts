@@ -3687,6 +3687,20 @@ describe('phase 1 is a vertical slice, and /feature-plan checks it', () => {
     assert.match(plan, /\*One layer:\*/);
   });
 
+  it('a forced first phase moves the slice, it does not excuse the plan', () => {
+    // Review of #19: a phase 1 migration carrying the clause, then an API phase, then an interface phase,
+    // passed the letter of the check — the horizontal shape it exists to stop.
+    assert.match(notes, /first phase without a \*One layer:\* clause/);
+    assert.match(plan, /first phase without a \*One layer:\* clause/);
+  });
+
+  it('the clause is owed only by a phase that breaks the slice', () => {
+    // Review of #19: asked of every one-layer phase, it lands on each ordinary widening phase, and a
+    // marker on every phase marks nothing.
+    assert.match(notes, /A later phase that widens within one layer owes none/);
+    assert.match(planner, /A phase that breaks the slice/);
+  });
+
   it('/feature-plan checks the draft, and does so before it measures or writes', () => {
     const check = plan.indexOf('#### Check the slice, before you measure');
     const measure = plan.indexOf('### 5. Measure against the budget');
