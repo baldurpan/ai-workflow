@@ -10,6 +10,9 @@
 #
 # A skill's hooks stay registered until the conversation is cleared, not until the skill is done, so the
 # second event is what ends the guard: the command that follows /feature-plan writes where it needs to.
+# The lift records the prompt that typed it. In a later prompt the transcript has the last word: a
+# resumed conversation keeps its session, so a lift can outlive the hooks that wrote it, and <command>
+# typed again since then arms the guard whatever the lift says.
 # A path outside the project — a temporary file — is not this guard's business. Tool-owned: `update`
 # replaces it.
 command=$1
@@ -29,7 +32,7 @@ case $(field hook_event_name) in
     if [ "$(field command_name)" = "$command" ]; then
       rm -f "$lifted"
     else
-      mkdir -p "$state" && : > "$lifted"
+      mkdir -p "$state" && field prompt_id > "$lifted"
     fi
     exit 0
     ;;
@@ -37,7 +40,17 @@ case $(field hook_event_name) in
   *) exit 0 ;;
 esac
 
-[ -e "$lifted" ] && exit 0
+# The last command typed into this conversation, as the transcript records it.
+last_typed() {
+  grep -F '"role":"user","content":"<command-message>' "$(field transcript_path)" 2>/dev/null |
+    sed -n 's/.*<command-name>\([^<]*\)<\/command-name>.*/\1/p' | tail -n 1
+}
+
+if [ -e "$lifted" ]; then
+  [ "$(cat "$lifted")" = "$(field prompt_id)" ] && exit 0
+  [ "$(last_typed)" = "/$command" ] || exit 0
+  rm -f "$lifted"
+fi
 
 refuse() {
   echo "/$command writes only under $folder/ in this repository: $1. The guard lifts when another command is typed or the conversation is cleared." >&2

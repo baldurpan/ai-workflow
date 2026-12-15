@@ -230,9 +230,9 @@ export function managedFiles(adapters: readonly Adapter[]): ManagedFile[] {
     }
   }
 
-  // The same bodies, verbatim. No transform: the three keys the Claude copy adds are Claude Code's and
-  // mean nothing here, and there is no subagent tree to go with them — the skills already write
-  // delegation as optional.
+  // The same bodies, verbatim. No transform: the keys the Claude copy adds are Claude Code's and mean
+  // nothing here, so the write guard's rule stands as prose alone. There is no subagent or hook tree to go
+  // with them either; the skills already write delegation as optional.
   if (adapters.includes('agents')) {
     for (const name of SKILL_NAMES) {
       for (const rel of skillFiles(name)) {

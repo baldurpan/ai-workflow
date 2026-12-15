@@ -233,8 +233,9 @@ positive points at the document that is out of step.
 
 **Both skill trees ship.** Claude Code reads `.claude/skills/`; Codex reads `.agents/skills/` and never
 looks at the other one. They get the same ten bodies — the only difference is the Claude Code copy's frontmatter:
-`disable-model-invocation: true` on every command but `/roadmap`, and a `model` and `effort` on every
-command that pins one, keys that mean nothing elsewhere.
+`disable-model-invocation: true` on every command but `/roadmap`, a `model` and `effort` on every
+command that pins one, and on `/feature-plan` and `/prototype` the `hooks:` that keep their writes to
+`context/` and `prototypes/`. Those keys mean nothing elsewhere, where the same rule stands as prose.
 The bodies are written runtime-neutral, with no runtime primitive named in any of them, and a test enforces
 it.
 

@@ -8096,7 +8096,9 @@ without skill hooks keeps the prose rule as all there is. The script ships as
   `/prototype`. A path outside the project is let through, and so is everything a command does through the
   shell — `/feature-plan`'s `git mv` of a draft among it. The guard checks the file tools and nothing else.
 - **`UserPromptExpansion`**, which fires on a typed command, arms the guard when the command is its own and
-  lifts it when it is any other.
+  lifts it when it is any other. The lift is a file per conversation and command, holding the prompt id
+  that typed it. **In a later prompt the transcript has the last word**: where the last command it records
+  is this one, the guard is armed whatever the file says (§50.4).
 
 **The issue's premise was half wrong, and the second event is the correction.** It asks for hooks a skill
 registers *only while it runs*. Claude Code's hooks reference (*Hooks in skills and agents*, read on
@@ -8144,5 +8146,30 @@ folders against each command's prose; both were seen failing with the rule broke
   guard fails open and the prose rule is what holds.
 - **Subagents.** Whether a skill's frontmatter hooks fire on a subagent's tool calls was not checked; the
   research subagent has Write and the planner and reviewer do not.
-- **The lift is a small empty file per conversation under `$TMPDIR/claude-skill-guard/`**, never cleaned
-  up by the tool.
+- **The lift is a small file per conversation under `$TMPDIR/claude-skill-guard/`**, never cleaned up by
+  the tool.
+- **The transcript's shape is the host's, not a contract.** The script finds a typed command by the
+  user-message line Claude Code 2.1.348 writes for one. If that shape changes, nothing matches and the lift
+  file alone decides again: a resumed conversation's re-run goes unguarded, as before §50.4, and nothing
+  that should be lifted is refused.
+
+### 50.4 What review of the pull request corrected
+
+The code reviewer on #24 (`verk-dude`, on `298f366`): the guard was armed only by the lift file being absent,
+so a lift could outlive the hooks that wrote it and leave a later run unguarded from its first write.
+Checked against Claude Code 2.1.348 in the throwaway repository. `/clear` starts a new session id, so a lift
+never crosses it. A skill's own `UserPromptExpansion` does not fire for the prompt that invoked it, since its
+hooks are registered after. And **`--resume` keeps the session id**: `/guarded`, `/other`, then `/guarded`
+again in the resumed conversation wrote outside its folder with no refusal.
+
+The lift now records the prompt id that typed it, which every hook input carries. In that prompt it holds
+without reading anything else, because the transcript is written asynchronously and may not have the prompt
+yet. In any later prompt the script reads `transcript_path` for the last user message that is a typed
+command: this command means the guard is armed and the stale lift is removed; any other, or a transcript it
+cannot read, leaves it lifted. The same three-step run then refused the resumed re-run's write. Deriving
+everything from the transcript, the reviewer's other option, was not taken alone: with no lift file the
+guard is armed whatever the transcript says, so a transcript that lags can never switch a fresh run off.
+Four tests pin it, two seen failing with the rule broken: against the old script, and with the transcript
+match loosened to any `<command-name>`, which a tool call quoting one would then fool. The reviewer's second
+finding, wording that still named three Claude-only keys in a `layout.ts` comment and the README's *Scope*,
+is corrected.
