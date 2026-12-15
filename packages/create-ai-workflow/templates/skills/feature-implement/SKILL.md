@@ -266,7 +266,8 @@ Cap: **two loops per gate, per phase.**
 
 Under the cap: re-brief with the prior implementation and the validator's feedback **verbatim — do not
 summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
-that passes, and expand no scope. Then re-run the same gate.
+that passes, and expand no scope. Then re-run the same gate. **Each loop is a `Loopback:` line**, per
+*A loopback leaves a line too* in [`context/workflow.md`](../../../context/workflow.md).
 
 **An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
 **Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
@@ -318,7 +319,7 @@ live. If it does not exist — an install from before it shipped — the answer 
 once, and name `/onboard`.
 
 - **The user commits** → leave the change **unstaged** in the working tree, ledger row and all. Report it,
-  hand it over with Gate 1's `Gate-1:` lines for their message, and stop. Do not stage-and-commit "to be
+  hand it over with Gate 1's record, `Loopback:` lines included, for their message, and stop. Do not stage-and-commit "to be
   helpful", and do not stage without committing either — `git add` is the first half of a commit, and it
   edits what the user's own commit would capture.
 - **The agent commits** → the code and the ledger row in one commit, at the granularity that file names, on

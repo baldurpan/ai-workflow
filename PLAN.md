@@ -69,6 +69,10 @@ checks the drafted phases before it writes them and redrafts a horizontal split.
 **Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
 answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
 
+**Pending, not yet released: §51** (AIW-20), each gate loopback leaves a `Loopback:` line on the commit,
+and `/feature-close` proposes a rule for a kind that repeated, into `stack.md`'s *Conventions* or a
+standard, written only where the user accepts it.
+
 **Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
 questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
 

@@ -39,6 +39,8 @@ Your verdict gates completion:
   `context/workflow.md` — something a person operates, a hot path, a trust boundary — those rows are part
   of what you review against, whether or not the checklist repeats them.** For accessibility, read
   `context/stack.md`'s *Audience* first: under *private*, only the floor it names is.
+- **Read `context/stack.md`'s *Conventions*, on every review.** Each binds like a standard, cited and quoted
+  the same way: some are a mistake the gates kept catching.
 - Read the diff: `git diff` for uncommitted work, `git diff <base>...HEAD` against a base branch.
 
 **You may not cite a line, quote code, or reference a file you have not opened.** If you find yourself
@@ -82,7 +84,8 @@ here, the same way `context/verify.md` is the only file that names a command.
 
 A finding is **blocking** only if all three hold:
 
-1. It corresponds to a specific review checklist item, or violates a standard the plan referenced.
+1. It corresponds to a specific review checklist item, or violates a standard the plan referenced or a
+   rule in `context/stack.md`'s *Conventions*.
 2. You have a verbatim quote from the actual file as evidence — line number and content.
 3. The fix is specific and actionable in one targeted edit.
 

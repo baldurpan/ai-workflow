@@ -3,16 +3,16 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 31744,
-      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it",
+      "limit": 32256,
+      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about",
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 464384,
-      "why": "§47, §48, §49 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it"
+      "limit": 466944,
+      "why": "§47, §48, §49, §51 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     }
   },
   "files": {
@@ -69,28 +69,28 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 28672,
-      "why": "§43, §44 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it"
+      "limit": 29184,
+      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "context/workflow.notes.md": {
       "limit": 25600,
       "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
     },
     "skills/feature-close/SKILL.md": {
-      "limit": 20992,
-      "why": "§45 — how often a note's level is confirmed is a release.md answer"
+      "limit": 22528,
+      "why": "§45, §51 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-close/tracker.md": {
-      "limit": 6656,
-      "why": "§38, §40 — a command close waits for the merge; the plan is read where tracking.md puts it"
+      "limit": 7168,
+      "why": "§38, §40, §51 — a command close waits for the merge; the plan is read where tracking.md puts it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-implement/parallel.md": {
       "limit": 18432,
       "why": "§26.22 — the tree moves into the working tree, with the keep rule, the cascade and the holes"
     },
     "skills/feature-implement/SKILL.md": {
-      "limit": 26624,
-      "why": "§44 — Gate 1 leaves a record, and the push checks it"
+      "limit": 27136,
+      "why": "§44, §51 — Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
     },
     "skills/feature-implement/tracker.md": {
       "limit": 10752,

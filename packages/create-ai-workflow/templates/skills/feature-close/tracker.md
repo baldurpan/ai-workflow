@@ -27,6 +27,7 @@ body.
 | answered or waived, written into the item | a read-modify-write of the plan, guarded by the tracker's version where it has one |
 | the why names the filed issue | the closing comment names it, by its reference — both issues are in one tracker, so it is a reference rather than a path |
 | delete `context/notes.md` | **unchanged** — it is a file in a working tree under either answer, and it is deleted the same way |
+| a rule the user accepted, for a kind the gates kept catching | **unchanged** — `stack.md` and the standards are files in the tree, and the line rides what this command commits |
 
 **The archive is the closed issue**, and it is more than the file it replaces: the plan, the discussion
 that shaped it, the finished ledger with every phase's Note, and the pull request, all at one id that

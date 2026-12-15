@@ -144,7 +144,8 @@ whether it needs code changes**, which every true observation about code does.
 
 Cap: **two loops per gate.** Re-brief with the prior implementation and the validator's feedback
 **verbatim**, plus the instruction to address only the failing items, refactor nothing that passes, and
-expand no scope.
+expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves a line
+too* in [`context/workflow.md`](../../../context/workflow.md).
 
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
@@ -185,7 +186,7 @@ own**; that is the commonest way this rule gets read backwards, and **the flag d
 pushes a branch and creates no tree.
 
 - **The user commits** → leave the change **unstaged** in the working tree and hand it over, with Gate 1's
-  `Gate-1:` lines for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
+  record, `Loopback:` lines included, for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
   go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
   with nothing committed to it is not a smaller version of this flag, it is nothing.
 - **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
