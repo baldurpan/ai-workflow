@@ -308,7 +308,7 @@ and say so.
 **Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
 `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
 once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them
-the `Gate-1:` lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
+the record's lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
 commit not on the remote's default branch, merges and the commits `/feature-close` makes itself aside,
 carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree; a commit
 rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by hand is
@@ -322,9 +322,10 @@ file paths, command output — and every item in it is **blocking or it is not.*
 Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for
 recording** — the conversation ends, the ledger does not, so the row is written before the hand-back.
 
-**A loopback leaves a line too**: `Loopback: Gate <n>: <kind>` in Gate 1's record, one per loop. The kind
-is the mistake in plain words, not the file and line; a `blocked` Note counts as one. Nothing checks these
-lines: `/feature-close` reads them.
+**A loopback leaves a line too**: `Loopback: <feature> Gate <n>: <kind>` in Gate 1's record, one per loop,
+`<feature>` being `-` under `/orchestrate`. The kind is the mistake in plain words, not the file and line.
+The session that finishes a `blocked` phase writes its Note's reason as one. Nothing checks these lines:
+`/feature-close` reads them.
 
 ## What happens to a defect the gate found
 

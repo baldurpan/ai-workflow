@@ -8013,16 +8013,19 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
 
 ### 49.1 The rule
 
-- **The record: one line per loop**, `Loopback: Gate <n>: <kind>`, in Gate 1's record on the commit that
-  carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
+- **The record: one line per loop**, `Loopback: <feature> Gate <n>: <kind>` (`-` for `/orchestrate`), in
+  Gate 1's record on the commit that carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
   (`/feature-implement`, `/orchestrate`) and one reads it, so it sits beside §44's rule, which all three
   already load, rather than in one command (§24.9). The kind is the mistake in plain words, not the file and
-  line, because a place does not recur and a mistake does. A `blocked` Note counts as one, since the session
-  that finishes the phase is not the one that looped. **Nothing checks the lines**: the push check stays
+  line, because a place does not recur and a mistake does. The session that finishes a `blocked` phase
+  writes its Note's reason as one, since the Note is rewritten by then and the close reads only commits.
+  Where the user commits, the record handed over includes these lines. **Nothing checks the lines**: the push check stays
   §44's, about Gate 1 alone, and a missing line costs a lesson rather than a release.
 - **The read: `/feature-close`, after the open questions and before the writes**, so an accepted line rides
-  the retirement's change. A kind *repeated* when two phases of this feature looped on it, or a line already
-  on the default branch names it, an earlier feature's or an `/orchestrate` change's. Sameness is a
+  the retirement's change. It reads the history `HEAD` reaches, and the feature's name on each line is what
+  marks it as this feature's: under *the main working tree*, which a fresh install ships, the phases land on
+  the default branch and no branch range separates them. A kind *repeated* when two of this feature's
+  phases looped on it, or a line naming another feature or `-` has it. Sameness is a
   judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
   line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
   that what landed is judged whatever the outcome.
@@ -8030,7 +8033,8 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
   section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
   every coder brief reads `stack.md`. The reviewer agent now reads *Conventions* as binding like a standard,
-  since a rule only the coder sees is one the gate still misses. **A file under `context/standards/`** is
+  since a rule only the coder sees is one the gate still misses. It reads them on every review, not
+  only for accessibility, and breaking one meets the first of its three conditions for a blocking item. **A file under `context/standards/`** is
   offered where the rule is that file's subject, with its cost said while asking: `update` treats one
   edited standard as the whole tree adopted, and stops refreshing it. **Never a skill or another installed
   file**: `update` reports an edited one as a conflict, so a mistake in the workflow's own steps is named
@@ -8048,9 +8052,9 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
 
 ### 49.2 What it cost
 
-`context/workflow.md` 28397 → 28697, inside a raised limit of 29184; the always-loaded ceiling 31744 →
-32256. `skills/feature-close/SKILL.md` 20968 → 22430 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
-(6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26668 (26624 → 27136), and `our-templates`
+`context/workflow.md` 28397 → 28795, inside a raised limit of 29184; the always-loaded ceiling 31744 →
+32256. `skills/feature-close/SKILL.md` 20968 → 22489 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
+(6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26688 (26624 → 27136), and `our-templates`
 460288 → 462848. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §49.
 
 ### 49.3 What is unobserved
@@ -8060,3 +8064,18 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
 - **A squash merge keeps the lines only where the forge puts the commit messages in the squash body.**
   GitHub's default does; a repository that rewrites the body loses the cross-feature half, and the
   within-feature half still works from the branch.
+
+### 49.4 What review of the pull request corrected
+
+The code reviewer on the first commit, all four fixed in the rule and in 49.1 above:
+
+- **This feature's lines could not be told apart under the shipped git answer.** The repetition test read
+  "this branch" against "the default branch", and under *the main working tree* every phase lands on the
+  default branch, so each line matched itself. The line now names its feature.
+- **The handover dropped the lines.** Where the user commits, three places handed over "the `Gate-1:`
+  lines", which read literally leaves the `Loopback:` ones behind. They now hand over the record.
+- **A `blocked` Note was not something the close could read.** The resuming session rewrites the Note, and
+  the close reads commits. That session now writes the Note's reason as a line.
+- **A *Conventions* rule could not block, and might not be read.** The reviewer opened `stack.md` only for
+  accessibility, and a blocking item had to break a checklist item or a standard the plan named. It now
+  reads *Conventions* on every review, and breaking one counts.

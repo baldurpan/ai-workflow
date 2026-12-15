@@ -96,9 +96,10 @@ as "nobody looked".
 ### What kept going wrong — a rule proposed, never written silently
 
 Read the `Loopback:` lines (*A loopback leaves a line too* in
-[`context/workflow.md`](../../../context/workflow.md)) on this branch and on the default branch. **A kind
-repeated** when two phases of this feature looped on it, or a line already on the default branch names it:
-judged by whether one warning would have stopped both, not string-matched. A kind seen once is left alone.
+[`context/workflow.md`](../../../context/workflow.md)) in the history `HEAD` reaches. The ones naming this
+feature are its own, with or without a branch of its own. **A kind repeated** when two of its phases looped
+on it, or a line naming another feature, or `-`, has it: judged by whether one warning would have stopped
+both, not string-matched. A kind seen once is left alone.
 
 **For each repeated kind, propose one line**, the imperative rule that would have stopped it, and its file:
 

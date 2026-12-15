@@ -319,7 +319,7 @@ live. If it does not exist — an install from before it shipped — the answer 
 once, and name `/onboard`.
 
 - **The user commits** → leave the change **unstaged** in the working tree, ledger row and all. Report it,
-  hand it over with Gate 1's `Gate-1:` lines for their message, and stop. Do not stage-and-commit "to be
+  hand it over with Gate 1's record, `Loopback:` lines included, for their message, and stop. Do not stage-and-commit "to be
   helpful", and do not stage without committing either — `git add` is the first half of a commit, and it
   edits what the user's own commit would capture.
 - **The agent commits** → the code and the ledger row in one commit, at the granularity that file names, on

@@ -459,17 +459,21 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
 
   it('a loopback leaves a line in the commit, naming the kind and not the place', () => {
     assert.match(workflow, /A loopback leaves a line too/);
-    assert.match(workflow, /`Loopback: Gate <n>: <kind>`/);
+    assert.match(workflow, /`Loopback: <feature> Gate <n>: <kind>`/, 'a line names whose it is');
     assert.match(workflow, /not the file and line/, 'a kind is what the next time recognises');
+    assert.match(workflow, /The session that finishes a `blocked` phase writes its Note's reason as one/);
+    assert.match(workflow, /Where the user commits, hand them the record's lines/, 'not the Gate-1 lines alone');
     assert.match(workflow, /Nothing checks these lines/, 'the push check is about Gate 1 alone');
     for (const name of ['feature-implement', 'orchestrate']) {
       assert.match(flatten(skillMain(name)), /Each loop is a `Loopback:` line/, `${name} writes one per loop`);
+      assert.match(flatten(skillMain(name)), /`Loopback:` lines included, for their message/, `${name} hands them over`);
     }
   });
 
   it('the close proposes a rule for a kind that repeated, and writes only what the user accepts', () => {
     assert.match(close, /What kept going wrong — a rule proposed, never written silently/);
-    assert.match(close, /two phases of this feature looped on it, or a line already on the default branch names it/);
+    assert.match(close, /The ones naming this feature are its own, with or without a branch of its own/);
+    assert.match(close, /two of its phases looped on it, or a line naming another feature, or `-`, has it/);
     assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
     assert.match(close, /silence is not a yes/i);
     assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
@@ -480,11 +484,9 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
     assert.match(close, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
     assert.match(close, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
     assert.match(close, /Never a skill, agent or other file this tool installs/);
-    assert.match(
-      flatten(readTemplate('claude/agents/reviewer.agent.md')),
-      /Its \*Conventions\* bind like a standard/,
-      'a rule written there is one the review reads',
-    );
+    const reviewer = flatten(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /Read `context\/stack\.md`'s \*Conventions\*, on every review/, 'not only for accessibility');
+    assert.match(reviewer, /or a rule in `context\/stack\.md`'s \*Conventions\*\. 2\./, 'and breaking one can block');
   });
 });
 
