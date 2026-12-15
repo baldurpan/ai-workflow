@@ -63,6 +63,9 @@ change (#4). §39: a later phase's loopback fixes an earlier phase's defect outs
 Plain corrections, with no section: the SSRF example's blocklist, redirect check and size cap (#3), a
 `/roadmap` table row (#7) and `/orchestrate --pr`'s stop list (#8).
 
+**Pending, not yet released: §47** (AIW-17), phase 1 of a plan is a vertical slice, and `/feature-plan`
+checks the drafted phases before it writes them and redrafts a horizontal split.
+
 **Pending, not yet released: §45** (AIW-15), how often a note's level is confirmed is a `release.md`
 answer: *always* (shipped, and what a file without it reads as), *major only* or *never*.
 

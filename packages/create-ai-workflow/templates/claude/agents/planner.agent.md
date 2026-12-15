@@ -59,7 +59,11 @@ The default shape below applies only when the brief names none.
    crosses a trust boundary. Each is a row of the conditional table that is only reached by someone who
    already had it in mind, so ask rather than notice. Name the rows you loaded, and say which surfaces this
    change does not have — *none of these* is an answer and silence is not.
-6. **Draft.** Say *what* needs to happen, not *how* to code it.
+6. **Draft.** Say *what* needs to happen, not *how* to code it. **Phase 1 is a vertical slice** — thin,
+   through every layer the feature touches, exercisable end to end — and later phases widen it. A phase
+   that breaks the slice — one forced before it that cannot cross every layer, or one after it that cannot
+   be exercised end to end — says why, in a *One layer:* clause. Your caller checks this, and sends a plan
+   split by layer back.
 
 ## Default output shape
 

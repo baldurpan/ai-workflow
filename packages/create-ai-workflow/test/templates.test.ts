@@ -3689,6 +3689,58 @@ describe('a question the plan could not settle has an end at close', () => {
   });
 });
 
+describe('phase 1 is a vertical slice, and /feature-plan checks it', () => {
+  // AIW-17, DESIGN-RECORD §47. "Commit-sized units with checkable outcomes" never stopped a plan from
+  // being split by layer — schema, then API, then interface — which gives no end-to-end answer until the
+  // last phase. Models draft that shape even when told not to, so a stated rule alone is not the fix: the
+  // command reads the drafted phases before it writes them.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const notes = flat(readTemplate('context/plan-template.notes.md'));
+  const plan = flat(skillMain('feature-plan'));
+  const planner = flat(readTemplate('claude/agents/planner.agent.md'));
+
+  it('the rule has one home, beside what a phase is', () => {
+    assert.match(notes, /\*\*Phase 1 is a vertical slice\.\*\*/);
+    assert.match(notes, /exercised end to end/);
+    assert.match(notes, /widens that path/);
+  });
+
+  it('the exception is named, in the phase, with its reason', () => {
+    // An exception with no marker reads exactly like a horizontal phase nobody checked.
+    assert.match(notes, /\*One layer:\*/);
+    assert.match(plan, /\*One layer:\*/);
+  });
+
+  it('a forced first phase moves the slice, it does not excuse the plan', () => {
+    // Review of #19: a phase 1 migration carrying the clause, then an API phase, then an interface phase,
+    // passed the letter of the check — the horizontal shape it exists to stop.
+    assert.match(notes, /first phase without a \*One layer:\* clause/);
+    assert.match(plan, /first phase without a \*One layer:\* clause/);
+  });
+
+  it('the clause is owed only by a phase that breaks the slice', () => {
+    // Review of #19: asked of every one-layer phase, it lands on each ordinary widening phase, and a
+    // marker on every phase marks nothing.
+    assert.match(notes, /A later phase that widens within one layer owes none/);
+    assert.match(planner, /A phase that breaks the slice/);
+  });
+
+  it('/feature-plan checks the draft, and does so before it measures or writes', () => {
+    const check = plan.indexOf('#### Check the slice, before you measure');
+    const measure = plan.indexOf('### 5. Measure against the budget');
+    assert.ok(check > 0, 'the check is a step of its own');
+    assert.ok(check < measure, 'a redraft changes the size, so the check comes first');
+    assert.match(plan, /\*\*redraft it\*\*/i, 'a horizontal split is redrafted, not reported and kept');
+    assert.match(plan, /\*this was easier to plan\* is not one/, 'an exception is not the way past the check');
+    assert.match(plan, /\*\*Say the result in the report\*\*/, 'a silent check is not trusted');
+  });
+
+  it('the planner drafts that way, and is told the caller checks', () => {
+    assert.match(planner, /\*\*Phase 1 is a vertical slice\*\*/);
+    assert.match(planner, /your caller checks/i);
+  });
+});
+
 describe('an expected value has a source, and it is never the code under test', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
   const workflow = readTemplate('context/workflow.md');
