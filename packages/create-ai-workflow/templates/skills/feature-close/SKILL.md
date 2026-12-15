@@ -51,21 +51,27 @@ Read the plan's **§9 Open questions**, and the **Note** column of its ledger. `
 §9 at activation and nothing has read it since, and **this is the last command that ever will** — after the
 `git mv` it is in `context/archive/`, where no command looks.
 
-**What is still open here is an owner check** — an item no gate can close because it needs a person: a
-reading in a language nobody on the branch speaks, a screen-reader pass, a judgement about how something
-looks, a check on a device this project does not drive. *What happens to a question the plan could not
-settle* in [`context/workflow.md`](../../../context/workflow.md) is the standing rule; the ends are here.
+**What is still open here is an owner check** — an item no gate can close because it needs the person: a
+judgement only they can make, their accounts or clicks, a language nobody on the branch reads, real use over
+time. *What happens to a question the plan could not settle* in
+[`context/workflow.md`](../../../context/workflow.md) is the standing rule; the ends are here.
+
+**Run what you can before you ask.** Browser device emulation, keyboard and focus, contrast, the
+accessibility tree, a PDF rendered to images, a read of new wording, an eval it has keys for: run
+each with what [`context/verify.md`](../../../context/verify.md) names, and write the result into the item
+as **answered**, with what emulation could not prove. Where it names nothing, the item stays an owner check.
+**A wrong result stops the retirement**: set its phase back to `blocked`, the reason in its Note, write
+nothing below, and name `/feature-implement`. Under `--dropped`, set it back and go on.
 
 **Every item that still needs a person gets one of three:**
 
-- **answered** → write the answer into the item, in the plan, in place. A phase that settled one has
-  already done this; the user settling one here is the same end.
-- **filed** → one issue, wherever this project already files bugs, carrying this project's own labels,
-  saying what has to be looked at and who it waits on. **Never the backlog label**, and not written up as a
+- **answered** → write the answer into the item, in the plan, in place.
+- **filed** → a box on **one owner-check issue for this feature**, wherever this project already files
+  bugs, carrying this project's own labels, each box saying what to look at and who it waits on.
+  **One issue per feature, never one per item.** **Never the backlog label**, and not written up as a
   defect — it is a check nobody has run, not a thing known to be wrong. **It is filed as what it is, and
-  not as a bug**: a pending screen-reader pass recorded as a defect is a defect report nobody can
-  reproduce. **The person who does the check is what closes it**, and the workflow neither ranks it nor
-  acts on it.
+  not as a bug.** **The person who does the checks is what closes it**, once every box is ticked or waived,
+  and the workflow neither ranks it nor acts on it.
 - **waived** → the user says in this turn that it does not matter. Mark the item waived and move on.
 
 **The user picks, item by item, and silence is not a waiver.** Use your runtime's question mechanism if it
@@ -85,7 +91,7 @@ refused further down**, and that refusal stands: that file is a gate's and grows
 the plan's and is bounded by it.
 
 **Then say in the report where each one went**, including when the answer is *none*. An empty report reads
-as "nobody looked", exactly as it does for documentation and for the release note.
+as "nobody looked".
 
 ### Then, as one reviewed change
 

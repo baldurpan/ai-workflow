@@ -7842,3 +7842,44 @@ tests pin it, each seen failing with the templates reverted to the commit before
 
 - **No run has used *major only* yet.** Whether a reviewer reads the level and reason in a pull request body
   as closely as they answered the question is not known; bgmusik and verk get it through `/workflow-update`.
+
+## 46. An owner check is what only the person can do, and a feature files one list of them
+
+Filed as AIW-16. §21 gave an open §9 item three ends and made **filed** one issue per item, on the bug
+shelf. It worked as designed, and the field report is the pile it built. By 2026-12-15 quotavero had **97
+open owner-check issues**. One feature (#360) had filed 11, and three others four to six each. Most were the
+same few tasks repeated per feature: *read the new words in a browser*, *VoiceOver and contrast pass*, *real
+phone pass*, *print the PDF*, *run the eval*. The owner's verdict was that the workflow was "way too
+thorough on manual testing on different devices", and that browsers could verify about 90% of it. The same
+day they were folded by hand into ten checklist issues. Six evals were run that afternoon with the keys the
+project already kept for them: two passed their bar outright, two failed it and became decisions, and the
+remaining two (one model choice already made, one still running) were left with the owner. That is
+evidence that "waits on the owner" had often meant "nobody ran it".
+
+### 46.1 The rule
+
+- **An item an agent can answer here is not an owner check.** `/feature-close` runs it before putting
+  anything to the user. That covers layout through browser device emulation, keyboard order and focus,
+  contrast, the accessibility tree and live regions, a PDF or print rendered to images, a read of new
+  wording, and an eval whose credentials the project keeps for it. It writes the result into the item as
+  **answered**, saying what emulation could not prove instead of filing that remainder. The tools are the
+  ones `verify.md` names, as for every other command; where it names none the item stays an owner check,
+  so the test *can a tool here answer it* is anchored to something written down rather than to a driver
+  installed for the occasion. A wrong result is a defect in the feature's own code and goes where *What
+  happens to a defect the gate found* sends it: its phase goes back to `blocked`. At the close that has to
+  **stop the retirement** before anything is written, because *Refuse first* has already passed and would
+  otherwise archive a plan with a `blocked` row under a `shipped` history row. Under `--dropped` the row is
+  set back the same way and the retirement continues, since nothing will resume the phase and a `blocked`
+  row is already what that mode archives. Both were review findings on PR #18. §21's
+  examples, *a screen-reader pass* and *a check on a device this project does not drive*, were what produced
+  the pile, so they are gone from the definition. What stays is a judgement only the person can make,
+  their accounts or clicks, a language nobody on the branch reads, or real use over time.
+- **Filed means one issue per feature: a checklist with a box per item.** The destination, the kind and
+  everything else in §21.3 are unchanged. It is still on the bug shelf, never the backlog label, filed as
+  what it is and closed by the person who does the checks, now once every box is ticked or waived.
+
+| Rejected | Why not |
+|---|---|
+| Keep one issue per item and teach a reader to group them | §21.4's point read the other way: the count is what the person sees, and a reader that regroups it is a second store somebody has to maintain |
+| One issue per kind of check across features (all wording reads, all phone passes) | Nothing at the close knows what else is open, and an issue that outlives the features feeding it has no natural close |
+| Drop the device and screen-reader checks entirely | Some are real: a sandboxed frame, a real mail client, a language nobody reads. The test is *can a tool here answer it*, not the kind of check |
