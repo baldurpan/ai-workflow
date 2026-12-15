@@ -13,7 +13,8 @@ unplanned work too, arguably most of all, since that is where fixes get cowboyed
 route to a verified, reviewed change is to file a roadmap entry, and people will route around the workflow
 for small things.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the gate contract and the feature/task rule.
+Read [`context/workflow.md`](../../../context/workflow.md) for the feature/task rule, and
+[`context/gates.md`](../../../context/gates.md) for the gate contract.
 
 ## Usage
 
@@ -26,7 +27,7 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the gate contract
 ```
 
 **The second form is how a bug reaches this loop.** A defect too small to plan has no backlog entry and
-never will — *A bug is not a backlog entry* in [`context/workflow.md`](../../../context/workflow.md) says
+never will — *A bug is not a backlog entry* in [`context/gates.md`](../../../context/gates.md) says
 why — so without it the tracker and the work never touch, and closing the issue is a separate thing
 somebody remembers. Read the issue per [`context/tracking.md`](../../../context/tracking.md)'s repository
 answer and use its title and body as the brief; **quote nothing back into a new description.** Where that
@@ -99,7 +100,7 @@ happen, never how to code it.
 
 ## 3. Gate 1 — verification
 
-Per the gate contract in [`context/workflow.md`](../../../context/workflow.md): read
+Per the gate contract in [`context/gates.md`](../../../context/gates.md): read
 [`context/verify.md`](../../../context/verify.md) and run every section above *Not run by Gate 1*, in
 order — Lint → Typecheck → Build → Test first, then anything that file adds after them. What a missing
 section, a non-zero exit or an empty file means is in that contract and in `verify.md`'s own rules, not
@@ -114,7 +115,7 @@ yourself against the standards and say that is what happened.
 
 Require concrete evidence — file paths, command output — for every verdict, and for every item in it, **one
 bit: does it block this change or not.** There is no severity scale — see *What happens to a defect the gate
-found* in [`context/workflow.md`](../../../context/workflow.md).
+found* in [`context/gates.md`](../../../context/gates.md).
 
 **Before reading the verdict, sort each note by where its defect came from**, per *A defect this work put
 there is never filed* in that same file. **A `PASS WITH NOTES` carrying one that blocks is a `FAIL`**, and
@@ -124,7 +125,7 @@ step 5 fixes it. Nothing this change wrote is ever filed as a bug.
 - `FAIL` → loop back.
 
 **Every other non-blocking observation gets one of the ends in *What happens to a defect the gate found*
-in [`context/workflow.md`](../../../context/workflow.md), and kind decides which** — not size, and **not
+in [`context/gates.md`](../../../context/gates.md), and kind decides which** — not size, and **not
 whether it needs code changes**, which every true observation about code does.
 
 - **A real defect that was there before this change, and it is user-visible or a regression would land
@@ -145,7 +146,7 @@ whether it needs code changes**, which every true observation about code does.
 Cap: **two loops per gate.** Re-brief with the prior implementation and the validator's feedback
 **verbatim**, plus the instruction to address only the failing items, refactor nothing that passes, and
 expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves a line
-too* in [`context/workflow.md`](../../../context/workflow.md).
+too* in [`context/gates.md`](../../../context/gates.md).
 
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
@@ -159,7 +160,7 @@ When the cap stands: **stop and hand back.** This command has no ledger to write
 is the working tree plus the report: leave the change exactly where it is, uncommitted, and say what failed,
 what was tried, and what the last feedback was. **If the work is still worth doing, it is a bug** — file it
 wherever this project files bugs and name it. **Never the backlog label**, for the reason in
-[`context/workflow.md`](../../../context/workflow.md). Run from an issue, the issue is already that
+[`context/gates.md`](../../../context/gates.md). Run from an issue, the issue is already that
 record: say what is left in it rather than opening a second one, in each issue it is about.
 
 **A commit-sized change that cannot pass its gates is handed back, not filed away.** Nothing here writes a
@@ -167,7 +168,7 @@ record that outlives the session, because nothing here is half-finished in a way
 resume — the tree either carries the change or it does not.
 
 **This command writes no `context/notes.md`**, and that is the one place it departs from *What happens to a
-defect the gate found* in [`context/workflow.md`](../../../context/workflow.md). That file's cheap end is
+defect the gate found* in [`context/gates.md`](../../../context/gates.md). That file's cheap end is
 bounded by `/feature-close` deleting it, and an ad-hoc change has no close — so a note written here is the
 one that would outlive every branch. **So step 4's cheap end has nowhere to live here: a bug is filed, a
 feature is `/roadmap`'s to admit, and everything else goes in the report and dies with the session.**
@@ -190,7 +191,7 @@ pushes a branch and creates no tree.
   go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
   with nothing committed to it is not a smaller version of this flag, it is nothing.
 - **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
-  *Gate 1 leaves a record* in [`context/workflow.md`](../../../context/workflow.md).
+  *Gate 1 leaves a record* in [`context/gates.md`](../../../context/gates.md).
 
 **Run from an issue, the change is what closes it**, by *how a change closes one* in
 [`context/tracking.md`](../../../context/tracking.md) — the close then rides the change instead of being a

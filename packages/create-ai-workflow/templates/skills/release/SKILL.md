@@ -74,7 +74,7 @@ A refusal here is the workflow working, not a problem to route around.
 
 Read [`context/verify.md`](../../../context/verify.md) and run every section above *Not run by Gate 1*, in
 order — Lint → Typecheck → Build → Test first, then anything that file adds after them. The gate contract
-is in [`context/workflow.md`](../../../context/workflow.md); a missing section is skipped, never faked, and
+is in [`context/gates.md`](../../../context/gates.md); a missing section is skipped, never faked, and
 exit 0 is the verdict regardless of what any summary text claims.
 
 **It runs here, before the branch exists and before the script runs, and that ordering is the whole

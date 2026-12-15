@@ -29,6 +29,8 @@ generated "current state" file — hand-editing a ledger row changes every comma
 | `README.md` | this file | tool |
 | [`workflow.md`](workflow.md) | the tier model, the commands, the standing invariants | tool |
 | [`workflow.notes.md`](workflow.notes.md) | why each of those rules is what it is — cited by no command | tool |
+| [`gates.md`](gates.md) | the two gates, the record Gate 1 leaves, and what happens to a defect either finds — read by the commands that run a gate or push what one gated | tool |
+| [`gates.notes.md`](gates.notes.md) | why each of those rules is what it is — cited by no command | tool |
 | [`plan-template.md`](plan-template.md) | the bare skeleton every Tier-2 plan is copied from | tool |
 | [`plan-template.notes.md`](plan-template.notes.md) | what goes in each section of that skeleton | tool |
 | `<stub>.notes.md`, one beside each of the six stubs below | what each section of that stub takes, and its alternative answers written out — read by `/onboard` when it fills the stub, and by nothing in the loop | tool |
@@ -53,7 +55,7 @@ stop reaching it.
 **One more file exists and is not in that table, because the tool never writes it.** `notes.md` is created
 by `/feature-implement` when the review raises something real that is not worth an issue, and deleted whole
 by `/feature-close`. It is branch-local, no command reads it, and there is no stub — the argument is *What
-happens to a defect the gate found* in [`workflow.md`](workflow.md).
+happens to a defect the gate found* in [`gates.md`](gates.md).
 
 A document moves once per tier transition, and **which directory it sits in tells you what it is**:
 

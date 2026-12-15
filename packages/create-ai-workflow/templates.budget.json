@@ -3,16 +3,17 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 32256,
-      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about",
+      "limit": 24576,
+      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated",
+      "instructions": 199,
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 473088,
-      "why": "§47, §48, §49, §51, §52 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read"
+      "limit": 474624,
+      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it"
     }
   },
   "instructions": {
@@ -42,6 +43,14 @@
       "limit": 7168,
       "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
+    "context/gates.md": {
+      "limit": 8704,
+      "why": "§53 — the gates and the defect contract, moved verbatim out of workflow.md"
+    },
+    "context/gates.notes.md": {
+      "limit": 7680,
+      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md"
+    },
     "context/git.notes.md": {
       "limit": 5120,
       "why": "§28.8 — the fifth answer, with its two copy-ready forms"
@@ -55,8 +64,8 @@
       "why": "§47 — phase 1 is a vertical slice, and /feature-plan checks the draft"
     },
     "context/README.md": {
-      "limit": 6656,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§53 — the two rows for gates.md and gates.notes.md"
     },
     "context/release.notes.md": {
       "limit": 14336,
@@ -79,12 +88,12 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 29184,
-      "why": "§43, §44, §51 — a test seen failing with its rule broken; Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about"
+      "limit": 20992,
+      "why": "§53 — the gates and the defect contract moved into gates.md"
     },
     "context/workflow.notes.md": {
-      "limit": 25600,
-      "why": "§35 — how far the accessibility row reaches is stack.md's Audience"
+      "limit": 18432,
+      "why": "§53 — their reasoning moved into gates.notes.md"
     },
     "skills/feature-close/SKILL.md": {
       "limit": 22528,

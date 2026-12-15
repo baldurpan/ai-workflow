@@ -764,6 +764,6 @@ Keeping the original prose in place is a valid answer. If the user chooses it, w
   [`context/workflow.md`](../../../context/workflow.md).
 - **Never write a command you have not run.**
 - **Never delete a claim you could not place.**
-- **Never touch a tool-owned file.** `README.md`, `workflow.md`, `plan-template*.md`, every `*.notes.md`
+- **Never touch a tool-owned file.** `README.md`, `workflow.md`, `gates.md`, `plan-template*.md`, every `*.notes.md`
   and `roles/` are replaced on the next update; an edit there is an edit lost.
 - **Do not commit.**

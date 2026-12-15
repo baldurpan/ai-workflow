@@ -10,7 +10,7 @@ Every `§`-number below points into that document.
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 653 tests. The 332 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 663 tests. The 332 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -32,10 +32,11 @@ Every `§`-number below points into that document.
    fallback for every answer that forbids one and a removal rule that reaches only its own scratch
    trees**, a
    model tier that is an alias and never a dated id, and every relative link resolving after install — in
-   both skill trees. The 185 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
+   both skill trees. The 195 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
    from the links each skill carries (§24.5), and an instruction limit on every skill's body, with a
-   ratchet on the three still over it (§52). `ci.yml`
+   ratchet on the three still over it (§52), and one on the instructions the always-loaded pair puts in
+   front of every command (§53). `ci.yml`
    runs them on every push and pull request against `main`, plus an `engines-floor` job that builds on
    Node 20.10.0 and runs the packed CLI there — the suite itself cannot, since it executes `.ts` directly
    and that needs type stripping.
@@ -88,6 +89,11 @@ kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the
 (233 → 134) and `/feature-plan` (178 → 146) move their branches into eleven files beside the body, each read
 only where its branch applies. `/feature-close`, `/orchestrate` and `/onboard` are still over and held by a
 ratchet, and `workflow.md` with the block is 270 on every invocation: AIW-23 and AIW-24.
+
+**Pending, not yet released: §53** (AIW-24), the gates and the defect contract move out of `workflow.md`
+into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`, `/release` and
+`/feature-close`. The always-loaded pair falls from 274 instructions to 199, and holds there under a
+ratchet beside its byte ceiling; the six commands that run no gate read 75 fewer.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

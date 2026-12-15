@@ -93,7 +93,7 @@ owes a note writes one, at a level proposed and confirmed, as often as step 2 do
 nothing has verified, and the push is what makes it everyone's.
 
 **Then commit and push**, the commit carrying Gate 1's record and the push behind its check, both per
-[`context/workflow.md`](../../../context/workflow.md). The flag's permission covers this round's push
+[`context/gates.md`](../../../context/gates.md). The flag's permission covers this round's push
 exactly as it covered the first: the same branch, a fast-forward or nothing. Force-pushing and pushing the
 default branch are asked for by name every time, and this loop has been given neither.
 
