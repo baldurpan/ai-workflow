@@ -33,7 +33,7 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
 | File | Gets |
 |---|---|
 | [`context/verify.md`](../../../context/verify.md) | the real Lint / Typecheck / Build / Test commands, plus whatever else a phase should pass — **only ones that exited 0** |
-| [`context/executors.md`](../../../context/executors.md) | how this project dispatches a coder and a reviewer, and the exact command that makes a branch or a worktree |
+| [`context/executors.md`](../../../context/executors.md) | how this project dispatches a coder, a reviewer and a plan review, and the exact command that makes a branch or a worktree |
 | [`context/git.md`](../../../context/git.md) | who commits, where work lands, whether it is pushed, what a pull request carries, and at what granularity |
 | [`context/tracking.md`](../../../context/tracking.md) | where the backlog, the plans and the phase ledgers live |
 | [`context/release.md`](../../../context/release.md) | what a change here announces and to whom, what records a note, how often, and when its level is confirmed |
@@ -159,6 +159,11 @@ other two is available, recommend it.
 
 Whatever is chosen, that contract stands: a review happens, every item in it is marked blocking or
 not, and a `FAIL` is looped back on.
+
+**Then ask who reviews a plan** before `/feature-plan` writes it, into the *Plan review* section, from the
+answers in [`context/executors.notes.md`](../../../context/executors.notes.md): a fresh subagent, which
+ships; an external executor, tested for repository reads as in Step 2 and **worth recommending where it is
+another model**; or none. A section that already names one is reported and left alone, as above.
 
 ## Step 4 — Git: who commits, where work lands, and whether it is pushed
 

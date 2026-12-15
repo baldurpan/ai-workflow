@@ -11,8 +11,8 @@
       ]
     },
     "our-templates": {
-      "limit": 460288,
-      "why": "§47, §48 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry"
+      "limit": 464384,
+      "why": "§47, §48, §49 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it"
     }
   },
   "files": {
@@ -29,8 +29,8 @@
       "why": "§43 — a test with no record of failing with the rule broken is a finding"
     },
     "context/executors.notes.md": {
-      "limit": 5632,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
     "context/git.notes.md": {
       "limit": 5120,
@@ -97,8 +97,8 @@
       "why": "§40 — the plan is read where tracking.md puts it"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 17920,
-      "why": "§47, §48 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry"
+      "limit": 19456,
+      "why": "§47, §48, §49 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,
@@ -149,8 +149,8 @@
       "why": "§40 — a plan is migrated to where tracking.md puts it"
     },
     "stubs/executors.md": {
-      "limit": 4608,
-      "why": "§26.11 — the cap on how many phases run at once"
+      "limit": 5120,
+      "why": "§49 — a drafted plan is reviewed in a context that did not write it, and the review only adds findings"
     },
     "stubs/git.md": {
       "limit": 7168,
