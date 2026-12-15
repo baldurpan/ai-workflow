@@ -41,33 +41,11 @@ Read `context/roadmap.md`.
 **Never execute anything out of `context/drafts/`.** A draft has no ledger and is not a plan, however
 detailed it looks.
 
-## 2. The approval checkpoint — before setting the marker
+## 2. Activate — only where step 1 activated an entry
 
-This is the step that used to be structural: `/feature-plan` stopped and you typed a second command. It is
-explicit here now, or it is lost.
-
-1. **Surface the plan's Open questions section and require an acknowledgement.** Do not proceed on
-   silence. Cite it by name — a plan written against an earlier template numbers its sections differently.
-2. **Re-check that the files the plan cites still exist.** A plan drafted a month ago against a
-   since-changed tree is a state that can now exist and could not before. Name anything that has moved.
-3. **Check the one-active-feature rule** in [`context/workflow.md`](../../../context/workflow.md). If
-   another entry holds the slot, stop and name it.
-4. **Be where the work lands.** Read *Where work lands* in [`context/git.md`](../../../context/git.md).
-   Only the first phase checks it — a feature's branch or tree is made once, before any of its work.
-   - *The main working tree* → nothing to do.
-   - *A branch per feature* → if you are on the default branch, create this feature's branch with the
-     invocation [`context/executors.md`](../../../context/executors.md) names under *Branch and worktree*,
-     and say so; if it already exists, switch to it. Never start a phase on the default branch under this
-     answer. **If that section names nothing, stop and ask** — do not fall back to `git checkout -b`.
-   - *A worktree per feature* → if this working tree's branch is not this feature's, **stop.** Name the
-     tree the work belongs in, and the invocation `executors.md` names for creating one if it does not
-     exist. Do not create it from here and do not carry on in the wrong tree: under this answer the working
-     directory *is* the feature, and a session cannot relocate itself into a tree it has just made.
-     **Never improvise the command** — a bare `git worktree add` skips whatever the recorded one does
-     around it, and `executors.md` says why.
-5. Set the marker to `active`, in this working tree. One token, one place — do not move the entry, add a
-   section, or write a summary line anywhere. Under the worktree answer that marker never leaves the tree,
-   and that is what lets several features hold one at once.
+**An entry already `active` skips this step.** Where step 1 found none `active` and is activating one,
+read [`activate.md`](activate.md) beside this file first: the approval checkpoint, where the work lands,
+and setting the marker. Nothing else in this command sets it.
 
 ## 3. Pick the phase
 
@@ -143,37 +121,13 @@ note.** That file answers per path and at one granularity, and only one of its t
 reaches this step:
 
 - **Once per feature** → nothing here. `/feature-close` writes it, with the whole feature in view.
-- **Per phase** → the note is part of this phase's scope. For each path this phase touches, read that
-  path's row: write a note where the *deserves a note when* column says so, in whatever that file says
-  records one, and **put the note's path on the phase's `Files:` line** alongside the code. Step 11 then
-  refuses `done` on a phase whose note has not landed, by the rule it already applies to documentation.
-  Write it at the level you recommend and ask nothing: `/feature-close` confirms it as often as that
-  file's *When a note's level is confirmed* answer says.
+- **Per phase** → the note is part of this phase's scope. Read [`release-note.md`](release-note.md) beside
+  this file before the dispatch below: it says what the note holds and where its path goes.
 
 **A landed phase has shipped nothing, under either granularity.** *Per phase* is a claim about what one
 changelog entry covers, not about reaching users: what puts this in front of anyone is the event that file's
 *what a release ships* answer names, and this command never fires it. Report the phase as landed and say
 what it is waiting for.
-
-**A note is one or two sentences.** It is read by someone deciding whether this affects them — not
-reviewing the diff. Say what changed for them and stop: no phase-by-phase account, no list of files, no
-rationale that belongs in the plan. If it needs a paragraph, the thing to link is the plan, not to inline
-it.
-
-**Say which paths you checked and what each one owed** — including when the answer is *none*. An empty
-report reads as "nobody looked", exactly as it does for documentation.
-
-**A path [`context/release.md`](../../../context/release.md) does not cover is named, not guessed at.**
-Write no note for it and name `/onboard`: the file is missing an answer, and inventing one mid-phase writes
-policy nobody chose. It is not a reason to stop the phase either — the same rule
-[`context/verify.md`](../../../context/verify.md) states about an empty section.
-
-**Coming back here does not write a second note.** A resumed phase and a Gate 2 loopback both re-enter this
-step. Update the note that is already there — two notes describing one change do not collide and are both
-counted, so the announcement says the same thing twice.
-
-**Name no release tool.** That file says what records a note in this project, the same way
-[`context/verify.md`](../../../context/verify.md) is the only file that names a command.
 
 Dispatch per [`context/executors.md`](../../../context/executors.md), which holds one of three answers:
 hand the work to a **coder subagent if your runtime provides one** — on the model tier that file names,
@@ -236,56 +190,16 @@ feature wrote is ever filed as a bug.
 - `PASS` or `PASS WITH NOTES` → the phase's work is done; go to step 11.
 - `FAIL` → go to step 10.
 
-**Every other non-blocking observation gets one of two ends, and kind decides which** — not size. The
-full argument is *What happens to a defect the gate found* in
-[`context/workflow.md`](../../../context/workflow.md):
-
-- **A real defect that was there before this feature, and it is user-visible or a regression would land
-  green** → it is a **bug**. File it
-  wherever this project already files bugs, with this project's own labels, and say in the report that you
-  did. **Do not apply the backlog label** — see *A bug is not a backlog entry* in
-  [`context/workflow.md`](../../../context/workflow.md). The backlog is a list of features and this is not
-  one.
-- **Not a defect, but work you would want a `history.md` row for** → that is a backlog entry, and adding
-  one is `/roadmap`'s. **Run it with what you would add**; never append to the backlog by hand. That
-  command applies the worth-adopting test and writes what the ranking reads, and a gate doing it by hand
-  produces neither. **Under the working-tree answer**, run it before step 12, so the entry rides this
-  phase's commit. Under the tracker answer nothing rides it: `/roadmap` asks first, then opens an issue at
-  once or nothing at all, and [`tracker.md`](tracker.md) says what each means here.
-- **Anything else** → one short entry in `context/notes.md`, naming the phase it came from. Create the file
-  if it is not there. It is branch-local, it rides this phase's commit the way the ledger row does, and
-  `/feature-close` deletes it whole.
-
-**Do not brief the next phase on either one.** `notes.md` is written for a person and read by nothing — a
-phase that took it as input would be reading it against code that has moved, which is the drift the split
-above exists to avoid.
+**Every other non-blocking observation** — a defect that was there before this feature, or not a defect
+at all — has an end of its own, and kind decides which, not size. Where the review raised one, read
+[`observations.md`](observations.md) beside this file before step 11: a bug, a backlog entry through
+`/roadmap`, or a line in `context/notes.md`.
 
 ## 10. Loopback
 
-Cap: **two loops per gate, per phase.**
-
-Under the cap: re-brief with the prior implementation and the validator's feedback **verbatim — do not
-summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
-that passes, and expand no scope. Then re-run the same gate.
-
-**An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
-**Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
-test in [`parallel.md`](parallel.md), which already reads real diffs.
-
-**An old defect step 9's sort promoted never reaches the cap.** If one loop does not settle it, back its
-edit out and give it its kind's end, and the verdict stands on the rest.
-
-**A test-only fix never reaches the cap either.** At the cap, a blocking item whose whole fix adds or
-tightens a test, one targeted edit with no line outside the tests, is made in-host: re-run Gate 1, then have
-the same reviewer confirm that edit alone. Once per gate, per phase. A test that fails because the code is
-wrong is not test-only. If the confirmation does not pass, the cap stands.
-
-When the cap stands: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
-A phase whose verification cannot pass is blocked by definition. Then hand back to the user with the
-current state and the last feedback verbatim.
-
-**Escalating is not a substitute for recording.** The conversation ends and the ledger does not, so a run
-that escalates without writing the row has left the next session nothing to read.
+Cap: **two loops per gate, per phase.** Where a gate failed, read [`loopback.md`](loopback.md) beside this
+file: what the re-brief carries, the two fixes that never reach the cap, and the `blocked` row written
+before you escalate. A phase whose gates both passed never reaches this step.
 
 ## 11. Close out the ledger row
 
@@ -346,57 +260,6 @@ side-effect of the last phase finishing.
 
 ## 14. `--all` — the next phase without a second invocation
 
-Without the flag, this invocation is over at step 13. With it, **go back to step 3 and run the next
-phase**, and keep going until the stop list below says otherwise.
-
-**The unit is step 3's round.** This flag decides whether there is a next one, never how wide one is —
-that is [`parallel.md`](parallel.md)'s, and it is decided again each time step 3 runs.
-
-Phase to phase is not a tier boundary — this command already owns "activation, and the phases within a
-plan" — so the flag crosses nothing. What it removes is the pause where a user reads a phase's report
-before the next one builds on it, and everything below exists to replace that pause with something
-written down.
-
-**Step 2 does not run again.** The approval checkpoint, the branch or worktree, and the marker are all
-once per feature and happened before the first phase. That is what makes this a loop over steps 3–13
-rather than a second invocation of the command.
-
-**Step 13 reports every phase, as that phase ends** — never held back for one summary at the end. The
-report is the evidence a phase actually passed, and a run that dies four phases deep has to leave that
-evidence behind it. It is step 9's argument about the transcript, one level up.
-
-### Say two things before the first phase
-
-1. **Which reviewer step 9 will run**, from [`context/executors.md`](../../../context/executors.md). Where
-   it is the host reading its own diff, **say that plainly**: one phase of the weakest answer with a user
-   reading the report afterwards is not four phases of it unattended, each built on the last.
-2. **What [`context/git.md`](../../../context/git.md) says about who commits.** Under *the user commits*,
-   step 12 leaves each phase in the working tree — so **run this phase, decline the continuation, and name
-   that answer as the reason.** *One commit per phase* is that file's answer about the shape the tree is
-   left in, and a tree carrying four phases at once cannot be cut back into four commits. Nothing is lost:
-   the user commits and runs it again. Under *the agent commits*, each phase is its own commit and the
-   loop runs.
-
-### Stop, and hand back
-
-The flag is permission to continue, not an instruction to finish. **Stop after the phase that just ended,
-report, and name the line that stopped you**, when:
-
-- it closed `blocked`, or stayed `in progress` because only part of its scope landed
-- a gate's two-loop cap stood, its test-only fix included — step 10 has already written the `blocked` row
-  and escalated
-- step 5's disagreement holds for the next phase: the ledger's claim contradicts the repo
-- nothing is runnable: the lowest phase that is not `done` has a `Depends on` that is not `done`
-- **every phase is `done`** → say so and name `/feature-close`, exactly as step 13 does
-
-**`--all` never crosses into `/feature-close`.** That is a tier boundary, and a flag on this command is not
-the user typing that one.
-
-A Gate 2 `PASS WITH NOTES` continues, and so does a `FAIL` that passes on its loopback. Only the cap stops.
-**A finding step 9 sends to `/roadmap` does not stop it either.** Under the tracker answer, where that
-command asks before opening an issue, the ask waits for the run to stop — [`tracker.md`](tracker.md) says
-what happens to the finding until then.
-
-**Never widen the flag to cover what it does not.** It runs the phases of one plan. It does not pick a
-second feature, re-plan a phase whose scope turned out wrong, or lift any refusal above — a stop list
-worked around once is not a stop list.
+Without the flag, this invocation is over at step 13. With it, read [`all.md`](all.md) beside this file
+before the first phase: it goes back to step 3 for the next round, says two things before the first one,
+and holds the stop list. **`--all` never crosses into `/feature-close`.**

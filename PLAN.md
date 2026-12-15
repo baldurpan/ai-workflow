@@ -34,7 +34,8 @@ Every `§`-number below points into that document.
    model tier that is an alias and never a dated id, and every relative link resolving after install — in
    both skill trees. The 134 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
-   from the links each skill carries (§24.5). `ci.yml`
+   from the links each skill carries (§24.5), and an instruction limit on every skill's body, with a
+   ratchet on the three still over it (§49). `ci.yml`
    runs them on every push and pull request against `main`, plus an `engines-floor` job that builds on
    Node 20.10.0 and runs the packed CLI there — the suite itself cannot, since it executes `.ts` directly
    and that needs type stripping.
@@ -71,6 +72,11 @@ answer: *always* (shipped, and what a file without it reads as), *major only* or
 
 **Pending, not yet released: §48** (AIW-18), `/feature-plan` researches the codebase from neutral
 questions in a subagent that never sees the entry, and the planner drafts from the entry plus the facts.
+
+**Pending, not yet released: §49** (AIW-21), a skill's body stays under 150 instructions. `/feature-implement`
+(232 → 135) and `/feature-plan` (163 → 144) move their branches into seven files beside the body, each read
+only where its branch applies. `/feature-close`, `/orchestrate` and `/onboard` are still over and held by a
+ratchet, and `workflow.md` with the block is 270 on every invocation: AIW-23 and AIW-24.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

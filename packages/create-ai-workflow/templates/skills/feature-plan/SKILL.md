@@ -35,40 +35,15 @@ Read `context/roadmap.md`.
 
 **With a name:** take that entry. If none matches, say which names exist and stop.
 
-**With no argument:** rank the `pending` entries and **ask which to plan**, using your runtime's question
-mechanism if it has one, or a plain numbered question if it does not. Writing a plan is a commitment and
-takes real work to produce; silently taking the top entry makes that decision on the user's behalf, badly,
-whenever the backlog order is stale.
-
-**Ranking**, in priority order:
-
-1. **Has a draft** — the entry's **Doc** names a document in `context/drafts/`. Half-researched is better
-   and cheaper. This dominates: an entry with real notes beats a one-line entry almost regardless.
-2. **Unblocked by what just shipped** — it builds on something with a `context/history.md` row, so the
-   ground under it is settled rather than hypothetical.
-3. **Smaller first** — `small`, then `medium`, then `large`. A plan that can be executed beats one that
-   gets admired.
-4. **Backlog order** — ties break by position in the file.
-
-Offer the top four, **best first**, each with a one-line reason drawn from the ranking — say *why* it is
-ranked there, not just what it is. Leave room for the user to name something else.
-
-Special cases, where asking is noise rather than help:
-
-- **Exactly one `pending` entry** — state it and proceed. A one-option question is not a choice.
-- **No `pending` entries** — say the backlog is empty and name `/roadmap "some idea"`. Do not invent one.
+**With no argument:** read [`rank.md`](rank.md) beside this file — it ranks the `pending` entries and asks
+which to plan, since taking the top one silently decides for the user.
 
 **State which entry you picked and why, in one line, before doing anything else.**
 
 ### 2. Already planned? Start a conversation, not a refusal
 
-If the entry's **Doc** already points into `context/plans/`, say so, show the plan, and ask whether to
-iterate on it.
-
-- **Every phase `not started`** → iterate freely.
-- **Any phase `in progress`, `blocked` or `done`** → **warn first, and get an answer before writing.**
-  Rewriting a plan under work that already happened is the "ledger disagrees with the repo" hazard arriving
-  by a new route. Name which phases have moved.
+An entry whose **Doc** already points into `context/plans/` has a plan. Read [`replan.md`](replan.md)
+beside this file before writing anything: it says when to iterate and when to warn first.
 
 ### 3. Decide the document
 

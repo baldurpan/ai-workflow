@@ -8002,3 +8002,96 @@ generic subagent handed bare questions was free to recommend. The brief now carr
 reply they need, the documentation question carries its sweep, and the subagent is named a general-purpose
 one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
 `/feature-plan` delegates research and the draft to one planner, and now says the research left it.
+
+## 49. A skill's body stays under an instruction budget, and its branches load only where they apply
+
+Filed as AIW-21. The skills branch in prose — tree or tracker, `--pr` or not, the flag, the answer a stub
+gives — and every branch costs instructions the model reads whether or not it applies. The issue quotes
+Dex Horthy of HumanLayer: attention to instructions degrades past about 150–200, his team split an
+85-instruction planning prompt into several *all less than 40*, and *don't use prompts for control flow if
+you can use control flow for control flow*. That is the issue's account, from a transcript in
+shanraisshan/claude-code-best-practice, and was not checked against the talk. §17.2's `tracker.md` split
+had already done this for one branch, and §24.5's byte budget measures size, not this.
+
+### 49.1 How an instruction is counted
+
+**One per sentence of prose, one per list item and one per table row**, with the frontmatter, headings,
+code fences and a table's separator line left out — `instructionsOf` in `scripts/budget.ts`, and three
+tests pin what it counts. **A sentence of reasoning counts the same as a sentence of command.** Both are
+read and compete for the same attention, and telling them apart is a judgement no test can make, so the
+number is an upper bound on instructions in Horthy's sense, measured the same way every time. It came out
+at about nine per kilobyte in every file measured, so it tracks §24.5's bytes closely: what it adds is a
+unit the source states its threshold in, and a line per body rather than per file.
+
+Measured at `b550715`, before any change:
+
+| Body | Instructions | | Body | Instructions |
+|---|---|---|---|---|
+| `/onboard` | 496 | | `/release` | 146 |
+| `/feature-implement` | 232 | | `/tracking-migrate` | 132 |
+| `/feature-close` | 195 | | `/feature-status` | 86 |
+| `/orchestrate` | 169 | | `/roadmap` | 65 |
+| `/feature-plan` | 163 | | `/prototype` | 64 |
+
+And the always-loaded pair, which no skill controls: `workflow.md` 239 and the `AGENTS.md` block 31.
+
+### 49.2 The rule
+
+**A skill's body — what every invocation reads — holds at most 150 instructions**, the low end of the
+issue's range. Where it is over, the branches move out: **a section only some invocations act on goes in a
+file beside the body, which the body names and says when to open**, and the file opens with *Read this
+from step N of `SKILL.md`, and only where …*. That is §17.2's rule and §24.9's placement rule applied to
+a branch inside one command rather than across commands. The moved text is verbatim, the step keeps its
+number and heading so every cross-reference still lands, and a test that pinned a moved sentence now reads
+the file it moved to.
+
+| Moved | From | Opened only where | Body before → after |
+|---|---|---|---|
+| `feature-implement/activate.md` | step 2 | step 1 is activating an entry — the first phase | |
+| `feature-implement/release-note.md` | step 7 | `release.md` answers *per phase* | |
+| `feature-implement/observations.md` | step 9 | the review raised a non-blocking observation | |
+| `feature-implement/loopback.md` | step 10 | a gate failed | |
+| `feature-implement/all.md` | step 14 | `--all` was typed | **232 → 135** |
+| `feature-plan/rank.md` | step 1 | no entry was named | |
+| `feature-plan/replan.md` | step 2 | the entry already has a plan | **163 → 144** |
+
+**The limit is a ratchet, like §24.5's.** `templates.budget.json` holds it under `instructions`, with the
+three bodies still over it — `/feature-close` 195, `/orchestrate` 169, `/onboard` 496 — each at its count
+on the day it was set. Those may only fall: more than 10 under the recorded count fails until
+`budget:relock` writes the lower number, and a body that reaches 150 leaves the list. The list may not
+grow; a test names the three. `npm run budget:report` prints every body and every branch file's count.
+
+**Branch files are reported, not limited.** A branch file is read where its branch applies, so its
+instructions are ones that apply; the waste the issue is about is the body's. That leaves
+`feature-implement/parallel.md` at 152, read beside the body wherever a round forms — 287 on that path. It
+is in the report, and a third tier of limits for it would be a second number to keep in step for a path a
+minority of runs take.
+
+| Rejected | Why not |
+|---|---|
+| **a script picks the stage's prompt** | The issue's other option. These are prose installed into other people's repositories and read by whatever host they run, under two skill trees; a script that selects prose would need every host to run it before reading, which none is promised to do. A body that names a file and says when to open it is the control flow every host already has. |
+| **a limit per path** — the body plus whatever its branches load | The branches that load are the ones that apply, so a path's total is not the waste being measured, and a limit on every combination is a table nobody could keep. |
+| **counting only imperative sentences** | Tells the count which sentences are instructions, which is the judgement it was built to avoid, and a reasoning sentence is read all the same. |
+| **40, Horthy's split** | His was one planning prompt broken into stages a harness runs in turn; a skill body is the whole of a command that runs once. A body at 40 would be a body of pointers. |
+| **the other three over-budget bodies in this change** | The issue says to start with `/feature-implement` and `/feature-plan`. The ratchet holds the rest where they are until AIW-23 works them. |
+
+### 49.3 What it cost
+
+Seven new files, each with the two or three lines that say when it is read and where to go on, so the
+template prose grew 3,927 bytes in total while every invocation of the two commands reads less:
+`feature-implement/SKILL.md` 26,538 → 16,900 bytes and `feature-plan/SKILL.md` 17,662 → 16,206. The
+`our-templates` ceiling was raised by hand, 460,288 → 464,384, citing this section; the two bodies' limits
+fell by relock. Four content pins were pointed at the files their sentences moved to. The new tests were
+each seen failing with their rule broken (§43): twenty sentences added to `/feature-plan`'s body, a moved
+sentence copied back, a pointer dropped, a fourth body added to the over list, a recorded count raised past
+the slack, and the counter left counting code.
+
+### 49.4 What is unobserved
+
+- **No agent has run either command since the split.** That a model opens a branch file where the body
+  says to, and only there, is §17.2's assumption about `tracker.md`, and is no better observed here.
+- **The floor is over the budget on its own.** `workflow.md` and the block are 270 instructions on every
+  invocation of every command, before a skill's body. A body under 150 bounds what a command adds; it does
+  not put any command's whole read under the issue's range. That, and the three bodies on the over list,
+  are filed as AIW-24 and AIW-23 rather than done here.
+- **Whether 150 is the right line** is the issue's number, not a measurement of these skills.

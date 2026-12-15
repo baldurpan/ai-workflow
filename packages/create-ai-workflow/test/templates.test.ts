@@ -2205,9 +2205,11 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('--all gains no new stop, because nothing in the loop asks', () => {
     // The one cell that would have broken the flag: per phase + a published package + a level that has to
     // be confirmed. Resolved by moving the confirmation to /feature-close, so the stop list is untouched.
-    const body = skillBody('feature-implement');
-    const all = flat(body.slice(body.indexOf('## 14. `--all`'), body.indexOf('## Under the tracker answer')));
-    assert.doesNotMatch(all, /release/i, 'the flag has nothing to say about notes');
+    // §49: step 14 is a pointer, and what the flag says lives in all.md.
+    const main = skillMain('feature-implement');
+    const step = flat(main.slice(main.indexOf('## 14. `--all`')));
+    const all = flat(readTemplate('skills/feature-implement/all.md'));
+    for (const text of [step, all]) assert.doesNotMatch(text, /release/i, 'the flag has nothing to say about notes');
   });
 
   it('a path the table does not cover is reported — never faked, never a refusal', () => {
@@ -2947,14 +2949,18 @@ describe('a bug is not a backlog entry', () => {
     // answer /roadmap writes no file — it asks, then opens an issue at once or nothing — so the claim was
     // false in every repository that runs it, and the reports said "a /roadmap you ran" where nothing ran.
     // And the ask was a pause between phases that step 14's stop list never named.
+    // §49: /feature-implement's ends for an observation live in observations.md, read where the review
+    // raised one; its report, which says *proposed*, stays in the body.
+    const ends = { 'feature-implement': 'skills/feature-implement/observations.md', orchestrate: 'skills/orchestrate/SKILL.md' };
     for (const name of GATES) {
       const main = flat(skillMain(name));
+      const routes = flat(readTemplate(ends[name]));
       assert.match(
-        main,
+        routes,
         /\*\*Under the working-tree answer\*\*, run it before step \d+, so the entry (rides|lands with)/,
         `${name} qualifies the claim`,
       );
-      assert.match(main, /Under the tracker answer nothing (rides|lands with) it/, `${name} says what happens instead`);
+      assert.match(routes, /Under the tracker answer nothing (rides|lands with) it/, `${name} says what happens instead`);
       assert.match(main, /\*proposed\*/, `${name}'s report says an entry nothing opened was proposed`);
     }
     // The claim is a working-tree fact, so no template may make it without saying so.
@@ -3146,7 +3152,7 @@ describe('an issue is named and closed the way tracking.md says', () => {
 
   // #6: §34 has a later gate fix an earlier phase's defect, and the brief said "expand no scope".
   it("an earlier phase's defect is in scope for the loopback that finds it, wherever the fix lies", () => {
-    const implement = flat(readTemplate('skills/feature-implement/SKILL.md'));
+    const implement = flat(readTemplate('skills/feature-implement/loopback.md'));
     assert.match(implement, /An earlier phase's defect is a failing item, wherever its fix lies/);
     assert.match(implement, /joins the phase's diff for the overlap test/);
   });
@@ -3913,4 +3919,36 @@ describe('an expected value has a source, and it is never the code under test', 
       }
     }
   });
+});
+
+describe('a branch loads only where it applies', () => {
+  // §49. Every branch costs instructions the model reads whether or not it applies, so the two largest
+  // loop commands keep their bodies under the instruction budget by moving what only some invocations act
+  // on into files beside them — tracker.md's and split.md's shape. Each row: the file, the body's line that
+  // says when to open it, and a sentence that now lives only in the file.
+  const flat = (text: string) => text.replace(/\s+/g, ' ');
+  const BRANCHES = [
+    ['feature-implement', 'activate.md', /An entry already `active` skips this step\.\*\* Where step 1 found none `active` and is activating one, read \[`activate\.md`\]/, 'Never improvise the command'],
+    ['feature-implement', 'release-note.md', /\*\*Per phase\*\* → the note is part of this phase's scope\. Read \[`release-note\.md`\]/, 'Name no release tool'],
+    ['feature-implement', 'observations.md', /Where the review raised one, read \[`observations\.md`\]/, 'Do not brief the next phase on either one'],
+    ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'Escalating is not a substitute for recording'],
+    ['feature-implement', 'all.md', /With it, read \[`all\.md`\]/, 'Never widen the flag to cover what it does not'],
+    ['feature-plan', 'rank.md', /\*\*With no argument:\*\* read \[`rank\.md`\]/, 'Offer the top four'],
+    ['feature-plan', 'replan.md', /has a plan\. Read \[`replan\.md`\]/, 'warn first, and get an answer before writing'],
+  ] as const;
+
+  for (const [name, file, when, moved] of BRANCHES) {
+    it(`${name}/${file}`, () => {
+      const body = flat(skillMain(name));
+      const branch = readTemplate(`skills/${name}/${file}`);
+      assert.match(body, when, `${name}'s body names ${file} and says when to read it`);
+      assert.match(
+        branch,
+        /^Read this from step \d+ of \[`SKILL\.md`\]\(SKILL\.md\), and only where/m,
+        `${file} says where it is read from, and that nothing else reads it`,
+      );
+      assert.ok(flat(branch).includes(moved), `${file} holds what moved`);
+      assert.ok(!body.includes(moved), `${name}'s body no longer carries it`);
+    });
+  }
 });

@@ -88,8 +88,9 @@ CLAUDE.md   a single @AGENTS.md line, and only when the file does not exist
 Nothing is committed. Review the diff yourself.
 
 **What a command reads is split by when it is needed.** The issue-tracker half of five skills sits in a
-`tracker.md` beside the body, read only where `tracking.md` names the tracker. The reasoning behind
-`workflow.md` is in `workflow.notes.md`, which no command cites. Each stub's guidance — what its sections
+`tracker.md` beside the body, read only where `tracking.md` names the tracker, and a branch only some runs
+take — activating a feature, `--all`, a gate that failed — sits beside its body the same way. The
+reasoning behind `workflow.md` is in `workflow.notes.md`, which no command cites. Each stub's guidance — what its sections
 take, and the alternative answers written out — is in a notes file beside it that `/onboard` reads once. A
 repository on the working-tree answer never loads the tracker half, and nothing in the loop loads a notes
 file.
