@@ -8377,3 +8377,114 @@ which the edited sentence carried, were brought up to date.
 The same reviewer, after the third merge: renumbering this section from §51 to §52 rewrote every `§51`
 in it, including the one in §52.3 that said what the section was called after AIW-22's merge. That
 sentence is history and says §51 again, so the two renumberings read in order.
+
+## 53. The gates are read only by the commands that run one, and the always-loaded pair has an instruction ceiling
+
+Filed as AIW-24, from §52.4. Counted the way §52.1 counts a body, `workflow.md` was 243 instructions at
+`009dc6b` (§52 measured 239 before §51 added the loopback line) and the `AGENTS.md` block 31: **274 on every
+invocation of every command, before its own body.** §52 bounds what a command adds; nothing bounded the
+floor, and the floor was already past the 150–200 range §52 quotes. The issue asked what in that floor is a
+branch — an answer a project did not choose, or a rule only some runs reach — and whether the pair should
+get an instruction ceiling beside its byte ceiling.
+
+### 53.1 What is a branch, measured
+
+Every section of `workflow.md`, by instruction count and by which commands cite it — the same method as
+§24.9, which named readers by title and then read what each does with it:
+
+| Section | Instructions | Who acts on it |
+|---|---|---|
+| *The gates* | 27 | the four that run a gate or push gated work: `/feature-implement`, `/orchestrate`, `/release` (Gate 1 only), `/feature-close` (the record check and the `Loopback:` lines) |
+| *What happens to a defect the gate found*, with its three subsections | 50 | `/feature-implement` (its `observations.md` branch and step 9), `/orchestrate`, and `/feature-close`, which deletes `notes.md` |
+| the tier model, both tables, every standing rule, *Phase status*, the §9 rule | 166 | several commands each, or every command |
+
+**The gates and the defect contract are 77 of the 243, and six of the ten commands never act on them.**
+`/roadmap`, `/feature-plan`, `/feature-status`, `/prototype`, `/onboard` and `/tracking-migrate` run no gate
+and push nothing a gate vouched for. Everything else was checked and stays: each standing rule has readers
+across the loop, and the git rule above all must be where an agent reads before it acts, not where a command
+it is not running would have linked it.
+
+The other candidates, and why each stays:
+
+- **The `.phase-trees/` exception** in *Nothing stages…* is `/feature-implement`'s alone, but it is an
+  exception to an absolute rule, and §26 wrote it beside the rule, so the rule never reads as absolute to
+  the one command it is not absolute for. Moving it splits a safety rule from its exception.
+- **The two shapes of a release ask** (`/release`, `/feature-close --release`) are what every command must
+  recognise as permission and refuse otherwise; the table is how a command that is not one of them knows it
+  is not.
+- **The command table beside the block's** is not a copy: the block says what a command does, for a
+  session that runs none; `workflow.md` says what each one owns and writes, which is what stops a command
+  writing another's file.
+- **The block's restated rules** are for a session that runs no command and reads nothing else. The git
+  rule's three homes, the block among them, are the ones §24.4 accepted by design.
+
+### 53.2 The move
+
+**The two sections moved verbatim into `context/gates.md`**, a new tool-owned file installed like every
+other in `context/` (the installer walks the folder). It opens with three sentences saying who reads it and
+when. Their reasoning moved from `workflow.notes.md` into `gates.notes.md` the same way, under the same
+headings. `workflow.md` keeps the heading *The gates* and one blockquote — two gates, in order, and a phase
+is `done` only when both passed — and a pointer naming the file and its readers.
+
+**A command loads the file by linking it.** The four that act on it had cited *The gates*, *Gate 1 leaves a
+record*, *A loopback leaves a line too*, *What happens to a defect the gate found*, *A defect this work put
+there is never filed* and *A bug is not a backlog entry* by title; each of those citations now names
+`gates.md`, so §24.5's derived read sets pick it up for those four and no other. The rule is §24.9's,
+widened from one reader to several: **a contract only the commands that act on it read lives in a file
+those commands link, with the standing rule and a pointer left behind.**
+
+| | Before | After |
+|---|---|---|
+| `workflow.md` | 243 instructions, 28,795 bytes | 168, 20,988 |
+| the always-loaded pair | 274, 32,078 | **199**, 24,271 |
+| `/prototype`, `/roadmap`, `/feature-plan`, `/feature-status`, `/onboard`, `/tracking-migrate` | pair + body | **75 fewer** instructions and 7,807 fewer bytes each |
+| `/feature-implement`, `/orchestrate`, `/release`, `/feature-close` | pair + body | pair + body + `gates.md`'s 82: **7 more** each, the header and the pointer |
+
+**§24.9's warning was weighed and does not apply here.** It refused to trim `/prototype`'s read on the
+ground that *a command that reads a subset of the rules is a command that misses the rule nobody predicted
+it needed*. That is about a command choosing what to read. Here the file is chosen by what the command does:
+a command that runs no gate cannot need the loopback cap, and the moment one starts running a gate its
+prose has to link the contract to cite it at all — `/release`'s Gate 1 did exactly that.
+
+### 53.3 The ceiling
+
+**The pair now has an instruction ceiling beside its byte ceiling**: `instructions` on the `always-loaded`
+entry in `templates.budget.json`, at 199. It is ratcheted like a body on §52's over list — a count past it
+fails, a count more than `instructions.slack` under it fails until `budget:relock` writes the lower number,
+and a raise is typed by hand citing a section. `npm run budget:report` prints it, with each file's count.
+
+**It is a ratchet and not 150**, because 150 is §52's line for a body and the pair is not one. A fixed line
+it is already over would be a test that fails on the day it lands, and one set above the count would hold
+nothing; locking it where it is makes every later addition to the floor a decision with a citation, which is
+what §24.5's byte ceiling already did for size.
+
+| Rejected | Why not |
+|---|---|
+| **150 for the pair** | It is 199 after the move, and nothing left in it is a branch by the measure above. Reaching 150 means cutting rules several commands act on, which §17.2 refused for a size target and was right to. |
+| **the gates as a branch file beside each skill** | Four commands share one contract; four copies is the drift §24.4 removed. A file in `context/` is the one home they all link. |
+| **`gates.md` in the `always-loaded` ceiling** | It is not always loaded. The read sets already count it for the four that load it. |
+| **moving *Phase status* or the §9 rule too** | Each has readers across the planning half as well — `/feature-plan` writes the ledger, `/feature-status` reads it, `/feature-implement` surfaces §9 at activation. |
+
+### 53.4 What it cost, and what is unobserved
+
+Two new files, 16,314 bytes between them, of which about 900 are new: the two headers and the pointer left in
+`workflow.md`. The `our-templates` ceiling was raised by hand, 473,088 → 474,624, and `context/README.md`'s
+to 7,168 for its two new rows, both citing this section; `workflow.md`, `workflow.notes.md` and the
+always-loaded byte ceiling fell by relock. Every content pin on a moved sentence now reads `gates.md`, and
+the new tests were each seen failing with their rule broken (§43): the ceiling lowered under the count, the
+ceiling raised past the slack, `/release`'s link to `gates.md` turned into bare backticks, and *Gate 1 —
+verification* copied back into `workflow.md`.
+
+- **No agent has run a gate since the move.** That a command opens `gates.md` where it cites it is the same
+  assumption §17.2 and §52.4 make about a file a body names, and no better observed.
+- **199 is still at the top of the range**, and the pair's remaining rules are not branches. What lowers it
+  next is fewer words, not another move.
+
+### 53.5 What review of the pull request corrected
+
+The code reviewer on the first commit: `context/README.md`'s *Ownership* table still listed `workflow.md`
+as tool-owned without `gates.md`, although the install table above it and `/onboard`'s *Never touch a
+tool-owned file* had both gained it. A reader of that file could not tell that `update` replaces
+`gates.md`. It is in the cell now. The reviewer also asked whether any file outside the diff still cites a
+moved section in `workflow.md`; a search of every shipped template for the moved titles beside a
+`workflow.md` link found none.

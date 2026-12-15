@@ -454,7 +454,7 @@ describe('one home for the tracker', () => {
 describe('Gate 1 leaves a record, and the push checks it', () => {
   // §44: "never on a self-report" was a rule whose evidence lived in the conversation and ended with it.
   // The record rides the commit, keyed to the tree it holds, and the two commands that push read it first.
-  const workflow = readTemplate('context/workflow.md').replace(/\s+/g, ' ');
+  const workflow = readTemplate('context/gates.md').replace(/\s+/g, ' ');
 
   it('the record has one home, with a fixed shape and the tree it vouches for', () => {
     assert.match(workflow, /Gate 1 leaves a record, not a claim/);
@@ -486,7 +486,7 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
   const flatten = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = flatten(readTemplate('context/workflow.md'));
+  const workflow = flatten(readTemplate('context/gates.md'));
   const close = flatten(skillMain('feature-close'));
 
   it('a loopback leaves a line in the commit, naming the kind and not the place', () => {
@@ -2729,7 +2729,7 @@ describe('a defect the gate found has one home, and it is the ledger', () => {
   // makes it not the deleted one is that no gate reads it and no branch outlives it. The tests marked §14
   // below are that boundary.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = readTemplate('context/workflow.md');
+  const workflow = readTemplate('context/gates.md');
 
   it('nothing the tool installs mentions the file, or ships it', () => {
     for (const { rel, text } of ourTemplates()) {
@@ -2903,10 +2903,10 @@ describe('a defect this work put there is never filed', () => {
   // with the suite green" issue per area of a single feature. Each became a pull request of its own after
   // the feature merged. Where the defect came from is asked before kind, and it blocks.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = flat(readTemplate('context/workflow.md'));
+  const workflow = flat(readTemplate('context/gates.md'));
 
   it('the contract asks where it came from before kind, and says it blocks', () => {
-    assert.match(readTemplate('context/workflow.md'), /^### A defect this work put there is never filed$/m);
+    assert.match(readTemplate('context/gates.md'), /^### A defect this work put there is never filed$/m);
     assert.match(workflow, /Ask where a defect came from before its kind/);
     assert.match(workflow, /\*\*this work put it there\*\*[^|]*\| \*\*blocks\*\*, whatever the reviewer called it/);
     assert.match(workflow, /a test this phase writes/, 'a missing test in its own code is the phase’s');
@@ -3008,7 +3008,7 @@ describe('a bug is not a backlog entry', () => {
   // them ranking against its actual roadmap. A defect is a third category the loop had no word for:
   // recorded, unlike a task, and not planned, unlike a feature.
   const flat = (text: string) => text.replace(/\s+/g, ' ');
-  const workflow = readTemplate('context/workflow.md');
+  const workflow = readTemplate('context/gates.md');
   const GATES = ['feature-implement', 'orchestrate'] as const;
 
   it('the contract names the category and says where it goes', () => {
@@ -3381,7 +3381,7 @@ describe('Gate 1 reads a list, not four headings', () => {
   // that broke it — and exiling it to *Not run by Gate 1* is the same outcome with a heading on it.
   it('every place that names the order says where the list ends', () => {
     const named = [
-      ['context/workflow.md', readTemplate('context/workflow.md')],
+      ['context/gates.md', readTemplate('context/gates.md')],
       ['feature-implement', skillBody('feature-implement')],
       ['orchestrate', skillBody('orchestrate')],
     ] as const;
@@ -3662,12 +3662,12 @@ describe('/roadmap counts what is open outside the backlog, and lists none of it
   it('nothing still says the workflow never reads a bug', () => {
     // §22: a sentence a change contradicts, left where it was. What holds is that nothing ranks, carries or
     // branches on one — and the count is the one read.
-    const workflow = flat(readTemplate('context/workflow.md'));
+    const workflow = flat(readTemplate('context/gates.md'));
     assert.match(workflow, /only `\/roadmap`'s print counts it/);
     assert.match(workflow, /branches on nothing else/);
     const STALE = /does not read it, rank it|reads it, ranks it|neither reads it|nothing in the workflow reads it/i;
     for (const rel of [
-      'context/workflow.md',
+      'context/gates.md',
       'stubs/tracking.md',
       'skills/feature-close/SKILL.md',
       'skills/feature-close/tracker.md',
@@ -3691,7 +3691,7 @@ describe('a question the plan could not settle has an end at close', () => {
 
   it('the contract has a section of its own, beside the one it is modelled on', () => {
     assert.match(workflow, /^## What happens to a question the plan could not settle$/m);
-    assert.match(workflow, /^## What happens to a defect the gate found$/m, 'the sibling is still there');
+    assert.match(readTemplate('context/gates.md'), /^## What happens to a defect the gate found$/m, 'the sibling is in gates.md');
     assert.match(flat(workflow), /It is not a defect/, 'and the two are told apart');
   });
 
@@ -3706,7 +3706,7 @@ describe('a question the plan could not settle has an end at close', () => {
     assert.deepEqual(holders, [path.join('skills', 'feature-close', 'SKILL.md')], 'one home for the ends');
     assert.match(flat(workflow), /are `\/feature-close`'s/, 'and the rule names the command that holds them');
     assert.equal(
-      (workflow.match(/\| End \| When \| Where the record lives \|/g) ?? []).length,
+      (readTemplate('context/gates.md').match(/\| End \| When \| Where the record lives \|/g) ?? []).length,
       2,
       'and no third copy of the destinations table is left behind',
     );

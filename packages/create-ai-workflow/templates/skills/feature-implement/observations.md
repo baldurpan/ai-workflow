@@ -8,13 +8,13 @@ this feature wrote is ever filed as a bug: what reaches this file is the rest.
 
 **Every other non-blocking observation gets one of two ends, and kind decides which** — not size. The
 full argument is *What happens to a defect the gate found* in
-[`context/workflow.md`](../../../context/workflow.md):
+[`context/gates.md`](../../../context/gates.md):
 
 - **A real defect that was there before this feature, and it is user-visible or a regression would land
   green** → it is a **bug**. File it
   wherever this project already files bugs, with this project's own labels, and say in the report that you
   did. **Do not apply the backlog label** — see *A bug is not a backlog entry* in
-  [`context/workflow.md`](../../../context/workflow.md). The backlog is a list of features and this is not
+  [`context/gates.md`](../../../context/gates.md). The backlog is a list of features and this is not
   one.
 - **Not a defect, but work you would want a `history.md` row for** → that is a backlog entry, and adding
   one is `/roadmap`'s. **Run it with what you would add**; never append to the backlog by hand. That
