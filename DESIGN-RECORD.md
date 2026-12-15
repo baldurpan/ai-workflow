@@ -8002,3 +8002,61 @@ generic subagent handed bare questions was free to recommend. The brief now carr
 reply they need, the documentation question carries its sweep, and the subagent is named a general-purpose
 one, not the planner, whose default output is a plan. PLAN.md's *planner subagent answer* said
 `/feature-plan` delegates research and the draft to one planner, and now says the research left it.
+
+## 49. A loopback leaves a line, and a kind that repeated becomes a rule the user is asked about
+
+Filed as AIW-20. A blocking item the loopback fixed had, by §12's table, *nowhere* as its record: "there is
+nothing left to record". That is true of the defect and false of the mistake. The next feature made the
+same one, and the gate caught it again or missed it. The issue cites Thariq Shihipar's tip that a skill's
+*Gotchas* section, built from the model's failures over time, is its highest-signal content, and Compound
+Engineering's `/ce-compound`. Both are taken from the issue's description; neither was read.
+
+### 49.1 The rule
+
+- **The record: one line per loop**, `Loopback: Gate <n>: <kind>`, in Gate 1's record on the commit that
+  carries the work, under *A loopback leaves a line too* in `workflow.md`. Two commands write it
+  (`/feature-implement`, `/orchestrate`) and one reads it, so it sits beside §44's rule, which all three
+  already load, rather than in one command (§24.9). The kind is the mistake in plain words, not the file and
+  line, because a place does not recur and a mistake does. A `blocked` Note counts as one, since the session
+  that finishes the phase is not the one that looped. **Nothing checks the lines**: the push check stays
+  §44's, about Gate 1 alone, and a missing line costs a lesson rather than a release.
+- **The read: `/feature-close`, after the open questions and before the writes**, so an accepted line rides
+  the retirement's change. A kind *repeated* when two phases of this feature looped on it, or a line already
+  on the default branch names it, an earlier feature's or an `/orchestrate` change's. Sameness is a
+  judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
+  line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
+  that what landed is judged whatever the outcome.
+- **The proposal: one imperative line per repeated kind, and the user picks written or declined.** Silence
+  is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
+  section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
+  every coder brief reads `stack.md`. The reviewer agent now reads *Conventions* as binding like a standard,
+  since a rule only the coder sees is one the gate still misses. **A file under `context/standards/`** is
+  offered where the rule is that file's subject, with its cost said while asking: `update` treats one
+  edited standard as the whole tree adopted, and stops refreshing it. **Never a skill or another installed
+  file**: `update` reports an edited one as a conflict, so a mistake in the workflow's own steps is named
+  in the report and left for the person to raise with the tool.
+- **It reads no `notes.md`.** §14.5's refusal to triage that file stands: it is a gate's cheap end and
+  unbounded. A `Loopback:` line is bounded by the cap, two per gate per phase.
+
+| Rejected | Why not |
+|---|---|
+| **read the non-blocking findings too** | They go to `notes.md`, a bug or `/roadmap`. Reading the first is the triage §14.5 refused, and the other two already outlive the branch. What this work put there and the gate blocked is the mistake that was the agent's. |
+| **a ledger column, or a phase Note per loop** | The Note is one line (§20.3) and says what a resuming session needs; a column is a second vocabulary in the one table the loop reads in a hurry. The commit is already where §44 put the gate's record, under every tracking answer. |
+| **a `gotchas.md` the coder loads** | A new always-read file for a handful of lines, beside a section (`stack.md` *Conventions*) that exists for exactly this. |
+| **write the line, and let the user revert it** | The issue rules it out, and so does `stack.md` being the project's: a rule the owner never read binds every later brief. |
+| **look back through the archived plans** | No command reads `context/archive/` (§21.1), and the tracker answer has no archive file. Commit messages reach every answer and every machine. |
+
+### 49.2 What it cost
+
+`context/workflow.md` 28397 → 28697, inside a raised limit of 29184; the always-loaded ceiling 31744 →
+32256. `skills/feature-close/SKILL.md` 20968 → 22430 (limit 20992 → 22528), its `tracker.md` 6636 → 6818
+(6656 → 7168), `skills/feature-implement/SKILL.md` 26538 → 26668 (26624 → 27136), and `our-templates`
+460288 → 462848. `orchestrate/SKILL.md` and `reviewer.agent.md` stayed inside theirs. Each raise cites §49.
+
+### 49.3 What is unobserved
+
+- **No loop has written a line yet**, so whether a kind named in plain words matches across features, and
+  whether a person committing by hand keeps the line, is untested.
+- **A squash merge keeps the lines only where the forge puts the commit messages in the squash body.**
+  GitHub's default does; a repository that rewrites the body loses the cross-feature half, and the
+  within-feature half still works from the branch.

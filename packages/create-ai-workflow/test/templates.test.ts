@@ -450,6 +450,44 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
+describe('a mistake the gates kept catching becomes a rule the user is asked about', () => {
+  // §49: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
+  // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
+  const flatten = (text: string) => text.replace(/\s+/g, ' ');
+  const workflow = flatten(readTemplate('context/workflow.md'));
+  const close = flatten(skillMain('feature-close'));
+
+  it('a loopback leaves a line in the commit, naming the kind and not the place', () => {
+    assert.match(workflow, /A loopback leaves a line too/);
+    assert.match(workflow, /`Loopback: Gate <n>: <kind>`/);
+    assert.match(workflow, /not the file and line/, 'a kind is what the next time recognises');
+    assert.match(workflow, /Nothing checks these lines/, 'the push check is about Gate 1 alone');
+    for (const name of ['feature-implement', 'orchestrate']) {
+      assert.match(flatten(skillMain(name)), /Each loop is a `Loopback:` line/, `${name} writes one per loop`);
+    }
+  });
+
+  it('the close proposes a rule for a kind that repeated, and writes only what the user accepts', () => {
+    assert.match(close, /What kept going wrong — a rule proposed, never written silently/);
+    assert.match(close, /two phases of this feature looped on it, or a line already on the default branch names it/);
+    assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
+    assert.match(close, /silence is not a yes/i);
+    assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
+    assert.match(flatten(skillMain('feature-close').split('## Mode 2')[1] ?? ''), /What kept going wrong\* runs too/);
+  });
+
+  it('the rule goes where the project owns it, and never into a file the tool installs', () => {
+    assert.match(close, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
+    assert.match(close, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
+    assert.match(close, /Never a skill, agent or other file this tool installs/);
+    assert.match(
+      flatten(readTemplate('claude/agents/reviewer.agent.md')),
+      /Its \*Conventions\* bind like a standard/,
+      'a rule written there is one the review reads',
+    );
+  });
+});
+
 describe('a plan has a size budget, and overflow is a scope signal', () => {
   // An issue body has a hard ceiling. The tempting reading is that the ceiling is a defect of the tracker
   // answer to be worked around; the design's reading is the opposite — a plan that overflows a body is a

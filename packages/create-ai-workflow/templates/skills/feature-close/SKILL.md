@@ -93,6 +93,25 @@ the plan's and is bounded by it.
 **Then say in the report where each one went**, including when the answer is *none*. An empty report reads
 as "nobody looked".
 
+### What kept going wrong — a rule proposed, never written silently
+
+Read the `Loopback:` lines (*A loopback leaves a line too* in
+[`context/workflow.md`](../../../context/workflow.md)) on this branch and on the default branch. **A kind
+repeated** when two phases of this feature looped on it, or a line already on the default branch names it:
+judged by whether one warning would have stopped both, not string-matched. A kind seen once is left alone.
+
+**For each repeated kind, propose one line**, the imperative rule that would have stopped it, and its file:
+
+- **`context/stack.md`'s *Conventions*** by default: the project's own, read by every coder and review.
+- **A file under `context/standards/`** where the rule is its subject. Say that one edited standard makes
+  the whole tree the project's, and `update` stops refreshing it.
+- **Never a skill, agent or other file this tool installs**: `update` calls an edited one a conflict. A
+  mistake in a step of the workflow itself is named in the report, and nothing is written.
+
+**The user picks, line by line: written** (as proposed or reworded, riding the change below) **or
+declined**, through your runtime's question mechanism if it has one; silence is not a yes. Report each, or
+that nothing repeated. **This reads no `notes.md`**: the triage refused below stands.
+
 ### Then, as one reviewed change
 
 1. **Move the entry into history.** Remove it from `context/roadmap.md` entirely, and append one row to
@@ -294,7 +313,8 @@ expected.
 follows at the end of this mode: an owner check belongs to the code that landed, not to the outcome the
 feature was later given. So an item about a phase that landed is an owner check like any other, and an item
 about work that was never written is **waived by construction** — say that in one line rather than walking
-it. A feature with no landed phase has nothing here at all.
+it. A feature with no landed phase has nothing here at all. ***What kept going wrong* runs too**, over the
+phases that landed: a mistake the gates kept catching is a lesson whatever the outcome.
 
 1. Append a `context/history.md` row with outcome `dropped` (or `superseded by <name>`) and **the reason
    the user gave**, verbatim in substance, not softened. That row is what stops the idea being re-proposed,

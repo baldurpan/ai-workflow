@@ -144,7 +144,8 @@ whether it needs code changes**, which every true observation about code does.
 
 Cap: **two loops per gate.** Re-brief with the prior implementation and the validator's feedback
 **verbatim**, plus the instruction to address only the failing items, refactor nothing that passes, and
-expand no scope.
+expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves a line
+too* in [`context/workflow.md`](../../../context/workflow.md).
 
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
