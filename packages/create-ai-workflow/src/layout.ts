@@ -89,8 +89,52 @@ export const CLAUDE_SKILL_SETTINGS: Record<SkillName, { model: string; effort: s
  */
 export const AGENT_INVOCABLE: ReadonlySet<SkillName> = new Set<SkillName>(['roadmap']);
 
+/**
+ * The one folder of the repository a command may write into, enforced in the Claude copy only (§50). Both
+ * skills already say it in prose — `/feature-plan` *never write outside `context/`*, `/prototype` *nothing
+ * outside `prototypes/`* — and the prose stays, because it is all a host without skill hooks gets. The
+ * Claude copy registers the guard script on two events: a write tool's path is checked, and a typed command
+ * arms or lifts it, since a skill's hooks outlive the skill until the conversation is cleared.
+ */
+export const CLAUDE_WRITE_GUARD: Partial<Record<SkillName, string>> = {
+  'feature-plan': 'context',
+  prototype: 'prototypes',
+};
+
+/** Where the guard script lands, relative to the project root. */
+export const WRITE_GUARD_PATH = '.claude/hooks/skill-write-guard.sh';
+
+/** The `hooks:` frontmatter block that registers the guard for one command, one line per entry. */
+export function writeGuardHooks(name: SkillName, folder: string): string[] {
+  const handler = [
+    '        - type: command',
+    `          command: 'sh "\${CLAUDE_PROJECT_DIR}/${WRITE_GUARD_PATH}" ${name} ${folder}'`,
+  ];
+  return [
+    'hooks:',
+    '  PreToolUse:',
+    '    - matcher: "Edit|Write|NotebookEdit"',
+    '      hooks:',
+    ...handler,
+    '  UserPromptExpansion:',
+    '    - hooks:',
+    ...handler,
+  ];
+}
+
 /** The frontmatter keys the Claude copy adds. The shared body must carry none of them. */
-export const CLAUDE_ONLY_KEYS = ['disable-model-invocation', 'model', 'effort'] as const;
+export const CLAUDE_ONLY_KEYS = ['disable-model-invocation', 'model', 'effort', 'hooks'] as const;
+
+/** Every frontmatter line the Claude copy of a command adds, in the order the transform writes them. */
+export function claudeFrontmatterLines(name: SkillName): string[] {
+  const settings = CLAUDE_SKILL_SETTINGS[name];
+  const folder = CLAUDE_WRITE_GUARD[name];
+  return [
+    ...(AGENT_INVOCABLE.has(name) ? [] : ['disable-model-invocation: true']),
+    ...(settings ? [`model: ${settings.model}`, `effort: ${settings.effort}`] : []),
+    ...(folder ? writeGuardHooks(name, folder) : []),
+  ];
+}
 
 export interface ManagedFile {
   /** Path inside the package's `templates/` directory. */
@@ -103,11 +147,12 @@ export interface ManagedFile {
 
 /**
  * A skill body is shared verbatim between adapter trees. The Claude Code copy differs by frontmatter only:
- * `disable-model-invocation: true` unless the command is in `AGENT_INVOCABLE`, and the `model` and
- * `effort` from `CLAUDE_SKILL_SETTINGS` where it pins any. All three are injected here rather than written
- * into the template, so a second tree can reuse the same body untouched. The skill is identified by its own
- * `name:` line, so a caller needs nothing but the text. A command that is agent-invocable and pins no tier
- * comes out byte-for-byte the shared body.
+ * `disable-model-invocation: true` unless the command is in `AGENT_INVOCABLE`, the `model` and `effort`
+ * from `CLAUDE_SKILL_SETTINGS` where it pins any, and the write guard's `hooks:` where `CLAUDE_WRITE_GUARD`
+ * names a folder. All of them are injected here rather than written into the template, so a second tree can
+ * reuse the same body untouched. The skill is identified by its own `name:` line, so a caller needs nothing
+ * but the text. A command that is agent-invocable, pins no tier and has no guard comes out byte-for-byte
+ * the shared body.
  */
 export function claudeSkillTransform(text: string): string {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -115,12 +160,15 @@ export function claudeSkillTransform(text: string): string {
   const frontmatter = match[1] as string;
   const name = /^name: (.+)$/m.exec(frontmatter)?.[1]?.trim();
   const known = name && name in CLAUDE_SKILL_SETTINGS ? (name as SkillName) : null;
-  const settings = known ? CLAUDE_SKILL_SETTINGS[known] : null;
+  const added = known ? claudeFrontmatterLines(known) : ['disable-model-invocation: true'];
 
-  const lines = [
-    ...(known && AGENT_INVOCABLE.has(known) ? [] : ['disable-model-invocation: true']),
-    ...(settings ? [`model: ${settings.model}`, `effort: ${settings.effort}`] : []),
-  ].filter((line) => !new RegExp(`^${line.split(':')[0]}:`, 'm').test(frontmatter));
+  // A top-level key the frontmatter already carries is not added again, with the lines nested under it.
+  const lines: string[] = [];
+  let skipping = false;
+  for (const line of added) {
+    if (!line.startsWith(' ')) skipping = new RegExp(`^${line.split(':')[0]}:`, 'm').test(frontmatter);
+    if (!skipping) lines.push(line);
+  }
   if (lines.length === 0) return text;
 
   const patched = `---\n${frontmatter}\n${lines.join('\n')}\n---\n`;
@@ -175,6 +223,10 @@ export function managedFiles(adapters: readonly Adapter[]): ManagedFile[] {
     for (const rel of walk(path.join(templatesDir, 'claude', 'agents'))) {
       const posix = toPosix(rel);
       files.push({ source: `claude/agents/${posix}`, dest: `.claude/agents/${posix}` });
+    }
+    for (const rel of walk(path.join(templatesDir, 'claude', 'hooks'))) {
+      const posix = toPosix(rel);
+      files.push({ source: `claude/hooks/${posix}`, dest: `.claude/hooks/${posix}` });
     }
   }
 

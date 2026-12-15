@@ -80,6 +80,7 @@ context/
   drafts/  plans/  archive/                                                                yours
   .state/manifest.json
 .claude/skills/<ten>/SKILL.md     tracker.md beside five    .claude/agents/*.agent.md      tool-owned
+.claude/hooks/skill-write-guard.sh  keeps /feature-plan and /prototype to their folder     tool-owned
 .agents/skills/<ten>/              the same bodies, for hosts that read that tree           tool-owned
 AGENTS.md   a delimited block, merged into whatever is already there
 CLAUDE.md   a single @AGENTS.md line, and only when the file does not exist

@@ -76,6 +76,9 @@ questions in a subagent that never sees the entry, and the planner drafts from t
 the reader `executors.md`'s new *Plan review* names, before it measures and writes; the review only adds
 findings, and the command takes or rejects each in its report.
 
+**Pending, not yet released: §50** (AIW-22), the Claude copy of `/feature-plan` and `/prototype` is
+kept to `context/` and `prototypes/` by a hook in its own frontmatter, which the next typed command lifts.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says

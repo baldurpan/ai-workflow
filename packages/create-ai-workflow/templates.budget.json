@@ -97,8 +97,8 @@
       "why": "§40 — the plan is read where tracking.md puts it"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 19456,
-      "why": "§47, §48, §49 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it"
+      "limit": 19968,
+      "why": "§47, §48, §49, §50 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a hook keeps its writes in context/"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,
@@ -129,8 +129,8 @@
       "why": "§45 — how often a note's level is confirmed is a release.md answer"
     },
     "skills/prototype/SKILL.md": {
-      "limit": 6656,
-      "why": "§24.5 — locked at its size when the budget was written"
+      "limit": 7168,
+      "why": "§50 — a hook keeps its writes in prototypes/"
     },
     "skills/release/SKILL.md": {
       "limit": 16896,
