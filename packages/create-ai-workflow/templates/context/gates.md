@@ -30,11 +30,14 @@ version: run no other version, `@latest` included; the line is `Gate-1: check sk
 message, all but `Gate-1-Tree`, which needs staging. **Before `/feature-close` or `/orchestrate --pr`
 pushes**, every commit not on the remote's default branch, merges and the commits `/feature-close` makes
 itself aside, carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree;
-a commit rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by
-hand is among them, since this push would publish it as gated; an override is the user's. Merging the default
-branch in keeps every record whole. After a rebase, re-run Gate 1 at each named commit and reword its record,
-which keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this: a person's
-own push is theirs.
+a commit rewritten since holds what the gate never ran on. **Check it with `npx
+@baldurpan/create-ai-workflow@<version> check --gate-record <base>`**, `<base>` the fetched remote default
+branch such as `origin/main`, with `--exempt <sha>` for each commit `/feature-close` made itself; with no
+version, read `git log <base>..HEAD` by hand. Stop and name every commit that fails. One made by hand is among
+them, since this push would publish it as gated; an override is the user's. Merging the default branch in
+keeps every record whole. After a rebase, re-run Gate 1 at each named commit and reword its record, which
+keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this: a person's own
+push is theirs.
 
 **Gate 2 — review.** It opens with the comment check, before any review is dispatched: run
 `sh context/comment-check.sh` from the repository's root. It reads the working tree against `HEAD`, which is

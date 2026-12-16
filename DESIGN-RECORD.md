@@ -9826,3 +9826,75 @@ the code is written.
 **Seen in passing, and filed:** the TanStack Form example in the same file still passes
 `validatorAdapter: zodValidator()`, which TanStack Form v1 replaced with a Standard Schema passed directly to
 `validators`. Filed as AIW-38.
+
+---
+
+## 62. The push runs `check --gate-record` instead of reading `git log` by hand
+
+Filed as AIW-32, from §58.4. AIW-33 took §60 and AIW-35 took §61 while this was in review, so this section is §62. *Gate 1 leaves a record* in `gates.md` asks `/feature-close` and
+`/orchestrate --pr`, before they push, to read every commit not on the remote's default branch against one
+sentence: `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines including the commit's own tree,
+merges and `/feature-close`'s own commits aside. That is deterministic and reads only git, so an agent
+reading `git log` against it was the one part of the rule a program does better.
+
+### 62.1 The rule
+
+**`check --gate-record <base>` reads `<base>..HEAD`**, merges left out, and prints each commit that fails
+with what is wrong: no `Gate-1:` line at all, a section that did not exit `0`, a `Gate-1:` line that is
+neither `exit <code>` nor `skipped`, or a tree its `Gate-1-Tree:` lines do not name. It exits 1 when any
+fails and 0 otherwise, an empty range included. A base that is not a commit is an error that says to fetch
+first. **`--exempt <commit>`, repeatable, leaves out what the push makes itself**: `/feature-close`'s
+retirement and, under `--release`, its bump, which the command made a moment before and knows by sha.
+It reads only git, so unlike `check` it does not need `context/`.
+
+**`gates.md` keeps the sentence as the rule's one home and adds how it is checked**: `npx
+@baldurpan/create-ai-workflow@<version> check --gate-record <base>`, the same recorded version Gate 1's
+`check` section runs, with `--exempt <sha>` for each commit `/feature-close` made itself. **With no version
+to run, the agent reads `git log <base>..HEAD` by hand**, which is what it did before; §58.3's reason for
+never reaching for `@latest` holds here too. `/feature-close`'s `push.md` and `/orchestrate`'s step 7 and
+`review.md` cite the paragraph by title and are unchanged.
+
+**What stays with the agent**, as the issue said: the override, which is the user's, and the re-run after a
+rebase, which is Gate 1 run again and a reworded record. The check names the commits; what to do about
+them is still the paragraph's.
+
+**Parsing is lenient where git is.** A line may be indented, since a squash message editor or a tool
+indenting quoted messages should not turn a record into none, and `skipped` may carry its reason after it,
+as `Gate-1: check skipped` is told to. A tree line matches the commit's tree in full or by a prefix of at
+least seven characters, `git write-tree` writing the full one.
+
+| Rejected | Why not |
+|---|---|
+| **a shell script beside `comment-check.sh`** | §59.1 chose `sh` for Gate 2 because a gate that needs `npx` needs the network. A push needs the network anyway, Gate 1 already runs this tool at the recorded version (§58.3), and the parsing is tested here in TypeScript rather than across four `awk`s. |
+| **recognising `/feature-close`'s commits by their message** | Nothing fixes their message, and a rule keyed on wording breaks the first time the wording is improved. The command knows the shas it just made. |
+| **a positional `<base>..<tip>` range** | `/feature-close`'s commits are the last one or two, so a tip of `HEAD~1` or `HEAD~2` would work, but an agent counting back is the mistake an explicit sha avoids. |
+| **defaulting `<base>` to `origin/HEAD`** | It is not set in every clone, and §44.1 chose the remote's default branch because a stale local ref counts commits already merged. The agent names it. |
+| **removing the sentence from `gates.md`** | It is the rule, and the fallback without a version reads it. The command is how it is checked, as `check` is for the ledger's rules. |
+
+### 62.2 What it cost, and how it was verified
+
+`context/gates.md` 9,789 → 10,071 bytes, inside its 10,240 limit; `our-templates` is at 475,629, inside
+475,648, after cutting three clauses from the first draft that restated the paragraph. Merged with §60,
+`gates.md` is 10,081 and `our-templates` 475,639. The always-loaded pair
+is untouched. `src/check/gate-record.ts` is
+the check and `test/gate-record.test.ts` runs it in seventeen throwaway repositories: a whole record, a
+skipped section, the user-commits record with no tree line, an empty range, a commit made by hand, a failing
+exit, an unreadable line, an amend, a rebase onto a moved base, an in-place squash, a merge of the default
+branch, `--exempt`, upstream commits outside the range, the exit codes, a base that is not a commit, and the
+flags. **Each rule was seen failing with it broken (§43)**: seven mutations (merges counted, the tree test,
+the exit test, `--exempt`, an empty record, `skipped` refused, the range from the root), and the prose pin in
+`templates.test.ts` against `gates.md` as it was. **Verified** with git 2.56.1: packed and installed into an
+empty repository, `check` exited 0, `update --dry-run` reported 181 files current, and `check --gate-record`
+from the tarball exited 1 naming a commit made by hand, 0 with it exempt, and 1 on a base that did not exist.
+
+`check`'s README section and its doc comment still said nothing depends on it, which stopped being true at
+§58.3; both now say Gate 1 runs it and that every workflow answer is still read from the ledger. §44.3's
+*`check` cannot verify a record* is superseded by this section.
+
+### 62.3 What is unobserved
+
+- **No push has run it in a live loop.** That `/feature-close` passes its own shas to `--exempt`, and that
+  an agent treats exit 1 as the stop the paragraph names, is the prose's claim.
+- **An install pinned before this release** runs a `check` with no `--gate-record`. `gates.md` and the
+  manifest's version move together on `update`, so the two agree in any install `update` wrote; a hand-edited
+  `gates.md` would meet an unknown option, which exits non-zero and so stops the push rather than passing it.
