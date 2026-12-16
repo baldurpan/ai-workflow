@@ -118,7 +118,9 @@ directives a tool reads are not comments for it. The passages that said the oppo
 **Pending, not yet released: §63** (AIW-29), a vision the owner owns. `/vision` interviews the owner one
 question at a time and writes `context/vision.md`, four sections of `###` entries, each marked `settled` or
 `exploring`, then has the plan reviewer `executors.md` names state the goals back from the file alone.
-`check` reports an entry without exactly one marker. No stub, and a missing file is a valid answer.
+`check` reports an entry without exactly one marker. `/feature-plan` puts the settled entries in the
+planner's brief, and a decision against one becomes a §9 item that needs a person. No stub, and a missing
+file is a valid answer.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

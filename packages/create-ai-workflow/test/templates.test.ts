@@ -4412,3 +4412,33 @@ describe('/vision: the owner\'s intent, written from an interview', () => {
     assert.match(vision, /Nothing requires it/);
   });
 });
+
+describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
+  // §63. A plan that contradicts what the owner settled says so instead of picking a side, and a question
+  // the owner left open is not decided inside a plan. The rules sit in a branch read only where the file
+  // exists, since a project with no vision is a valid answer.
+  const body = squash(skillMain('feature-plan'));
+  const branch = squash(readTemplate('skills/feature-plan/vision.md'));
+
+  it('puts the settled entries in the planner\'s brief, verbatim, from a branch read only where the file exists', () => {
+    assert.match(body, /\*\*If `context\/vision\.md` exists\*\*, what \[`vision\.md`\]\(vision\.md\) beside this file says goes in the brief/);
+    assert.match(branch, /only where `context\/vision\.md` exists/);
+    assert.match(branch, /\*\*Every `settled` entry of `context\/vision\.md`, verbatim\*\*/);
+    assert.match(branch, /there is no vision on record: say so in one line of the report/);
+  });
+
+  it('sends a conflict with a settled entry to §9 as needing a person, quoting both', () => {
+    assert.match(branch, /A §3 decision that contradicts a settled entry is not made\.\*\* It goes into §9 as one that needs a person, quoting the entry and the decision/);
+    assert.match(branch, /The plan never picks a side quietly/);
+    assert.match(branch, /fork that falls inside an `exploring` entry is not decided in §3 either\.\*\* It goes into §9, and names `\/prototype`/);
+    assert.match(
+      squash(readTemplate('context/plan-template.notes.md')),
+      /contradict a `settled` entry of `context\/vision\.md` is not made here/,
+      'the template notes say the same where §3 is described',
+    );
+  });
+
+  it('has the plan reviewer check §3 against the settled entries', () => {
+    assert.match(body, /each one that contradicts a `settled` entry of `context\/vision\.md` where the file exists/);
+  });
+});

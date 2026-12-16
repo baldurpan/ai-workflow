@@ -9986,7 +9986,33 @@ installing it into an empty repository: `.claude/skills/vision/SKILL.md` carries
 carries none of them, `check` exited 0 with no vision, 1 on an unmarked entry and 0 once it was marked, and
 `update --dry-run` named no vision.
 
-### 63.4 What is unobserved
+### 63.4 How a plan honours it
+
+**`/feature-plan` puts every `settled` entry in the planner's brief, verbatim.** A §3 decision that
+contradicts one is not made: it goes into §9 as one that needs a person, quoting the entry and the decision
+it would have been, and the report names it first. A fork that falls inside an `exploring` entry goes into
+§9 too, naming `/prototype` where the fork is something one can look at. `plan-template.notes.md`'s §3 says
+the same, for a plan drafted without the skill in front of it. **The plan reviewer checks each §3 decision
+against the settled entries.** Its brief is still the draft's path and nothing else from the run: the vision
+is a file of the project, which it opens itself.
+
+**The rules sit in a branch, `skills/feature-plan/vision.md`, read only where `context/vision.md` exists**
+(§52). The body was at its 15,872-byte limit with no headroom, and a project with no vision should pay
+nothing for one; the body carries one brief bullet that points at the branch and one clause in the
+reviewer's list, 16,099 bytes, raised to 16,384. The branch is 1,195 bytes, budgeted at 1,536.
+`plan-template.notes.md` 8,025 → 8,214, raised to 8,704. `our-templates` 483,399, raised to 483,840.
+
+| Rejected | Why not |
+|---|---|
+| **the rules in the body** | Every plan would read them, with or without a vision, and the body had no bytes left. |
+| **the reviewer briefed with the settled entries** | The reviewer's brief is the draft's path and nothing else from the run (§49), so it reads the plan as the code and the project see it. The vision is the project's, so it opens the file. |
+
+**Verified** by packing and installing into an empty repository with a one-entry `settled` fixture:
+`check` passed, both trees' `/feature-plan` point at the branch and the branch names the settled entries
+verbatim, and `update --dry-run` reported 185 files current. A pinned sentence changed in the branch failed
+its test.
+
+### 63.5 What is unobserved
 
 - **No owner has been interviewed.** That one question at a time produces a vision short enough to read
   before every plan, and that the read-back catches a goal the draft got wrong, is the prose's claim.

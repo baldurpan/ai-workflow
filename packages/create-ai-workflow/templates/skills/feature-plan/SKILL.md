@@ -84,6 +84,8 @@ planner's own default shape:
   assumed.
 - **If `prototypes/<NAME>/` exists at the repository root**, what [`prototype.md`](prototype.md) beside
   this file says goes in the brief from it.
+- **If `context/vision.md` exists**, what [`vision.md`](vision.md) beside this file says goes in the brief
+  from it, and in the report.
 - **The full section list from `context/plan-template.md`, stated as required output**, in order, with the
   ledger's exact column set. A general-purpose planner will otherwise emit implementation-steps-and-
   acceptance-criteria — a per-phase artifact, not a plan — and you will throw it away.
@@ -140,8 +142,8 @@ none**, and the report names `/onboard`.
 Write the draft to a temporary file outside the repository, the file step 5 measures, and brief the
 reviewer with that path and nothing else from this run: not the entry, not the questions or their facts, not the planner's
 report. It checks the plan against the code as it stands: each claim about the codebase, each phase's
-`Files:` and `Depends on`, each §3 decision the tree contradicts, and work a phase needs that no phase
-carries. It returns findings, each naming the section or phase and citing a file and line or command
+`Files:` and `Depends on`, each §3 decision the tree contradicts, each one that contradicts a `settled` entry
+of `context/vision.md` where the file exists, and work a phase needs that no phase carries. It returns findings, each naming the section or phase and citing a file and line or command
 output. **It adds findings and never rewrites**: no redrafted phase, no new decision, no plan text. An
 executor recorded as needing content inline gets the draft in the brief. **Its reply first lists the
 draft's phases by number and title**; one that does not match read nothing, and the plan went unreviewed.
