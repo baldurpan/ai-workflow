@@ -466,6 +466,13 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
     assert.match(workflow, /re-run Gate 1 at each named commit and reword its record/, 'a stop names its way back');
   });
 
+  it('where the user commits, the hand-over leaves the tree out, because taking it stages', () => {
+    // AIW-33: §44.1 left the tree line out of the user's hand-over; §51's "the record's lines" put it back in,
+    // and the tree cannot be taken without staging what /orchestrate and /feature-implement hand over unstaged.
+    assert.match(workflow, /hand them the record's lines for their message, all but `Gate-1-Tree`, which needs staging/);
+    assert.match(workflow, /any `Gate-1-Tree:` lines include its own tree/, 'a commit with no tree line still passes the push');
+  });
+
   it('the check is the workflow pushing, never a hook over a person', () => {
     assert.match(workflow, /Before `\/feature-close` or `\/orchestrate --pr` pushes/);
     assert.match(workflow, /No hook does this/);
