@@ -2,7 +2,9 @@
 
 ## Core Rules
 
-- Prefer controlled inputs
+- Let the form library own each field's state, bound the way that library binds it: TanStack Form's fields
+  are controlled; React Hook Form's `register` leaves native inputs uncontrolled, and `Controller` binds a
+  component that takes `value` and `onChange`
 - Validate with a shared Zod schema (used on both client and server)
 - Use optimistic updates for responsive UIs
 - Handle loading and error states explicitly
@@ -145,7 +147,7 @@ const { mutate } = useMutation({
 ## PRIORITY
 
 ```
-Schema validation > Controlled inputs > Optimistic updates
+Schema validation > Library-owned field state > Optimistic updates
 ```
 
 ## See Also
