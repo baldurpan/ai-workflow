@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { removeRules } from '../scripts/ablate.ts';
+import { recordPath, removeRules } from '../scripts/ablate.ts';
 
 /**
  * §58. A run is evidence only if the rules it claims to have removed were removed, from every copy an agent
@@ -40,5 +40,20 @@ describe('the harness removes a rule from every installed copy, or refuses to ru
 
   it('refuses a text no file holds: a run that removed nothing is evidence of nothing', () => {
     assert.throws(() => removeRules(root, ['Not in any file.']), /no installed file holds/);
+  });
+});
+
+describe('a run record never overwrites the spec it was read from, or an earlier run', () => {
+  let out: string;
+  before(() => {
+    out = mkdtempSync(path.join(tmpdir(), 'aiw-ablate-out-'));
+    writeFileSync(path.join(out, 'pair-ledger.json'), '{}\n', 'utf8');
+  });
+  after(() => rmSync(out, { recursive: true, force: true }));
+
+  it('takes the first free run number beside the spec', () => {
+    assert.equal(recordPath(out, 'pair-ledger'), path.join(out, 'pair-ledger.run-1.json'));
+    writeFileSync(path.join(out, 'pair-ledger.run-1.json'), '{}\n', 'utf8');
+    assert.equal(recordPath(out, 'pair-ledger'), path.join(out, 'pair-ledger.run-2.json'));
   });
 });

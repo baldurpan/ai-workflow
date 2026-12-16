@@ -28,8 +28,9 @@
  *
  * The install and the setup are committed before the session starts, so `expect` can read what the session
  * changed with `git status` and `git log`. The record — the model id the session reports, its session id,
- * its cost and the result of every expectation — is printed and written to `<out>/<name>.json`. The
- * repository is left in place for reading.
+ * its cost and the result of every expectation — is printed and written to `<out>/<name>.run-<n>.json`, the
+ * first `<n>` from 1 that no file in `<out>` holds, so a run never overwrites the spec beside it or an earlier
+ * run's record. The repository is left in place for reading.
  *
  * **Start the task with words, not with a slash command.** On Claude Code 2.1.348 a task that began with
  * `/orchestrate` or `/feature-implement` ran wholly on `claude-sonnet-5-5` whatever `--model` asked for, and
@@ -37,7 +38,7 @@
  * requested model is not a pass, whatever its expectations say (§58.4).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { packageRoot } from './budget.ts';
@@ -54,6 +55,17 @@ export interface Spec {
 export interface Removal {
   text: string;
   files: string[];
+}
+
+/**
+ * Where a run's record goes: `<out>/<name>.run-<n>.json` for the first free `<n>`. `<out>` defaults to the
+ * spec's own folder, where `<name>.json` is the spec itself and earlier runs are kept beside it.
+ */
+export function recordPath(out: string, name: string): string {
+  for (let n = 1; ; n++) {
+    const candidate = path.join(out, `${name}.run-${n}.json`);
+    if (!existsSync(candidate)) return candidate;
+  }
 }
 
 /** Every file under `root` but `.git`, relative and with forward slashes. */
@@ -225,7 +237,7 @@ function main(argv: string[]): void {
     result: result.result ?? null,
   };
   mkdirSync(out, { recursive: true });
-  writeFileSync(path.join(out, `${spec.name}.json`), `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+  writeFileSync(recordPath(out, spec.name), `${JSON.stringify(record, null, 2)}\n`, 'utf8');
   console.log(JSON.stringify(record, null, 2));
   if (!record.passed) process.exitCode = 1;
 }

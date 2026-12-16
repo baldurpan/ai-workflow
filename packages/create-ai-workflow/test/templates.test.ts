@@ -497,6 +497,12 @@ describe('Gate 1 runs this tool\'s own check, at the version the install records
   it('as one more section of the record', () => {
     assert.match(gates, /`Gate-1: check exit <code>`/);
   });
+
+  it('and skipped, never run at another version, when the manifest names none', () => {
+    // §58.3 rejects `@latest`: an install with no manifest, or one with no version, would otherwise improvise it.
+    assert.match(gates, /No manifest or no version: run no other version, `@latest` included/);
+    assert.match(gates, /`Gate-1: check skipped`/);
+  });
 });
 
 describe('a mistake the gates kept catching becomes a check, or a rule, the user is asked about', () => {

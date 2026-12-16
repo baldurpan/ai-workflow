@@ -8985,6 +8985,11 @@ obey.
 - **The recorded version, not the latest**, so an install is checked by the rules it was installed with,
   and an `update` moves both together. Rejected: `@latest`, which would fail a project's gate on the day a
   release adds a rule its documents predate.
+- **No manifest, or no version in it, skips the section**: `Gate-1: check skipped`, saying why, never a
+  fallback to another version. The manifest is tool-written and nothing the tool installs ignores it, so
+  a committed install carries it. But a tree may still lack one, and `src/manifest.ts` reads a manifest with no `version`
+  as `0.0.0`, which is not a published version. Without this sentence an agent left to improvise would most
+  likely reach for `@latest`. Raised in review of PR #32.
 - **It is the one checker that runs on both hosts**: TypeScript, tested here, and already enforcing the
   status header, the ledger's columns and dead `Doc` links. Rejected: Claude hooks as the general home. The
   skill bodies ship unchanged to `.agents/`, so a hook removes no prose there. A hook stays right for a
