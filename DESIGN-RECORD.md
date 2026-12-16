@@ -8200,6 +8200,10 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
   line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
   that what landed is judged whatever the outcome.
+- **Amended by §55**: the proposal below is now the last of four rungs. A repeated kind is first offered an
+  API or type change, a lint rule, or a test or `verify.md` command, filed as an issue rather than made, and
+  a line of prose only with the reason none of those could catch it. Where a line is proposed, what follows
+  still holds.
 - **The proposal: one imperative line per repeated kind, and the user picks written or declined.** Silence
   is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
   section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
@@ -8610,3 +8614,73 @@ The code reviewer on the first commit, three findings, all taken:
   gone it is true again, and the note no longer says a re-run opens fewer steps. The follow-up review
   found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
   `/orchestrate` only, and the read-set figure above says it measures where the links sit.
+
+## 55. A kind that repeated gets a check before a line of prose
+
+Filed as AIW-26. §51 turned a kind of gate failure that repeated into one line of prose, proposed by
+`/feature-close` for `stack.md`'s *Conventions* or a standard. The issue cites Lauren Tan on the Syntax
+podcast: every failure mode she sees from an agent becomes a lint rule or an API refactored so the mistake
+cannot be written, because code remembers a decision without anyone reading a markdown file, and prose
+that piles up goes stale and contradicts itself. *When in doubt, reach for determinism.* That is from the
+issue's account of the episode; it was not watched for this.
+
+### 55.1 The rule
+
+- **One proposal per repeated kind, on the first rung that would have caught it**, naming the `Loopback:`
+  lines it would have caught. The rungs, strongest first: an API or type change that makes the mistake
+  impossible to write; a lint rule, custom where the linter allows; a test or a `verify.md` command; a line
+  of prose, only with the reason each of the other three could not catch it. A prose proposal without that
+  reason is not made.
+- **Rungs 1 to 3 are filed, not made**: one issue per accepted check, wherever the project already files
+  bugs, with its own labels and never the backlog label, the same shelf `owner-checks.md` files on. The
+  close runs no coder and no gate, so code it wrote would reach the default branch unreviewed in the
+  commit that retires the feature, and `stubs/verify.md` says a command is written only after it was run.
+  Where the project files bugs nowhere, the check is named in the report unfiled, and it does not fall
+  back to prose.
+- **Rung 4 is §51's rule unchanged**: *Conventions* by default, a standard where it is the subject, never
+  an installed file, written where the user accepts it.
+- **The user picks each proposal**: filed or written, or declined. Silence is still not a yes.
+- **The step is a branch file**, `feature-close/checks.md`, read only where a kind repeated, by §52's rule.
+  The body keeps the read of the `Loopback:` lines and the repetition test, which every close runs.
+- **The repeat threshold is §51's.** The issue asks for the same step with its order reversed; a kind seen
+  once is left alone.
+- **A review thread fixed under `/orchestrate --pr` leaves a line**, `Loopback: - Review: <kind>`, in the
+  record on the commit that fixed it. The issue counts a mistake pointed out in review the same as a gate
+  failure, and before this a round fixed it through the gates and recorded nothing. It is written for a
+  thread `review.md`'s step 2 gave standing and step 3 fixed; a thread answered in words leaves none. Only
+  `/orchestrate --pr` answers a review, so the feature is always `-`, and the close counts the line as it
+  counts any `-` line.
+
+| Rejected | Why not |
+|---|---|
+| **offer every rung and let the user pick** | The cheapest is picked each time, and the cheapest is prose: the failure the issue describes. |
+| **the close makes the code change itself** | It runs no coder and no gate. A type or a lint rule written there lands unreviewed, in a commit whose subject is retiring a feature. |
+| **file prose as an issue too** | A line the user has just approved, written by the command that commits anyway, needs no ticket, and §51 already put it where the project owns it. |
+| **a review line for the human owner's threads only** | The forge does not tell the owner apart from any other writer with standing, and standing is already the test step 2 applies before a fix is made. |
+| **fall back to prose where nothing files bugs** | It would make the rung the project cannot file the one it always gets. The check is named in the report instead. |
+
+### 55.2 What it cost
+
+`feature-close/SKILL.md` 14516 → 13910 bytes and 135 → 129 instructions (limit relocked 14848 → 14336);
+the new `checks.md` 2703 bytes and 26 instructions (limit 3072); `tracker.md` 6818 → 6975 for its one new
+row, and `dropped.md` 2303 → 2348. `workflow.md`'s command table says *a check or rule accepted* in the
+bytes its old wording took, so the always-loaded pair did not move. Template prose 481631 → 483930, and the
+`our-templates` ceiling raised by hand, 481792 → 484352, citing this section.
+
+The review line: `context/gates.md` 8704 → 8802 (limit 8704 → 9216), `orchestrate/review.md` 10098 →
+10397 (10240 → 10752) and 92 instructions, and the body's read 13910 → 13947. Template prose 483930 →
+484364, the ceiling raised again by hand to 484864. Both raises cite this section.
+
+The new tests were each seen failing with their rule broken (§43): rungs 1 and 2 swapped, and the backlog
+label's refusal removed from `checks.md`, and the line taken out of `review.md`'s step 3. Packed and installed into an empty repository: `check` clean,
+`update --dry-run` 182 files current, both skill trees carry `checks.md`, and both copies of `review.md`
+carry the review line.
+
+### 55.3 What is unobserved
+
+- **No close has proposed a check yet.** That a model reaches past prose to a type or a lint rule when the
+  rung order says to, rather than naming a lint rule nobody can write, is untested.
+- **No review round has written a line yet**, so whether a reviewer's finding names the same kind a gate
+  would have is untested.
+- **Whether a filed check gets built** is the project's: the close files it and the workflow neither ranks
+  it nor acts on it, as with a bug.

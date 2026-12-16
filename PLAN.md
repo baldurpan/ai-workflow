@@ -99,6 +99,11 @@ into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`
 `/feature-close`. The always-loaded pair falls from 274 instructions to 199, and holds there under a
 ratchet beside its byte ceiling; the six commands that run no gate read 75 fewer.
 
+**Pending, not yet released: §55** (AIW-26), for a kind of loopback that repeated, `/feature-close` now
+proposes the strongest check that would have caught it: an API or type change, a lint rule, a test or a
+`verify.md` command, each filed as an issue. A line of prose comes last, only with why none of those could.
+A review thread fixed under `/orchestrate --pr` now leaves a `Loopback:` line too, which the close counts.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says
