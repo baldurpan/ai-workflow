@@ -1156,7 +1156,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     const onboard = flat(skillBody('onboard'));
     assert.match(onboard, /\*\*Then put the phase trees out of Gate 1's way, and prove they are\.\*\*/);
     assert.match(onboard, /\*\*Write `\.phase-trees\/` into this project's `\.gitignore`\*\* at the repository root/);
-    assert.match(onboard, /Not `\.git\/info\/exclude`/, 'per-clone, and inside a directory a host may refuse');
+    // §57.5: the reason not to use .git/info/exclude went on the evidence of a run (ON-R2, onboard-verify).
     assert.match(onboard, /one the lint command must reject, and one test that must fail/);
     assert.match(onboard, /\*\*None of them may see either file\.\*\*/);
     assert.match(onboard, /\*\*Say which tool and which setting\*\*/);
@@ -1922,7 +1922,7 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /review and merge are yours/i, "and git.md's line is quoted");
     assert.match(all, /stay alive watching a check run/i, 'no polling, same as --pr');
     assert.match(all, /It removes nothing either/i, 'and the tree it made outlives it');
-    assert.match(all, /Nothing merges, nothing waits for CI, and nothing is removed/, 'the Rules carry it');
+    // §57.5: the Rules line that restated this section went (RE-4), as /orchestrate's did (OR-6).
   });
 
   it('a moved version is not a shipped change, and the report has to say so', () => {
@@ -1942,7 +1942,8 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /The typed command is the permission, not a new answer/i);
     assert.match(all, /What it authorises is \*\*this invocation\*\*/);
     assert.match(all, /nothing here is written into \[`context\/git\.md`\]/i);
-    assert.match(all, /A sentence is not a command/i, 'and prose is not the ask');
+    // §57.5: RE-1 — the always-loaded copy is the one every command reads.
+    assert.match(flat(readTemplate('context/workflow.md')), /a sentence is not a command/i, 'and prose is not the ask');
   });
 
   it('every document that shows the command set shows it', () => {
@@ -2153,7 +2154,8 @@ describe('/onboard adopts an existing AGENTS.md', () => {
     assert.ok(adopt > 0, 'the adoption step exists');
     assert.ok(prune > adopt, 'pruning comes after every step that writes a destination');
     assert.match(onboard, /Nothing is deleted here/, 'the adoption step deletes nothing');
-    assert.match(onboard, /Copy before cut/, 'the ordering is stated as a standing rule');
+    // §57.5: the Rules line *Copy before cut* went; Step 10 states the order where it acts.
+    assert.match(onboard, /Only now, with the six stubs written/, 'the ordering is stated where it acts');
   });
 
   it('the tracking step reports even when it has nothing to ask', () => {
@@ -2197,7 +2199,7 @@ describe('/onboard adopts an existing AGENTS.md', () => {
   });
 
   it('loses nothing it could not place', () => {
-    assert.match(onboard, /Never delete a claim you could not place/);
+    assert.match(onboard.replace(/\s+/g, ' '), /A claim you could not place stays exactly where it is/);
   });
 });
 
@@ -4118,11 +4120,11 @@ describe('a branch loads only where it applies', () => {
     // §55: the check proposed for a kind that repeated.
     ['feature-close', 'checks.md', /\*\*Where a kind repeated, read \[`checks\.md`\]/, 'one edited standard makes the whole tree'],
     ['orchestrate', 'pr.md', /Then read \[`pr\.md`\]\(pr\.md\) beside this file, before the commit/, 'It cannot invent a branch'],
-    ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'Never write down an invocation you have not run'],
+    ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'test one assumption before writing it down'],
     ['onboard', 'ask-reviewer.md', /Read \[`ask-reviewer\.md`\]/, 'Say plainly what the fallback costs'],
     ['onboard', 'ask-git.md', /Read \[`ask-git\.md`\]/, 'Never negotiate away'],
     ['onboard', 'ask-tracking.md', /Read \[`ask-tracking\.md`\]/, 'Never write the tracker answer and delete the tree files in the same run'],
-    ['onboard', 'ask-verify.md', /Read \[`ask-verify\.md`\]/, 'This is the most valuable step in this command'],
+    ['onboard', 'ask-verify.md', /Read \[`ask-verify\.md`\]/, 'Verify *Prepare a fresh tree* in a tree that is actually fresh'],
     ['onboard', 'ask-stack.md', /Read \[`ask-stack\.md`\]/, 'Write "none" if there is none'],
     ['onboard', 'ask-release.md', /Read \[`ask-release\.md`\]/, 'This step installs nothing'],
     ['feature-implement', 'overlap.md', /read \[`overlap\.md`\]\(overlap\.md\) beside this file before anything of that phase is landed/, 'Its Note stops naming its tree', 'parallel.md'],

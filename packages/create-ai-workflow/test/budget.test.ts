@@ -138,6 +138,9 @@ describe('what a command loads is derived from what it links', () => {
   });
 
   it('every command reads the file that holds the rules', () => {
+    // §57.5: what puts workflow.md in front of every command is the block, not a line in each body.
+    const block = readFileSync(path.join(templatesDir, 'blocks/agents-block.md'), 'utf8').replace(/\s+/g, ' ');
+    assert.match(block, /Read \[`context\/workflow\.md`\]\(context\/workflow\.md\) before using any command/);
     for (const { command, files } of sets) {
       assert.ok(files.includes('context/workflow.md'), `${command} links workflow.md`);
     }

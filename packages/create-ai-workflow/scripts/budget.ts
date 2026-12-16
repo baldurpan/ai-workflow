@@ -90,8 +90,10 @@ export function readSets(): { command: string; files: string[] }[] {
       const linked = [...body.matchAll(/]\(\.\.\/\.\.\/\.\.\/context\/([a-z-]+(?:\.notes)?\.md)\)/g)].map(
         (m) => m[1] as string,
       );
+      // The block's first instruction is to read workflow.md before any command, so it is in every set
+      // whether or not the body links it too (§57.5: a body's own *Read workflow.md* line went).
       const files = [block, `skills/${name}/SKILL.md`];
-      for (const name of [...new Set(linked)].sort()) {
+      for (const name of [...new Set(['workflow.md', ...linked])].sort()) {
         const stub = `stubs/${name}`;
         files.push(ours.has(stub) ? stub : `context/${name}`);
       }

@@ -1,8 +1,7 @@
 # /onboard — Step 8, the stack
 
 Read this from step 8 of [`SKILL.md`](SKILL.md), and only where step 8 is reached: after step 7, never ahead
-of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
-holds here, *An answer already written is not re-asked* among them.
+of it. Every rule in `SKILL.md` holds here, *An answer already written is not re-asked* among them.
 
 What each section takes is in [`context/stack.notes.md`](../../../context/stack.notes.md), including the
 rule that a generated changelog is an output rather than a documentation surface. Start from what Step 1

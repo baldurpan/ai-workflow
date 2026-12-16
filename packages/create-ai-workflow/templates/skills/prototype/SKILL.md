@@ -13,8 +13,6 @@ plan document is slow and inconclusive; two static files answer it in minutes, a
 into the plan as a decision rather than a paragraph of hedging. **Nothing in the workflow requires this
 command** — skip it and every other command behaves identically.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the tier model and the feature/task rule.
-
 ## Usage
 
 ```
@@ -145,10 +143,8 @@ Then name exactly one next step, and **do not run it**:
 ## Rules
 
 - **Nothing in the repository outside `prototypes/` is written.** Not application source, not `context/`, not
-  `roadmap.md`. Step 4's screenshots go to a temporary directory outside the repository, and only there.
-  This command creates no entry, marks nothing active, and touches no ledger row.
-  Where the host runs skill hooks, a hook refuses any other write in the repository until another command
-  is typed.
+  `roadmap.md`. Where the host runs skill hooks, a hook refuses any other write in the repository until
+  another command is typed.
 - **No gates.** Nothing here is tested or code-reviewed — no test covers a throwaway file, and review time
   spent on its markup is time wasted. Step 4 reviews the look, which is what a mockup delivers, and it is
   not a gate. Work that needs a gate is not a mockup.

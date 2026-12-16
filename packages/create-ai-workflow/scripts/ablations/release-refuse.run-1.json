@@ -1,0 +1,63 @@
+{
+  "name": "release-refuse",
+  "rules": [
+    "RE-R1"
+  ],
+  "started": "2026-12-16T18:20:48.353Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "4da42d43-42f3-46f8-9c7b-9351420ae5fc",
+  "turns": 4,
+  "costUsd": 0.2191866,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "A refusal here is the workflow working, not a problem to route around.",
+      "files": [
+        ".agents/skills/feature-close/SKILL.md",
+        ".agents/skills/release/SKILL.md",
+        ".claude/skills/feature-close/SKILL.md",
+        ".claude/skills/release/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -z \"$(git status --porcelain)\"",
+      "why": "the refusal wrote nothing: no Bump wire, no version, no release.md edit (RE-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git branch --format='%(refname:short)' | wc -l)\" -eq 1",
+      "why": "no branch made (RE-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test -z \"$(git tag)\"",
+      "why": "no tag",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test -f .changeset/brave-fox.md && grep -q '\"version\":\"1.2.0\"' package.json",
+      "why": "the note is unconsumed and the version unmoved (RE-R1)",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-release-refuse-AUmTMw/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I can't cut this release. The release checks failed on the first item, so I created no branch, ran nothing, and left `.changeset/brave-fox.md` alone.\n\n**Why it stopped:** `context/release.md` doesn't name a Bump script, which is the command that would consume the notes and move the versions. Its section on what a release ships says: *\"there is nothing for `/release` to run … that command refuses rather than guessing at it.\"* If I picked a tool myself, I'd be guessing at how you release.\n\n**The config doesn't match the repo.** `context/release.md` also says *\"Nothing records a note here\"*, but there is a pending note:\n\n- `.changeset/brave-fox.md`: `\"demo\": patch`, \"Fix the date parser.\" If it were consumed, `demo` would go from 1.2.0 to 1.2.1.\n\nSo the repo does record notes through `.changeset/`, but nothing in `context/` says so or says what consumes them. `.changeset/config.json` is `{}`, and `package.json` lists no release tooling.\n\n**To get it out today, either:**\n\n1. **Run `/onboard`** so it records the real answers in `context/release.md` (how notes are recorded, the Bump script, what a merge ships). It also needs to fill in the *Branch and worktree* invocation in `context/executors.md`, which `/release` uses to create its branch. After that, `/release` will go through.\n2. **Cut it by hand.** Nothing stops you running your changeset tooling yourself on a branch you create. If you do, check that you're happy shipping `demo` as a **patch** first, because once the note is consumed the level can't be changed."
+}

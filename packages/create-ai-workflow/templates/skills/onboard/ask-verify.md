@@ -1,11 +1,9 @@
 # /onboard — Step 7, the verification commands
 
 Read this from step 7 of [`SKILL.md`](SKILL.md), and only where step 7 is reached: after step 6, never ahead
-of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
-holds here, *An answer already written is not re-asked* among them.
+of it. Every rule in `SKILL.md` holds here, *An answer already written is not re-asked* among them.
 
-**This is the most valuable step in this command.** Do it properly. What each section of the file takes is
-in [`context/verify.notes.md`](../../../context/verify.notes.md).
+What each section of the file takes is in [`context/verify.notes.md`](../../../context/verify.notes.md).
 
 1. **Propose candidates.** Take the command claims Step 1 adopted, then read `package.json` scripts, or the
    stack's equivalent — `Makefile`, `composer.json`, `pyproject.toml`, `Cargo.toml`, the CI workflow. The
@@ -75,10 +73,9 @@ in [`context/verify.notes.md`](../../../context/verify.notes.md).
    of phases in detached checkouts under `.phase-trees/` **inside this working tree**, so every command
    above has to pass over that directory — or phase *k*'s gate lints the other phases' half-written work,
    runs their copies of the suite, and in at least one real configuration *writes* to them.
-   - **Write `.phase-trees/` into this project's `.gitignore`** at the repository root. Not
-     `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the
-     git directory at all. The entry is where most tools take their ignore list from, and it is also what
-     keeps these checkouts out of `git status` and out of `git add -A`.
+   - **Write `.phase-trees/` into this project's `.gitignore`** at the repository root. The entry is where
+     most tools take their ignore list from, and it is also what keeps these checkouts out of `git status` and
+     out of `git add -A`.
    - **Then prove it, because honouring that file is a per-tool setting and not every tool does.** Plant
      two files under `.phase-trees/probe/`: one the lint command must reject, and one test that must fail.
      Run every command bound for a gate section. **None of them may see either file.**

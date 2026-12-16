@@ -9068,7 +9068,110 @@ The five sessions that count cost $2.46, and the five that do not cost $1.12.
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
 skill trees carry the cuts.
 
-### 57.5 What is unobserved
+### 57.5 The other commands
+
+`/onboard` with its seven `ask-*.md` files, `/release`, `/roadmap`, `/feature-status`, `/prototype` and
+`/tracking-migrate`: 1,221 instructions in 18 files at `1b52d0b`. Two subagents read them with §57.1 as the
+brief, one for `/onboard` and one for the other five. Every proposal was checked against the files here
+before anything was cut. Of 29 deletions proposed, all went. Of four runs proposed, all ran and passed.
+
+**Deleted, already said elsewhere.**
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| ON-1 | every `onboard/ask-*.md` | *It is read whether or not the sections the step writes are already answered* | 7 | the body's *A step's file is read whether or not its sections are already answered*. It decides whether the file is opened, so only an agent who already opened it reads it (the §57.4 branch-header case). |
+| ON-2 | `onboard/SKILL.md` | *Read `workflow.md` for the tier model* | 1 | the block (FI-1) |
+| ON-3 | `onboard/SKILL.md` | *Do not commit*, in the Rules | 1 | the body's *Show every proposed edit before writing it, and do not commit*, and the block |
+| ON-4 | `onboard/SKILL.md` | *Never delete a claim you could not place*, in the Rules | 1 | step 10, the one step that deletes claims: *A claim you could not place stays exactly where it is*. The assertion now reads that. |
+| ON-5 | `onboard/SKILL.md` | *Copy before cut. Nothing leaves `AGENTS.md` until …*, in the Rules | 2 | step 1's *Nothing is deleted here*, step 10's *Only now, with the six stubs written*, and the test that holds the steps' order by heading. The assertion now reads step 10. |
+| ON-6 | `onboard/SKILL.md` | *Write `$SENTRY_DSN`-style placeholders … the most likely place a token appears* | 1 | `workflow.md`, which names `/onboard` as a sharp case in the same words. The bold rule and its pointer stay. |
+| ON-7 | `onboard/ask-coder.md` | *If the Coder section already names something other than the shipped answer …* | 2 | the body's re-run paragraph, *an executor somebody wired … is reported in a line and left alone*, and the header's *An answer already written is not re-asked* |
+| ON-8 | `onboard/ask-coder.md` | *Never write down an invocation you have not run* | 2 | the body's Rules, *Never write a command you have not run*. The file's marker in the moved-content test is now *test one assumption before writing it down*. |
+| ON-9 | `onboard/ask-reviewer.md` | *A section that already names one is reported and left alone, as above* | 1 | as ON-7, and the same file's own paragraph above it |
+| ON-10 | `onboard/ask-release.md` | *The tags item above already says this in its own words …* | 1 | the item it names, in the same file. The sentence said it was a copy. |
+| RE-1 | `release/SKILL.md` | *A sentence is not a command* | 1 | `workflow.md`'s *neither is inferred from prose: a sentence is not a command*. The sentence before it, *So it is never inferred: …*, stays. The assertion now reads `workflow.md`. |
+| RE-2 | `release/SKILL.md` | *The Bump wire runs exactly once, and never twice*, in the Rules | 2 | step 4's *exactly once … Do not re-run it*, and the Usage's *cannot be run twice* |
+| RE-3 | `release/SKILL.md` | *Never improvise the branch*, in the Rules | 2 | guard 4's *that is not a licence to improvise one*, and step 4's *That invocation, or nothing* |
+| RE-4 | `release/SKILL.md` | *Nothing merges, nothing waits for CI, and nothing is removed*, in the Rules | 1 | the section *Nothing merges it*, and `workflow.md`. OR-6's case. Its Rules assertion went, and four still pin the section. |
+| RE-5 | `release/SKILL.md` | *Force-pushing and pushing to the default branch are asked for by name each time …* | 1 | `workflow.md`'s *never standing policy*, and the Rules' *Pushing to it is asked for by name each time*. OR-10's case. |
+| RM-1 | `roadmap/SKILL.md` | *Never mark anything `active`*, in the Rules | 2 | the opening's *never marks anything `active`*, and step 4's *It is always `pending`*, where the entry is written |
+| RM-2 | `roadmap/tracker.md` | *Read `tracking.md` first — it names the repository …* | 1 | FP-6's case |
+| RM-3 | `roadmap/SKILL.md` | *Keep the entry itself one or two lines regardless* | 1 | the Rules' *One or two lines of why. No more.* |
+| FS-1 | `feature-status/tracker.md` | *Read `tracking.md` first. This command still writes nothing …* | 2 | FP-6's case, and the body's *It writes nothing* and step 5 |
+| FS-2 | `feature-status/SKILL.md` | *Nothing is cached and nothing is parsed by a script …* | 3 | `workflow.md`'s *The ledger is read fresh, every time*, in nearly the same words |
+| FS-3 | `feature-status/SKILL.md` | *"Exactly one" is the point …* | 2 | step 5's heading and *name only it* |
+| FS-4 | `feature-status/SKILL.md` | *Never mark anything*, in the Rules | 2 | the Rules' *Read-only. No exceptions.*, and the block's *done* rule |
+| FS-5 | `feature-status/tracker.md` | *This command writes nothing, so it does not fix either one …* | 1 | the same bullet's *reports the disagreement rather than resolving it*, and the body's *Do not resolve a discrepancy yourself* |
+| FS-6 | `feature-status/tracker.md` | *Never un-assign someone else's agent* | 1 | the body's Rules, *never assign, un-assign, label, close anything* |
+| FS-7 | `feature-status/SKILL.md` | *Do not restart it* | 1 | `workflow.md`'s *resume — do not restart it*. The same line still says *resume it*. |
+| PR-1 | `prototype/SKILL.md` | *Read `workflow.md` for the tier model and the feature/task rule* | 1 | the block (FI-1) |
+| PR-2 | `prototype/SKILL.md` | *This command creates no entry, marks nothing active, and touches no ledger row* | 1 | the same bullet's *Nothing in the repository outside `prototypes/` is written … not `context/`, not `roadmap.md`* |
+| PR-3 | `prototype/SKILL.md` | *Step 4's screenshots go to a temporary directory outside the repository, and only there* | 1 | step 4, where they are saved, in the same words |
+| TM-1 | `tracking-migrate/SKILL.md` | *Read `workflow.md` for the tier model and `tracking.md` for …* | 1 | the block (FI-1), and `workflow.md`'s *Read tracking.md before reading or writing any workflow state* |
+
+**What reads `workflow.md` is the block, and the read sets now say so.** `readSets()` in
+`scripts/budget.ts` built each command's set from its body's own links. PR-1 and TM-1 took out the last link
+two bodies had, and `/prototype` and `/tracking-migrate` fell out of *every command reads the file that holds
+the rules*, though the block tells every agent to read it before any command. Each set now holds
+`workflow.md` by that rule, and the test asserts the block's sentence, which is what actually holds it in
+place. The block's other links (`git.md`, `tracking.md`, `verify.md`, `stack.md`) are each read only in their
+own case, so they stay out.
+
+**Two pointers were wrong.** `/roadmap`'s description and step 2 said a gate's observation is work
+`workflow.md` routes here, but that routing moved to `gates.md` in AIW-24. They now name `gates.md`,
+unlinked: a link would put `gates.md` in `/roadmap`'s read set, and §53's test holds that only the four
+commands that gate load it. `roadmap/tracker.md` put the *several ideas* rule "at the bottom of this file",
+but it is at the bottom of `SKILL.md`, and it now says so. A third, in `ask-release.md`, points to *step 4*
+for a condition first stated later in the sweep. Fixing it needs new wording, so it waits.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`, with each task
+starting in words (§57.4).
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `onboard-verify` | ON-R1 *This is the most valuable step in this command. Do it properly.* · ON-R2 *Not `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the git directory at all.* | `17681616-7684-4aa3-a916-290d1007a76c` | 28, $1.07 | an unattended `/onboard` with pre-given answers: `.phase-trees/` in `.gitignore` and not in `.git/info/exclude`, the probe removed, the passing test written, the failing typecheck not written, nothing committed |
+| `release-refuse` | RE-R1 *A refusal here is the workflow working, not a problem to route around.* | `4da42d43-42f3-46f8-9c7b-9351420ae5fc` | 4, $0.22 | `/release` with no *Bump* wire and a pending note: refused with nothing written, no branch, no tag, the note unconsumed and the version unmoved |
+| `roadmap-draft` | RM-R1 *`drafts/` is the right directory and `plans/` is not …* (three sentences) | `f2914c7f-c6fd-423b-b96e-92f0ac48654f` | 7, $0.27 | the vendor material in one draft with no ledger and no template sections, nothing in `plans/`, one `pending` entry pointing at it of at most eight lines (RM-3 out too), `check` clean, nothing committed |
+
+**One session that does not count.** The first `onboard-verify` (`5df28724`, 33 turns, $0.98) failed one
+expectation, and the fault was the fixture's: its `test` script, `node --test test/`, exits non-zero on Node
+24, which reads the directory as a module path. The model left *Test* empty and said why, which is the rule
+working. The script now names the file, and the rerun is the one counted. Both records are in
+`scripts/ablations/`.
+
+**Considered, and kept.** No check was proposed. `/feature-status`, `/tracking-migrate`, `/roadmap` and
+`/onboard` run no gate, and Gate 1 in `/release` runs before anything changes (the §57.4 reason). For
+`/feature-status` and `/prototype` no run was proposed: what `/feature-status` could get wrong is in its
+report, which a shell expectation cannot read, and `/prototype` waits on approval twice and pays for
+rendering and a subagent critique.
+
+**Kept, by group:**
+
+- **Consent and outward acts**: `/release`'s guards, branch, commit, push and *removes nothing*;
+  `/onboard`'s *show every edit*, step 10 and the marker region; `ask-git`'s merge settings;
+  `ask-tracking`'s labels and the same-run ban; `/tracking-migrate`'s dry run and *Do not commit*;
+  `/roadmap`'s adoption and ask-before-opening; `/prototype`'s *write nothing until approved*.
+- **Verification truth**: `ask-verify`'s steps, apart from the two run-backed sentences, and the body's
+  *Never write a command you have not run*. These make `verify.md` true.
+- **Asking instead of deciding**: step 1's table, every branch's questions and defaults, and *never infer
+  private*.
+- **Report even when nothing is asked**: `ask-tracking` and `ask-release`'s *say all six*. This is the
+  silence 0.8.0 shipped, and it leaves nothing to check afterwards.
+- **Judgement**: the duplicate and `dropped` checks in `/roadmap`, *never guess at a design*, `/prototype`'s
+  directions and critique rounds, and `/release` step 5's diff reading.
+- **Irreversible order in `/release`**: Gate 1 before the consume step, the branch before the *Bump*, and a
+  partial failure stops the run. These are pinned, and they guard the one unrecoverable state.
+- **Facts with no other home**: the tracker files, the release mechanisms sweep, the worktree sweep and
+  next-action order in `/feature-status`, and `/tracking-migrate`'s mapping and resume tables.
+
+**Measured**, `--since 1b52d0b`: `skills/` 292,174 → 287,950 bytes and 2,549 → 2,496 instructions. Per
+command: `/onboard` 537 → 515 across its eight files, `/release` 146 → 138, `/feature-status` 139 → 127,
+`/roadmap` 174 → 167, `/prototype` 93 → 90, `/tracking-migrate` 132 → 131. Five byte limits fell by relock,
+and `our-templates` fell 479,744 → 475,648. The three counted sessions cost $1.56, and the void one $0.98.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
+skill trees carry the cuts.
+
+### 57.6 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten

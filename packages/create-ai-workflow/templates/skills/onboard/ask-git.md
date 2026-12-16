@@ -1,8 +1,7 @@
 # /onboard — Step 4, who commits, where work lands, and whether it is pushed
 
 Read this from step 4 of [`SKILL.md`](SKILL.md), and only where step 4 is reached: after step 3, never ahead
-of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
-holds here, *An answer already written is not re-asked* among them.
+of it. Every rule in `SKILL.md` holds here, *An answer already written is not re-asked* among them.
 
 **Ask these. They are the questions the workflow used to answer by inference.**
 
