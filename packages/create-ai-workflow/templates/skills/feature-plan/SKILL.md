@@ -85,7 +85,8 @@ planner's own default shape:
 - **If `prototypes/<NAME>/` exists at the repository root**, what [`prototype.md`](prototype.md) beside
   this file says goes in the brief from it.
 - **If `context/vision.md` exists**, what [`vision.md`](vision.md) beside this file says goes in the brief
-  from it, and in the report.
+  from it, and in the report. Without it, there is no vision on record: say so in one line of the report,
+  and go on.
 - **The full section list from `context/plan-template.md`, stated as required output**, in order, with the
   ledger's exact column set. A general-purpose planner will otherwise emit implementation-steps-and-
   acceptance-criteria — a per-phase artifact, not a plan — and you will throw it away.

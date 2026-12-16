@@ -23,9 +23,14 @@ export function check(root: string): number {
   const notes = problems.filter((p) => p.level === 'note');
 
   if (problems.length === 0) {
-    // Under the tracker answer none of these exist as files, so there is nothing local to report on.
+    // Under the tracker answer the backlog and its plans are not files, but context/vision.md still is
+    // (§63.1) and was checked when present.
     if (trackingAnswer(root) === 'tracker') {
-      info(`${green('ok')} nothing structural to check — the backlog and its plans are in the tracker`);
+      info(
+        exists(path.join(root, CONTEXT_DIR, 'vision.md'))
+          ? `${green('ok')} vision is structurally sound — the backlog and its plans are in the tracker`
+          : `${green('ok')} nothing structural to check — the backlog and its plans are in the tracker`,
+      );
       return 0;
     }
     info(`${green('ok')} roadmap, plans, history and vision are structurally sound`);

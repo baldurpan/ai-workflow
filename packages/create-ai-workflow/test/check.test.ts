@@ -234,6 +234,29 @@ describe('the tracker answer', () => {
       `errors: ${messages(problems).join(', ')}`,
     );
   });
+
+  // §63.1: context/vision.md stays a file under either answer and is checked under both, so a clean run
+  // with one says it was checked rather than that there was nothing to check.
+  it('a clean run says the vision was checked when there is one', () => {
+    const said = (): string => {
+      const out: string[] = [];
+      const write = process.stdout.write;
+      process.stdout.write = ((chunk: string) => (out.push(String(chunk)), true)) as typeof process.stdout.write;
+      try {
+        assert.equal(check(alt), 0, `problems: ${messages(runChecks(alt)).join(', ')}`);
+      } finally {
+        process.stdout.write = write;
+      }
+      return out.join('');
+    };
+
+    rmSync(path.join(alt, 'context/vision.md'), { force: true });
+    assert.match(said(), /nothing structural to check — the backlog and its plans are in the tracker/);
+
+    writeFileSync(path.join(alt, 'context/vision.md'), '# Vision\n\n### Runs offline — `settled`\n\nOne line.\n');
+    assert.match(said(), /vision is structurally sound — the backlog and its plans are in the tracker/);
+    rmSync(path.join(alt, 'context/vision.md'), { force: true });
+  });
 });
 
 describe('the plan size budget', () => {

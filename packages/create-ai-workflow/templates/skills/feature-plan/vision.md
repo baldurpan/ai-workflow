@@ -1,7 +1,6 @@
 # /feature-plan — the project's vision
 
-Read this from step 4 of [`SKILL.md`](SKILL.md), and only where `context/vision.md` exists. Without it,
-there is no vision on record: say so in one line of the report, and go on.
+Read this from step 4 of [`SKILL.md`](SKILL.md), and only where `context/vision.md` exists.
 
 ## What goes in the draft's brief
 

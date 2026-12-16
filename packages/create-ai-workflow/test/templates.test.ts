@@ -4424,7 +4424,8 @@ describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
     assert.match(body, /\*\*If `context\/vision\.md` exists\*\*, what \[`vision\.md`\]\(vision\.md\) beside this file says goes in the brief/);
     assert.match(branch, /only where `context\/vision\.md` exists/);
     assert.match(branch, /\*\*Every `settled` entry of `context\/vision\.md`, verbatim\*\*/);
-    assert.match(branch, /there is no vision on record: say so in one line of the report/);
+    assert.match(body, /Without it, there is no vision on record: say so in one line of the report/);
+    assert.doesNotMatch(branch, /no vision on record/, 'the branch is never read when the file is missing');
   });
 
   it('sends a conflict with a settled entry to §9 as needing a person, quoting both', () => {
