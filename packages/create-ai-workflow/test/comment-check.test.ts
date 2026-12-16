@@ -9,7 +9,7 @@ import { install } from '../src/commands/install.ts';
 import { templatesDir } from '../src/paths.ts';
 
 /**
- * §56. The script Gate 2 opens with, run the way `context/gates.md` runs it: `sh`, from inside the
+ * §57. The script Gate 2 opens with, run the way `context/gates.md` runs it: `sh`, from inside the
  * repository, with an optional base. Every comment the change added that carries no URL is printed as
  * `<path>:<line>: <text>`, and the exit code is the verdict.
  */

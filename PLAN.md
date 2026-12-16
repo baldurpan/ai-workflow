@@ -104,7 +104,7 @@ proposes the strongest check that would have caught it: an API or type change, a
 `verify.md` command, each filed as an issue. A line of prose comes last, only with why none of those could.
 A review thread fixed under `/orchestrate --pr` now leaves a `Loopback:` line too, which the close counts.
 
-**Pending, not yet released: §56** (AIW-25), a comment the change added carries an `http(s)://` URL or it
+**Pending, not yet released: §57** (AIW-25), a comment the change added carries an `http(s)://` URL or it
 does not exist. The rule lives in `roles/coder.md`, and Gate 2 opens with `context/comment-check.sh`, plain
 `sh`, `git` and `awk`, which reads the diff against its base and reports each added comment without one;
 directives a tool reads are not comments for it. The passages that said the opposite are gone.
