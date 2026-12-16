@@ -11,7 +11,8 @@ follows at the end of this mode: an owner check belongs to the code that landed,
 feature was later given. So an item about a phase that landed is an owner check like any other, and an item
 about work that was never written is **waived by construction** — say that in one line rather than walking
 it. A feature with no landed phase has nothing here at all. ***What kept going wrong* runs too**, over the
-phases that landed: a mistake the gates kept catching is a lesson whatever the outcome.
+phases that landed, and an accepted check is filed the same way: a mistake the gates kept catching is a
+lesson whatever the outcome.
 
 1. Append a `context/history.md` row with outcome `dropped` (or `superseded by <name>`) and **the reason
    the user gave**, verbatim in substance, not softened. That row is what stops the idea being re-proposed,
