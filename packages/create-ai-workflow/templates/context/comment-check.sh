@@ -20,10 +20,47 @@ base=$(git merge-base "$ref" HEAD 2>/dev/null) || {
   exit 2
 }
 
+owned=context/.state/manifest.json
+
 {
   git -c core.quotePath=false diff -U0 -M --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ "$base"
   git -c core.quotePath=false ls-files --others --exclude-standard | sed 's/^/UNTRACKED /'
-} | awk -v q="'" '
+} | LC_ALL=C awk -v q="'" -v owned="$owned" '
+function unquote(p,    out, i, c, n) {
+  sub(/\t$/, "", p)
+  if (p !~ /^".*"$/) return p
+  p = substr(p, 2, length(p) - 2)
+  out = ""
+  for (i = 1; i <= length(p); i++) {
+    c = substr(p, i, 1)
+    if (c != "\\") { out = out c; continue }
+    c = substr(p, ++i, 1)
+    if (c == "t") out = out "\t"
+    else if (c == "n") out = out "\n"
+    else if (c ~ /[0-7]/) { n = (c * 64) + (substr(p, i + 1, 1) * 8) + substr(p, i + 2, 1); i += 2; out = out sprintf("%c", n) }
+    else out = out c
+  }
+  return out
+}
+
+function read_owned(    line, key) {
+  while ((getline line < owned) > 0) {
+    if (line ~ /^  "managedFiles": \{/) { inside = 1; continue }
+    if (!inside) continue
+    if (line ~ /^  \}/) break
+    if (line !~ /^    "/) continue
+    key = line
+    sub(/^    "/, "", key)
+    sub(/": ".*$/, "", key)
+    gsub(/\\"/, "\"", key)
+    gsub(/\\\\/, "\\", key)
+    tool[key] = 1
+  }
+  close(owned)
+}
+
+BEGIN { read_owned() }
+
 function family(path,    base, ext, n, parts) {
   n = split(path, parts, "/")
   base = parts[n]
@@ -45,11 +82,10 @@ function family(path,    base, ext, n, parts) {
   return ""
 }
 
-# Comments a tool reads are not comments for this rule: lint and type-checker directives, documentation
-# tags, build constraints, license headers.
 function directive(text) {
   sub(/^[ \t\n\/*!-]+/, "", text)
-  if (text ~ /^@[A-Za-z_]/) return 1
+  if (text ~ /^@(ts-|phpstan-|psalm-)/) return 1
+  if (text ~ /^@(license|preserve|jsx|jsxImportSource|jsxRuntime|jsxFrag|flow|noflow|vite-ignore|refresh|vitest-environment|jest-environment|format|noformat|generated|type|typedef|param|arg|argument|returns|return|template|callback|property|prop|enum|satisfies|import|overload|this|extends|augments|implements|deprecated|internal|var|throws|codeCoverageIgnore)([^A-Za-z0-9_-]|$)/) return 1
   if (text ~ /^(eslint|global |globals |biome-ignore|prettier-ignore|deno-lint-ignore|deno-fmt-ignore|dprint-ignore|oxlint-|tslint:|jshint|stylelint-|markdownlint|cspell:|spell-checker:|svelte-ignore|webpack[A-Z]|#__PURE__|#__NO_SIDE_EFFECTS__|# sourceMappingURL=|<reference |<amd-)/) return 1
   if (text ~ /^(istanbul|c8|v8) ignore/) return 1
   if (text ~ /^(noqa|nosec|NOLINT|nolint|lint:ignore|go:|\+build|shellcheck |hadolint |tflint-ignore|checkov:|yamllint |rubocop:|frozen_string_literal:|swiftlint:|phpcs:|noinspection|clang-format )/) return 1
@@ -141,7 +177,7 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
 
 /^\+\+\+ / && prev ~ /^--- / {
   prev = $0
-  file = substr($0, 5)
+  file = unquote(substr($0, 5))
   if (file == "/dev/null") { file = ""; next }
   sub(/^b\//, "", file)
   if (!(file in seen)) { seen[file] = 1; files[++nfiles] = file }
@@ -158,7 +194,7 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
   next
 }
 /^UNTRACKED / {
-  file = substr($0, 11)
+  file = unquote(substr($0, 11))
   if (!(file in seen)) { seen[file] = 1; files[++nfiles] = file }
   whole[file] = 1
   file = ""
@@ -170,6 +206,7 @@ END {
   found = 0
   for (f = 1; f <= nfiles; f++) {
     path = files[f]
+    if (path in tool) continue
     fam = family(path)
     if (fam == "") continue
     scan(path, fam)

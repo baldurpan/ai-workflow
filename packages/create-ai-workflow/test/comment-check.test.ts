@@ -43,11 +43,12 @@ function repo(files: Record<string, string> = {}) {
   for (const [name, content] of Object.entries(files)) write(name, content);
   git('add', '-A');
   git('commit', '-q', '--allow-empty', '-m', 'base');
-  const check = (...args: string[]) => {
-    const result = spawnSync('sh', [script, ...args], { cwd: dir, env: gitEnv, encoding: 'utf8' });
+  const check = (...args: string[]) => checkIn({}, ...args);
+  const checkIn = (env: Record<string, string>, ...args: string[]) => {
+    const result = spawnSync('sh', [script, ...args], { cwd: dir, env: { ...gitEnv, ...env }, encoding: 'utf8' });
     return { status: result.status, lines: result.stdout.split('\n').filter(Boolean), stderr: result.stderr };
   };
-  return { dir, git, write, check };
+  return { dir, git, write, check, checkIn };
 }
 
 describe('the comment check reports what the change added', () => {
@@ -118,6 +119,27 @@ describe('what the comment check does not count as a comment', () => {
     assert.deepEqual(r.check(), { status: 0, lines: [], stderr: '' });
   });
 
+  it('passes only the @-tags a tool reads, not one that records a shortcut', () => {
+    const r = repo({ 'a.ts': '' });
+    r.write(
+      'a.ts',
+      [
+        '// @ts-ignore the reason goes here',
+        '/** @deprecated use g */',
+        '/** @jsxImportSource preact */',
+        'function f() {}',
+        '',
+        '// @todo the principled fix is longer',
+        'const a = 1;',
+        '',
+        '// @hack until upstream moves',
+        'const b = 2;',
+        '',
+      ].join('\n'),
+    );
+    assert.deepEqual(r.check().lines, ['a.ts:6: @todo the principled fix is longer', 'a.ts:9: @hack until upstream moves']);
+  });
+
   it('reads past comment markers inside strings', () => {
     const r = repo({ 'a.ts': '', 'b.py': '', 'c.yml': '' });
     r.write('a.ts', 'const u = "https://x.y"; const s = \'a // b\';\nconst t = `\n// in a template\n`;\nconst r = /\\/\\//g;\n');
@@ -139,6 +161,31 @@ describe('what the comment check reads as the change', () => {
     const r = repo();
     r.write('new.rs', 'fn main() {}\n// a new file\n');
     assert.deepEqual(r.check().lines, ['new.rs:2: a new file']);
+  });
+
+  it('reads a tracked file whose path git writes with a tab or in quotes', () => {
+    const r = repo({ 'src/a b.ts': 'const a = 1;\n', 'src/c"d.ts': 'const c = 1;\n' });
+    r.write('src/a b.ts', 'const a = 1;\n// spaced\n');
+    r.write('src/c"d.ts', 'const c = 1;\n// quoted\n');
+    assert.deepEqual(r.check().lines, ['src/a b.ts:2: spaced', 'src/c"d.ts:2: quoted']);
+  });
+
+  it('reads no file the install manifest names, so an uncommitted install is not the change', () => {
+    const r = repo();
+    r.write(
+      'context/.state/manifest.json',
+      `${JSON.stringify({ schemaVersion: 1, version: '0.0.0', adapters: [], managedFiles: { 'context/tool.sh': 'x', 'standards/examples/a.ts': 'x' } }, null, 2)}\n`,
+    );
+    r.write('context/tool.sh', '# shipped with the tool\nx=1\n');
+    r.write('standards/examples/a.ts', '// a teaching comment\n');
+    r.write('src/own.ts', '// the project\'s own\n');
+    assert.deepEqual(r.check().lines, ['src/own.ts:1: the project\'s own']);
+  });
+
+  it('reads a file with non-ASCII text in its code under a UTF-8 locale', () => {
+    const r = repo();
+    r.write('a.sh', 'x=café\n# plain\n');
+    assert.deepEqual(r.checkIn({ LC_ALL: 'C.UTF-8' }), { status: 1, lines: ['a.sh:2: plain'], stderr: '' });
   });
 
   it('reads a renamed file by what the rename changed, not as a new file', () => {

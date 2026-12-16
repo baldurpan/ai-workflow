@@ -8661,10 +8661,21 @@ Astro. A file it does not know is not read, Markdown and plain text among them, 
 **Consecutive line comments are one comment**, so a URL on any line of a paragraph carries it; block
 comments are one each, adjacent or not. Markers inside `'…'` and `"…"` on one line, backtick strings and
 Python triple quotes are skipped, a `#` counts only at the start of a word, and a `//` after `:` is a URL
-scheme. **A directive** is a comment that begins with an `@`-tag (`@ts-expect-error`, `@license`, a JSDoc
-tag) or with a lint, formatter, coverage or build marker on a list in the script (`eslint-disable`,
-`biome-ignore`, `noqa`, `# type:`, `//go:build`, `rubocop:` and others), or is a license header. A shebang
-on line 1 is never read.
+scheme. **A directive** is a comment that begins with an `@`-tag a tool reads (`@ts-expect-error`,
+`@license`, `@jsxImportSource`, a JSDoc type or parameter tag) or with a lint, formatter, coverage or build
+marker (`eslint-disable`, `biome-ignore`, `noqa`, `# type:`, `//go:build`, `rubocop:` and others), both on
+lists in the script, or is a license header. **Any `@`-word is not enough**: `@todo`, `@fixme` and `@hack`
+are the shortcut the rule exists to stop, and a review found that the first version let every one through.
+A shebang on line 1 is never read.
+
+**It reads no file the install owns.** Every path in `context/.state/manifest.json` is skipped. Straight
+after an install nothing is committed, and an `update` mid-feature modifies tool-owned files, so either
+would put the tool's own comments in the diff, the script's among them, and a `FAIL` there would loop the
+coder into editing files the next `update` overwrites. **Paths are read as git writes them**: a name with a
+space ends in a tab in the diff header, and a name with a `"`, a backslash or a control character arrives
+quoted; the first version missed both and passed such a file unread. **`awk` runs in the C locale**, because
+macOS's `awk` under a UTF-8 locale stops on a non-ASCII character in code and the check exited 2 on any
+such file. Every marker it looks for is ASCII, so reading bytes loses nothing.
 
 **The other passages the issue named.** `plan-template.notes.md` numbered §3's decisions so *source
 comments* could cite them, and its standing rule said source comments cite plan sections; both now say
@@ -8691,11 +8702,13 @@ workaround. `dates.md`, `biome.md` and `typescript/rules.md` put a suppression's
 Two limits raised by hand with a `§55` why: `context/roles/coder.md` 8192 → 9216, at 8984, and
 `context/gates.md` 8704 → 9728, at 9288; `our-templates` 481792 → 484352, at 483729. Every other file stayed
 inside its limit, and `/feature-implement` is at 135 instructions and `/feature-close` at 134. The always-loaded
-pair is untouched. `test/comment-check.test.ts` runs the script in fourteen throwaway repositories, and five
+pair is untouched. `test/comment-check.test.ts` runs the script in eighteen throwaway repositories, and five
 tests in `templates.test.ts` pin the prose. **Each was seen failing with its rule broken (§43)**: ten
 mutations of the script, one per rule (the URL test, added lines only, directives, strings, grouping line
 comments, keeping blocks apart, the merge base, untracked files, renames), and the three prose pins against
-the templates as they were before this change. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
+the templates as they were before this change. The review round added five more, each seen failing the same
+way: the tab after a spaced path, a quoted path, the manifest, the C locale, and `@todo` and `@hack` read as
+directives. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
 in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyBox `awk`.
 
 ### 55.3 What is unobserved, and what it misses
@@ -8714,4 +8727,5 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
   code is not the 2 the gate's contract names, so whether an agent then says so and reviews without it is
   unobserved.
 - **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
-  teaching files a person reads, never in a change's diff, so the check never sees them.
+  teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
+  committed.
