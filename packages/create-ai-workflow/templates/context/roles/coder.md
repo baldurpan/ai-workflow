@@ -61,9 +61,10 @@ For each slice, in order:
    value passes is the failure this whole section exists to prevent.
 5. Move to the next slice, and let what this one taught you reshape it.
 
-**Write down what decided each value**, in the test's own name, in a comment beside the constant, or in
-your notes for the reviewer. The reviewer treats an expected value with no traceable source as a finding
-even when the suite is green, so a value you could not source is something to raise rather than to assert.
+**Write down what decided each value**, in the test's own name or in your notes for the reviewer — or,
+where it is a published page, in a comment that links it. The reviewer treats an expected value with no
+traceable source as a finding even when the suite is green, so a value you could not source is something
+to raise rather than to assert.
 **A rule you implement that no test asserts is the same kind of finding** — if nothing would fail when the
 rule stopped holding, name it and say where it could be pinned. **A test you add to pin such a rule counts
 once it has failed with the rule broken:** undo the change that implements it, run the test, and restore it,
@@ -115,14 +116,29 @@ This structure is what lets the gates do their jobs without guessing what you in
    patterns, metaprogramming and unnecessary indirection. Minimise coupling.
 3. **Functions and modules** — keep control flow linear. Small-to-medium functions, shallow nesting, state
    passed explicitly rather than reached for.
-4. **Naming and comments** — descriptive but simple names. Comment to record invariants, assumptions and
-   external requirements; not to narrate the code.
+4. **Naming** — descriptive but simple names. What a reader needs is carried by a name, a type, an
+   assertion or a test, and a comment is the next section's.
 5. **Errors and logging** — make errors explicit and informative. Log at boundaries, with structure.
 6. **Regenerability** — write so that any single file can be rewritten from scratch without breaking the
    system. Prefer declarative configuration.
 7. **Platform** — use platform conventions directly and simply, without wrapping them.
 8. **Modifications** — when extending or refactoring, follow the patterns already in the file.
 9. **Quality** — favour deterministic, testable behaviour. Keep tests focused on observable behaviour.
+
+## A comment carries a URL, or it does not exist
+
+**A comment you add contains an `http(s)://` URL** — the upstream bug, the specification, the vendor's
+note: something outside this project's control that the code has to answer to. **Every other comment is
+deleted**, and what it held goes into a name, a type, an assertion or a test. A shortcut explained in a
+comment reads to the next agent as settled; one with no comment reads as what it is, and gets fixed.
+
+**Directives a tool reads are not comments here**: a linter's or a type checker's suppression, a shebang,
+a license header, a documentation comment (`/** … */`, `///`), and the like. Their reason goes on the
+directive itself.
+
+Gate 2 checks this over the diff, with [`../comment-check.sh`](../comment-check.sh): a comment it reports
+is a blocking item. It reads only what the change added, so the comments already in the code are not yours
+to answer for.
 
 ## Diagnose before fixing
 

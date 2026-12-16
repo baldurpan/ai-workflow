@@ -12,6 +12,7 @@ import {
   SKILL_NAMES,
   STUBS,
   agentsBlockBody,
+  managedFiles,
   readTemplate,
   WRITE_GUARD_PATH,
   writeGuardHooks,
@@ -4293,5 +4294,65 @@ describe('/prototype looks at its own screens before handing them over', () => {
     // §3.2 and §3.10: the body ships verbatim to hosts with no plugins, so the skill is never named.
     assert.doesNotMatch(body, /frontend-design/);
     assert.match(body, /Where you are borrowing, the project's real values win/);
+  });
+});
+
+describe('a comment carries a URL, and Gate 2 checks the diff', () => {
+  // §59. A comment is where an agent records a shortcut instead of fixing it, and the next agent reads the
+  // explanation as settled. The rule is one a script can check, so it has one home the coder reads, a
+  // script that ships with every install, and a gate that runs it before any reviewer judges anything.
+  const TITLE = /\*A comment carries a URL, or it does not exist\*/;
+  const coder = readTemplate('context/roles/coder.md');
+  const gates = readTemplate('context/gates.md');
+
+  it('the rule has one home, the coder role, and says what a comment may hold', () => {
+    assert.match(coder, /^## A comment carries a URL, or it does not exist$/m);
+    const text = squash(coder);
+    assert.match(text, /\*\*A comment you add contains an `http\(s\):\/\/` URL\*\*/);
+    assert.match(text, /\*\*Every other comment is deleted\*\*, and what it held goes into a name, a type, an assertion or a test/);
+    assert.match(text, /\*\*Directives a tool reads are not comments here\*\*/);
+    assert.match(text, /reads only what the change added/);
+  });
+
+  it('Gate 2 opens with the check, before any review is dispatched, and its exit code is the verdict', () => {
+    const text = squash(gates);
+    assert.match(text, /It opens with the comment check, before any review is dispatched: run `sh context\/comment-check\.sh`/);
+    assert.match(text, /exit 1 is a `FAIL` looped back like any other, against the same cap/);
+    assert.match(text, /Exit 2 means it could not run: say so, and review without it/);
+    assert.match(text, TITLE, 'the gate cites the rule by its title');
+    for (const name of ['feature-implement', 'orchestrate']) {
+      const gate2 = skillMain(name).split(/^## \d+\. Gate 2 — review$/m)[1] ?? '';
+      assert.match(squash(gate2).trim(), /^Run the comment check first, per \*The gates\* in/, `/${name} runs it before it dispatches`);
+    }
+  });
+
+  it('the reviewer never asks for the comment the check would refuse', () => {
+    assert.match(squash(readTemplate('claude/agents/reviewer.agent.md')), /\*\*Never ask for a comment as a fix\.\*\*/);
+  });
+
+  it('nothing shipped tells a comment to hold what the rule moves elsewhere', () => {
+    const everything = walk(templatesDir)
+      .filter((rel) => rel.endsWith('.md'))
+      .map((rel) => ({ rel, text: squash(readFileSync(path.join(templatesDir, rel), 'utf8')) }));
+    const OPPOSITE = [
+      /Comment to record invariants/,
+      /in a comment beside the constant/,
+      /[Ss]ource comments (can )?cite/,
+      /marked with a comment/,
+      /Write a comment only when the \*\*why\*\* is non-obvious/,
+      /with a comment saying why/,
+    ];
+    for (const { rel, text } of everything) {
+      for (const pattern of OPPOSITE) assert.doesNotMatch(text, pattern, `${rel} still says ${pattern}`);
+    }
+  });
+
+  it('the script ships tool-owned with every install, and the ownership table says so', () => {
+    for (const adapters of [['claude'], ['agents'], ['claude', 'agents']] as const) {
+      const dests = managedFiles(adapters).map((file) => file.dest);
+      assert.ok(dests.includes('context/comment-check.sh'), `installed for ${adapters.join(' and ')}`);
+    }
+    const readme = readTemplate('context/README.md');
+    assert.match(readme, /^\| `README\.md`, `workflow\.md`, `gates\.md`, `comment-check\.sh`,/m);
   });
 });
