@@ -76,8 +76,8 @@ neither check has anything to find; say that rather than reporting nothing.
 
 **A workaround with no recorded sign-off is blocking, whatever the checklist says**: a fix that leaves
 its cause in place, or a compatibility layer kept for callers inside this repository, per *Diagnose
-before fixing* in `context/roles/coder.md`. Quote the owner's sign-off from the plan's §3, the commit
-message or the pull request's description; where none of them has it, that is the evidence, and the fix
+before fixing* in `context/roles/coder.md`. Quote the owner's sign-off from your brief, the plan's §3,
+the commit message or the pull request's description; where none of them has it, that is the evidence, and the fix
 to name is that section's stop: back the workaround out and report the proper fix.
 
 Then check whatever `context/release.md` requires of the paths this change touched. **Read that file's

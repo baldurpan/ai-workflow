@@ -12,6 +12,9 @@ summarise or paraphrase it** — plus the instruction to address only the failin
 code only where a failing item's cause is, and expand no scope. Then re-run the same gate. **Each loop is a
 `Loopback:` line**, per *A loopback leaves a line too* in [`context/gates.md`](../../../context/gates.md).
 
+**A coder that stopped under *Diagnose before fixing* is not a failed loop.** Step 7 says what happens to
+it, on any loop.
+
 **An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
 **Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
 test in [`parallel.md`](parallel.md), which already reads real diffs.

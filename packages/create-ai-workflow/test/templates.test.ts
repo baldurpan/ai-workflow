@@ -4159,4 +4159,33 @@ describe('no rule limits a change by its size, and a workaround needs the owner'
     assert.match(reviewer, /\*\*A workaround with no recorded sign-off is blocking, whatever the checklist says\*\*/);
     assert.match(reviewer, /is a workaround with no recorded sign-off, or violates a standard/, 'step 3 lets it block');
   });
+
+  // Gate 2 runs before the commit and the pull request exist, and /orchestrate has no plan: a sign-off the
+  // reviewer could look for only there would fail every workaround the owner had just signed off.
+  it('the sign-off reaches Gate 2 in the reviewer\'s brief', () => {
+    const reviewer = squash(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /Quote the owner's sign-off from your brief, the plan's §3/);
+    assert.match(squash(skillMain('orchestrate')), /recorded in the reviewer's brief at step 4, verbatim, and then in the commit message or pull request/);
+    assert.match(
+      squash(skillMain('feature-implement')),
+      /recorded in the plan's §3 and on the phase's `Decisions:` line, which step 9's brief carries/,
+      'step 9 briefs the Decisions line, not all of §3',
+    );
+  });
+
+  it('a stopped coder leaves a blocked row, and no loop or landing mistakes it for something else', () => {
+    assert.match(
+      squash(skillMain('feature-implement')),
+      /closes the row `blocked`, with the cause and the proper fix it named in the Note, before handing back/,
+      'escalating is not a substitute for recording',
+    );
+    assert.match(
+      squash(readTemplate('skills/feature-implement/loopback.md')),
+      /\*\*A coder that stopped under \*Diagnose before fixing\* is not a failed loop\.\*\*/,
+    );
+    assert.match(
+      squash(readTemplate('skills/feature-implement/parallel.md')),
+      /\*\*A coder that reported Stopped lands nothing either\*\*: its row closes `blocked` per step 7/,
+    );
+  });
 });

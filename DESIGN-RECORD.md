@@ -8643,10 +8643,19 @@ stop. Its readers:
 - **Step 4 of the slice** says to write what the slice needs to turn green and leave the rest to the slices
   after it. That bounds building ahead of a test, which is what *smallest* meant, and nothing else.
 - **Both hosts** say what a stopped coder means: hand back to the user with the cause and the proper fix,
-  who widens the scope or signs off the workaround. The host decides neither.
+  who widens the scope or signs off the workaround. The host decides neither. `/feature-implement` first
+  closes the row `blocked`, with the cause and the proper fix in its Note, so `--all` stops on it and a
+  later session can read why; `loopback.md` says a stop is not a failed loop, and `parallel.md` lands
+  nothing from a coder that stopped.
 - **The reviewer** blocks a workaround with no recorded sign-off — a fix that leaves its cause in place, or a
   compatibility layer for callers inside the repository — and step 3's first condition names it, so it can
   block without a checklist item. The fix it names is the coder's stop.
+- **The sign-off reaches the reviewer in its brief**, because Gate 2 runs before the commit and the pull
+  request exist, and `/orchestrate` has no plan: a reviewer told to find it only there would fail a
+  workaround the owner had just signed off, every loop, until the cap. `/orchestrate` quotes it verbatim in
+  step 4's brief and then carries it into the commit message or pull request; `/feature-implement` records
+  it in §3 and on the phase's `Decisions:` line, which step 9's brief carries. The reviewer quotes it from
+  its brief, §3, the commit message or the pull request's description.
 
 **The standards say the same.** `ci.md`'s section is *One Concern per Pull Request*, with its size called
 not a goal, and its priority line reads `One concern per PR > Several concerns per PR`. `refactoring.md`'s
@@ -8665,10 +8674,11 @@ deprecation cycle is now said to be for consumers outside the repository.
 
 ### 55.2 What it cost
 
-`coder.md` 8,053 → 9,040 bytes, its limit raised by hand to 9,216; `reviewer.agent.md` 7,549 → 8,086, raised
-to 8,192; `/orchestrate`'s body 17,616 → 17,913 and `/feature-implement`'s 17,026 → 17,274, both inside their
-limits; the template total 481,631 → 483,728, its ceiling raised to 483,840. `/feature-implement`'s body
-went from 134 instructions to 136, `/orchestrate`'s from 131 to 133.
+`coder.md` 8,053 → 9,040 bytes, its limit raised by hand to 9,216; `reviewer.agent.md` 7,549 → 8,098, raised
+to 8,192; `/orchestrate`'s body 17,616 → 17,967, raised to 18,432; `/feature-implement`'s 17,026 → 17,389,
+inside its limit; `loopback.md` 1,979 → 2,131, raised to 2,560; `parallel.md` 17,482 → 17,608, inside its
+limit; the template total 481,631 → 484,159, its ceiling raised to 484,352. `/feature-implement`'s body
+went from 134 instructions to 136, `parallel.md` from 141 to 142, `/orchestrate`'s body from 131 to 133.
 
 A content pin on `coder.md` forbade `/round/i`, meant for the parallel dispatch's *round*; it matched
 *workaround* and now reads `\bround\b`.

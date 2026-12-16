@@ -100,7 +100,8 @@ happen, never how to code it.
 
 **A coder that stopped**, under *Diagnose before fixing* in that file, hands back to the user with the
 cause and the proper fix it named: they widen the change to it, or sign off the workaround, recorded in
-the commit message or pull request. Decide neither yourself.
+the reviewer's brief at step 4, verbatim, and then in the commit message or pull request. Decide neither
+yourself.
 
 ## 3. Gate 1 — verification
 
