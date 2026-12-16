@@ -9757,3 +9757,37 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
 - **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
   teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
   committed.
+
+## 60. The React standards follow React 19's `ref` and each form library's own binding
+
+Filed as AIW-35, seen in passing during the text-debt pass (§58.7) and left there because that pass deleted
+rules and did not rewrite them. Two lines in `standards/react/` contradicted current documentation, or the
+file they sat in.
+
+**`component-design.md` taught `forwardRef`** for wrapping native elements. react.dev's `forwardRef` page says
+that in React 19 it is no longer necessary and `ref` is passed as a prop, and that `forwardRef` will be
+deprecated in a future release. The bullet now says to take `ref` as an ordinary prop and pass it on. Read in
+the documentation (react.dev, through Context7, 2026-12-16), not run against a React build.
+
+**`forms.md` said *Prefer controlled inputs* and then recommended React Hook Form**, whose example a few
+screens down spreads `register` onto a native input. React Hook Form's own documentation says `register`
+connects uncontrolled inputs, the fastest path because typing does not re-render React, and that
+`Controller` or `useController` connects components controlled through `value` and `onChange`. TanStack Form,
+the file's preferred library, binds every field controlled. Read in the documentation (react-hook-form's
+*Controlled and uncontrolled inputs* and its FAQ, through Context7, 2026-12-16).
+
+**The rule is now the library's binding, not either mode.** The file already forbids hand-built form state,
+so every form it governs goes through one of the two libraries, and each already decides the binding: *let
+the form library own each field's state, bound the way that library binds it*. The *PRIORITY* line follows,
+*Schema validation > Library-owned field state > Optimistic updates*.
+
+**Rejected:** keeping *Prefer controlled inputs* and moving React Hook Form to `Controller` everywhere, which
+gives up the library's main advantage and fights its documented default; and dropping React Hook Form, which
+is a stack choice and the owner's, and which `tooling/shadcn.md`'s form component wraps. A *DO NOT* line
+against spreading both `register` and a `Controller`'s `field` onto one input was drafted and left out: the
+issue asked for a contradiction resolved, not a rule added, and the library's documentation says it where
+the code is written.
+
+**Seen in passing, and filed:** the TanStack Form example in the same file still passes
+`validatorAdapter: zodValidator()`, which TanStack Form v1 replaced with a Standard Schema passed directly to
+`validators`. Filed as AIW-38.
