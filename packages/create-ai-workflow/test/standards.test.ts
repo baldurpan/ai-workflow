@@ -19,6 +19,21 @@ function tree(files: Record<string, string>): string {
   return root;
 }
 
+// Whether line `at` of a code block sits in the example a `// BAD` marker heads (`// ❌ BAD` too). The marker
+// covers that example and nothing after it: the example ends where the next one starts, at a blank line before
+// an unindented line, or at an unindented comment that follows code. So whatever heads the corrected half — a
+// `// GOOD`, some other word, or no comment at all — the code after a BAD example is judged.
+function underBadMarker(lines: string[], at: number): boolean {
+  for (let i = at; i >= 0; i--) {
+    const line = lines[i] ?? '';
+    if (/^\s*\/\/[^\w\n]*BAD\b/.test(line)) return true;
+    if (i < at && line.trim() === '' && /^\S/.test(lines[i + 1] ?? '')) return false;
+    const prev = lines[i - 1];
+    if (line.startsWith('//') && prev !== undefined && prev.trim() !== '' && !/^\s*\/\//.test(prev)) return false;
+  }
+  return false;
+}
+
 const CONFORMING = `# Standards
 
 | If the task involves… | Load… |
@@ -183,7 +198,7 @@ describe('the conditional-loading table is the interface', () => {
   // error classes with parameter properties (`constructor(message: string, readonly statusCode: number)`),
   // which that flag rejects — the tree's own example did not compile under the tree's own config (AIW-34).
   // Reading for it is how it was missed, so this compiles every TypeScript block with the flag on. A block
-  // may show the rejected syntax only under a `// BAD` marker, which is how `rules.md` shows `enum`.
+  // may show the rejected syntax only in the example a `// BAD` marker heads, which is how `rules.md` shows `enum`.
   it('recommends no syntax its own tsconfig rejects under erasableSyntaxOnly', () => {
     const NOT_ERASABLE = 1294; // "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."
     const dir = mkdtempSync(path.join(tmpdir(), 'aiw-erasable-'));
@@ -231,17 +246,30 @@ describe('the conditional-loading table is the interface', () => {
         for (const diagnostic of program.getSemanticDiagnostics(source)) {
           if (diagnostic.code !== NOT_ERASABLE || diagnostic.start === undefined) continue;
           const at = source.getLineAndCharacterOfPosition(diagnostic.start).line;
-          const marker = block.lines
-            .slice(0, at + 1)
-            .reverse()
-            .find((l) => /^\s*\/\/\s*(BAD|GOOD)\b/.test(l));
-          if (marker && /\bBAD\b/.test(marker)) continue;
+          if (underBadMarker(block.lines, at)) continue;
           offenders.push(`${block.origin} (block line ${at + 1}): ${block.lines[at]?.trim()}`);
         }
       }
       assert.deepEqual([...offenders], [], 'no code example outside a // BAD marker uses non-erasable syntax');
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('exempts only the example a // BAD marker heads, however the next one is introduced', () => {
+    const cases: [string, boolean][] = [
+      ['// BAD\nenum A {}', true],
+      ['// ❌ BAD — old style\nenum A {}', true],
+      ['// BAD\nclass X {\n  a = 1;\n\n  constructor(public x: number) {}\n}', true],
+      ['// BAD\nenum A {}\n\nenum B {}', false],
+      ['// BAD\nenum A {}\n\n// ✅ instead\nenum B {}', false],
+      ['// BAD\nenum A {}\n// DO\nenum B {}', false],
+      ['// BAD\n// @ts-ignore\nenum A {}', true],
+      ['enum A {}', false],
+    ];
+    for (const [code, exempt] of cases) {
+      const lines = code.split('\n');
+      assert.equal(underBadMarker(lines, lines.findLastIndex((l) => /enum|constructor/.test(l))), exempt, code);
     }
   });
 });
