@@ -1144,7 +1144,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     assert.match(parallel, /\*\*A closing row names the tip its work was at\*\*/);
     assert.doesNotMatch(
       readTemplate('context/roles/coder.md'),
-      /cherry-pick|worktree|scratch (tree|checkout)|round/i,
+      /cherry-pick|worktree|scratch (tree|checkout)|\bround\b/i,
       'committing is a property of this dispatch, not of the role',
     );
   });
@@ -4109,5 +4109,54 @@ describe('a branch loads only where it applies', () => {
     assert.match(body, /Take all ten steps in order, and read each of those seven files when its step is reached, never ahead of it/);
     assert.match(body, /\*\*A step's file is read whether or not its sections are already answered\*\*/, 'its sweeps run every time');
     assert.doesNotMatch(body, /without reading its file/, 'no gate skips a step');
+  });
+});
+
+// AIW-28, §55: an agent told to keep a change small takes the shortcut, and a workaround piles up where a
+// cause should have been fixed. Nothing the tool ships may rank a change by its size; one concern per change
+// is the rule, a cause outside the scope is a stop with the proper fix named, and a workaround lands only
+// with the owner's sign-off. The loopback still converges, without forbidding the fix to the cause.
+describe('no rule limits a change by its size, and a workaround needs the owner', () => {
+  const coder = squash(readTemplate('context/roles/coder.md'));
+
+  it('nothing the tool installs, the standards included, ranks a change by its size', () => {
+    const SIZE_RULE =
+      /smallest change|small PRs? >|Pull Request Sizing|PR sizing|small enough to review|Large PRs|One extraction per PR|diff is too large|refactor nothing that passes|Do not refactor passing code/i;
+    const holders = walk(templatesDir)
+      .filter((rel) => rel.endsWith('.md'))
+      .filter((rel) => SIZE_RULE.test(squash(readFileSync(path.join(templatesDir, rel), 'utf8'))));
+    assert.deepEqual(holders, []);
+    assert.match(readTemplate('standards/tooling/ci.md'), /^## One Concern per Pull Request$/m, 'one concern is the rule');
+  });
+
+  it('the coder fixes the cause, or stops and names the proper fix', () => {
+    assert.match(coder, /\*\*A fix that leaves the cause in place is not a fix\*\*/);
+    assert.match(coder, /\*\*stop and report it\*\*, with the proper fix named; do not work around it/);
+    assert.match(coder, /A workaround lands only with the owner's sign-off, recorded where the change is described/);
+    assert.match(coder, /\*\*Stopped\*\*, where you stopped under \*Diagnose before fixing\*/, 'the stop is part of the output');
+    assert.match(coder, /migrate every caller and delete the old one in the same change/);
+    assert.match(coder, /No compatibility layer is kept for code inside this repository/);
+  });
+
+  it('the loopback converges without forbidding the fix to the cause', () => {
+    assert.match(coder, /\*\*Change passing code only where a failing item's cause is\*\*, and say so/);
+    for (const [name, text] of [
+      ['feature-implement', readTemplate('skills/feature-implement/loopback.md')],
+      ['orchestrate', skillMain('orchestrate')],
+    ] as const) {
+      assert.match(squash(text), /change passing code only where a failing item's cause is, and expand no scope/, name);
+    }
+  });
+
+  it('a host takes a stopped coder to the user, and the reviewer blocks an unsigned workaround', () => {
+    for (const name of ['feature-implement', 'orchestrate']) {
+      const body = squash(skillMain(name));
+      assert.match(body, /\*\*A coder that stopped\*\*, under \*Diagnose before fixing\*/, name);
+      assert.match(body, /sign off the workaround, recorded in/, name);
+      assert.match(body, /Decide neither yourself/, name);
+    }
+    const reviewer = squash(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /\*\*A workaround with no recorded sign-off is blocking, whatever the checklist says\*\*/);
+    assert.match(reviewer, /is a workaround with no recorded sign-off, or violates a standard/, 'step 3 lets it block');
   });
 });

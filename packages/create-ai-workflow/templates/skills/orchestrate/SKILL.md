@@ -98,6 +98,10 @@ coder's system prompt is [`context/roles/coder.md`](../../../context/roles/coder
 points at `context/standards/README.md` and says to load per its conditional table. Describe what needs to
 happen, never how to code it.
 
+**A coder that stopped**, under *Diagnose before fixing* in that file, hands back to the user with the
+cause and the proper fix it named: they widen the change to it, or sign off the workaround, recorded in
+the commit message or pull request. Decide neither yourself.
+
 ## 3. Gate 1 — verification
 
 Per the gate contract in [`context/gates.md`](../../../context/gates.md): read
@@ -144,9 +148,9 @@ whether it needs code changes**, which every true observation about code does.
 ## 5. Loopback
 
 Cap: **two loops per gate.** Re-brief with the prior implementation and the validator's feedback
-**verbatim**, plus the instruction to address only the failing items, refactor nothing that passes, and
-expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves a line
-too* in [`context/gates.md`](../../../context/gates.md).
+**verbatim**, plus the instruction to address only the failing items, change passing code only where a
+failing item's cause is, and expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves
+a line too* in [`context/gates.md`](../../../context/gates.md).
 
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.

@@ -137,6 +137,10 @@ tool. The brief is the same either way, and so is the system prompt —
 [`context/roles/coder.md`](../../../context/roles/coder.md). A runtime with no subagent mechanism reads
 the first answer and implements in-host; that is a fallback, not a failure, and say which one you ran.
 
+**A coder that stopped**, under *Diagnose before fixing* in that file, hands back to the user with the
+cause and the proper fix it named: they widen the phase to it, or sign off the workaround, recorded in the
+plan's §3. Decide neither yourself.
+
 **Isolating the implementation does not move the gates.** They run here, in the caller, on the diff the
 coder produced. A coder that reports its own success has reported nothing — that is what step 11 means by
 refusing `done` on a self-report.

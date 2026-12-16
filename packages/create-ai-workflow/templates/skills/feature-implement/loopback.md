@@ -8,9 +8,9 @@ Gate 2 `FAIL`. A phase whose gates both passed never reads it.
 Cap: **two loops per gate, per phase.**
 
 Under the cap: re-brief with the prior implementation and the validator's feedback **verbatim — do not
-summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
-that passes, and expand no scope. Then re-run the same gate. **Each loop is a `Loopback:` line**, per
-*A loopback leaves a line too* in [`context/gates.md`](../../../context/gates.md).
+summarise or paraphrase it** — plus the instruction to address only the failing items, change passing
+code only where a failing item's cause is, and expand no scope. Then re-run the same gate. **Each loop is a
+`Loopback:` line**, per *A loopback leaves a line too* in [`context/gates.md`](../../../context/gates.md).
 
 **An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
 **Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
