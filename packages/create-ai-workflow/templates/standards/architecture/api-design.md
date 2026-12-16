@@ -148,7 +148,7 @@ Common strategies:
 - URL prefix: `/v1/invoices`, `/v2/invoices`
 - Header: `Accept: application/vnd.acme.v2+json`
 
-Keep the old version working for one deprecation cycle (typically 1–2 releases). Document the migration path.
+Keep the old version working for one deprecation cycle (typically 1–2 releases) for consumers outside the repository. Document the migration path. Callers inside the repository are migrated in the change that makes the break, and get no deprecation cycle.
 
 ## Mock Servers
 

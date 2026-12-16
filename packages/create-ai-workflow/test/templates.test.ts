@@ -483,7 +483,7 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
 });
 
 describe('Gate 1 runs this tool\'s own check, at the version the install records', () => {
-  // §57. `check` was the one checker that works on both hosts and nothing ran it, so every rule it enforces
+  // §58. `check` was the one checker that works on both hosts and nothing ran it, so every rule it enforces
   // was also written as prose for an agent to obey. Gate 1 runs it, at the version the manifest records so
   // an install is checked by the rules it was installed with, and its exit is a section's verdict.
   const gates = readTemplate('context/gates.md').replace(/\s+/g, ' ');
@@ -920,7 +920,7 @@ describe('the ledger row opens before the work', () => {
 
   it('the phase-status rules name the entry-write, not only the reads', () => {
     assert.match(readTemplate('context/workflow.md'), /written twice/);
-    // §57.6: CX-13 — the template's restatement went; the always-loaded copy is the one every run reads.
+    // §58.6: CX-13 — the template's restatement went; the always-loaded copy is the one every run reads.
     assert.match(readTemplate('context/workflow.md').replace(/\s+/g, ' '), /opens to `in progress` when the work starts/);
   });
 });
@@ -944,7 +944,7 @@ describe('--all runs the phases without crossing a tier', () => {
     assert.match(all, /go back to step 3/i, 'the loop says where it re-enters');
     // Activation, the branch or worktree and the marker are once per feature. Re-running step 2 would put
     // a second approval checkpoint and a second branch decision inside a loop that already has consent.
-    // §57: all.md's own copy went; the body's step 2 says an active feature skips it, on every path.
+    // §58: all.md's own copy went; the body's step 2 says an active feature skips it, on every path.
     assert.match(flat(body), /A feature that is already `active` skips this step/);
   });
 
@@ -1157,7 +1157,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     const onboard = flat(skillBody('onboard'));
     assert.match(onboard, /\*\*Then put the phase trees out of Gate 1's way, and prove they are\.\*\*/);
     assert.match(onboard, /\*\*Write `\.phase-trees\/` into this project's `\.gitignore`\*\* at the repository root/);
-    // §57.5: the reason not to use .git/info/exclude went on the evidence of a run (ON-R2, onboard-verify).
+    // §58.5: the reason not to use .git/info/exclude went on the evidence of a run (ON-R2, onboard-verify).
     assert.match(onboard, /one the lint command must reject, and one test that must fail/);
     assert.match(onboard, /\*\*None of them may see either file\.\*\*/);
     assert.match(onboard, /\*\*Say which tool and which setting\*\*/);
@@ -1200,7 +1200,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     assert.match(parallel, /\*\*A closing row names the tip its work was at\*\*/);
     assert.doesNotMatch(
       readTemplate('context/roles/coder.md'),
-      /cherry-pick|worktree|scratch (tree|checkout)|round/i,
+      /cherry-pick|worktree|scratch (tree|checkout)|\bround\b/i,
       'committing is a property of this dispatch, not of the role',
     );
   });
@@ -1452,7 +1452,7 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // would authorise every later invocation, which is the opposite of asking by name.
     assert.match(pr, /the permission, not a new `git\.md` answer/i);
     assert.match(pr, /in this session in plain words/i, 'it names the source it rests on');
-    // §57: pr.md's restatement of the scope went; workflow.md, always loaded, is its one home.
+    // §58: pr.md's restatement of the scope went; workflow.md, always loaded, is its one home.
     assert.match(flat(readTemplate('context/workflow.md')), /without changing a single answer in \[`git\.md`\]\(git\.md\) for the next one/, 'and the scope of what it bought');
   });
 
@@ -1494,7 +1494,7 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // watching a check run" — four refusals in three clauses, and *stay alive* is now what step 8 does.
     // One assertion each, so the two that still hold cannot be deleted along with the one that did not.
     assert.match(pr, /It stays alive for a review and for nothing else/i, 'the half that changed');
-    // §57: pr.md's copy and the Rules line went; review.md, read wherever a pull request exists, holds it.
+    // §58: pr.md's copy and the Rules line went; review.md, read wherever a pull request exists, holds it.
     const review = flat(readTemplate('skills/orchestrate/review.md'));
     assert.match(review, /\*\*A check run is not one:\*\* `--pr` neither waits for one nor reads one/, 'the half that did not');
     assert.match(
@@ -1515,7 +1515,7 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
   it('every document that shows the command shows the flag', () => {
     // Same rule as --all: the tables are where a reader learns the command exists, and a flag missing from
     // them is a flag nobody types.
-    // §57: the tier table went, as a third copy of the diagram above it and the command table below it.
+    // §58: the tier table went, as a third copy of the diagram above it and the command table below it.
     assert.match(readTemplate('context/workflow.md'), /\| `\/orchestrate` \| one ad-hoc gated change \|[^\n]*under `--pr`/, 'the command table carries it');
     assert.match(
       readTemplate('context/workflow.md'),
@@ -1600,7 +1600,7 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
     assert.match(loop, /two loops per gate/, 'and the existing cap is reused rather than restated');
     assert.match(loop, /A round whose gates do not come back clean pushes nothing/i);
     assert.match(loop, /release-note ask is part of it/i, '§18.6 — the flag suppresses no question');
-    // §57: the force-push line went; workflow.md's *never standing policy* is always loaded.
+    // §58: the force-push line went; workflow.md's *never standing policy* is always loaded.
     assert.match(loop, /the same branch, a fast-forward or nothing/i, 'a second push is still a push');
   });
 
@@ -1923,7 +1923,7 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /review and merge are yours/i, "and git.md's line is quoted");
     assert.match(all, /stay alive watching a check run/i, 'no polling, same as --pr');
     assert.match(all, /It removes nothing either/i, 'and the tree it made outlives it');
-    // §57.5: the Rules line that restated this section went (RE-4), as /orchestrate's did (OR-6).
+    // §58.5: the Rules line that restated this section went (RE-4), as /orchestrate's did (OR-6).
   });
 
   it('a moved version is not a shipped change, and the report has to say so', () => {
@@ -1943,7 +1943,7 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /The typed command is the permission, not a new answer/i);
     assert.match(all, /What it authorises is \*\*this invocation\*\*/);
     assert.match(all, /nothing here is written into \[`context\/git\.md`\]/i);
-    // §57.5: RE-1 — the always-loaded copy is the one every command reads.
+    // §58.5: RE-1 — the always-loaded copy is the one every command reads.
     assert.match(flat(readTemplate('context/workflow.md')), /a sentence is not a command/i, 'and prose is not the ask');
   });
 
@@ -2155,7 +2155,7 @@ describe('/onboard adopts an existing AGENTS.md', () => {
     assert.ok(adopt > 0, 'the adoption step exists');
     assert.ok(prune > adopt, 'pruning comes after every step that writes a destination');
     assert.match(onboard, /Nothing is deleted here/, 'the adoption step deletes nothing');
-    // §57.5: the Rules line *Copy before cut* went; Step 10 states the order where it acts.
+    // §58.5: the Rules line *Copy before cut* went; Step 10 states the order where it acts.
     assert.match(onboard, /Only now, with the six stubs written/, 'the ordering is stated where it acts');
   });
 
@@ -2390,7 +2390,7 @@ describe('what a change announces is an answer, not an assumption', () => {
     // verify.md's "a missing entry is skipped, never faked" generalised to a file whose entries are paths.
     // Writing a note invents policy for a path nobody answered for; refusing blocks ordinary work over a
     // gap in a configuration file.
-    // §57: /orchestrate's copy went; workflow.md, always loaded, says it beside the sentence about that command.
+    // §58: /orchestrate's copy went; workflow.md, always loaded, says it beside the sentence about that command.
     for (const name of LANDS_SHIPPABLE.filter((n) => n !== 'orchestrate')) {
       assert.match(flat(skillBody(name)), /does not cover is named/i, `${name} reports the gap`);
     }
@@ -2589,7 +2589,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('landing a change is not shipping it, in every file that finishes work', () => {
     // The failure this closes is a report, not a file: an agent that lands a phase or retires a feature
     // says the thing is live, because nothing told it that a merge and a deploy are different events.
-    // §57.6: CX-8 — the stub's copy went; the standing rule below is read by every command that finishes work.
+    // §58.6: CX-8 — the stub's copy went; the standing rule below is read by every command that finishes work.
     assert.match(
       flat(readTemplate('context/workflow.md')),
       /Landing a change is not shipping it, and that holds for a deployed app as much as a published package/i,
@@ -2918,7 +2918,7 @@ describe('a defect the gate found has one home, and it is the ledger', () => {
     // The old rule wrote the finding before the loopback for this reason; the ledger row inherits it.
     const implement = flat(skillBody('feature-implement'));
     assert.match(implement, /before you escalate/i);
-    // §57: loopback.md's copy went; gates.md, read before either gate runs, holds the principle.
+    // §58: loopback.md's copy went; gates.md, read before either gate runs, holds the principle.
     assert.match(flat(readTemplate('context/gates.md')), /Escalating is not a substitute for recording/i, 'the principle survives');
     assert.match(flat(workflow), /the row is written before the hand-back/i);
   });
@@ -3791,7 +3791,7 @@ describe('a question the plan could not settle has an end at close', () => {
   });
 
   it('a filed check goes on the bug shelf, as what it is and never into the backlog', () => {
-    // §24.4: the destination rule had two bodies in one file. §57 took the citation out of workflow.md too:
+    // §24.4: the destination rule had two bodies in one file. §58 took the citation out of workflow.md too:
     // only /feature-close files one, and its branch file says where.
     assert.match(close, /wherever this project already files bugs/i, 'the destination is the project\'s own');
     assert.match(close, /\*\*Never the backlog label\*\*/, 'and the rule that governs it');
@@ -4167,6 +4167,84 @@ describe('a branch loads only where it applies', () => {
     assert.match(body, /Take all ten steps in order, and read each of those seven files when its step is reached, never ahead of it/);
     assert.match(body, /\*\*A step's file is read whether or not its sections are already answered\*\*/, 'its sweeps run every time');
     assert.doesNotMatch(body, /without reading its file/, 'no gate skips a step');
+  });
+});
+
+// AIW-28, §57: an agent told to keep a change small takes the shortcut, and a workaround piles up where a
+// cause should have been fixed. Nothing the tool ships may rank a change by its size; one concern per change
+// is the rule, a cause outside the scope is a stop with the proper fix named, and a workaround lands only
+// with the owner's sign-off. The loopback still converges, without forbidding the fix to the cause.
+describe('no rule limits a change by its size, and a workaround needs the owner', () => {
+  const coder = squash(readTemplate('context/roles/coder.md'));
+
+  it('nothing the tool installs, the standards included, ranks a change by its size', () => {
+    const SIZE_RULE =
+      /smallest change|small PRs? >|Pull Request Sizing|PR sizing|small enough to review|Large PRs|One extraction per PR|diff is too large|refactor nothing that passes|Do not refactor passing code/i;
+    const holders = walk(templatesDir)
+      .filter((rel) => rel.endsWith('.md'))
+      .filter((rel) => SIZE_RULE.test(squash(readFileSync(path.join(templatesDir, rel), 'utf8'))));
+    assert.deepEqual(holders, []);
+    assert.match(readTemplate('standards/tooling/ci.md'), /^## One Concern per Pull Request$/m, 'one concern is the rule');
+  });
+
+  it('the coder fixes the cause, or stops and names the proper fix', () => {
+    assert.match(coder, /\*\*A fix that leaves the cause in place is not a fix\*\*/);
+    assert.match(coder, /\*\*stop and report it\*\*, with the proper fix named; do not work around it/);
+    assert.match(coder, /A workaround lands only with the owner's sign-off, recorded where the change is described/);
+    assert.match(coder, /\*\*Stopped\*\*, where you stopped under \*Diagnose before fixing\*/, 'the stop is part of the output');
+    assert.match(coder, /migrate every caller and delete the old one in the same change/);
+    assert.match(coder, /No compatibility layer is kept for code inside this repository/);
+  });
+
+  it('the loopback converges without forbidding the fix to the cause', () => {
+    assert.match(coder, /\*\*Change passing code only where a failing item's cause is\*\*, and say so/);
+    for (const [name, text] of [
+      ['feature-implement', readTemplate('skills/feature-implement/loopback.md')],
+      ['orchestrate', skillMain('orchestrate')],
+    ] as const) {
+      assert.match(squash(text), /change passing code only where a failing item's cause is, and expand no scope/, name);
+    }
+  });
+
+  it('a host takes a stopped coder to the user, and the reviewer blocks an unsigned workaround', () => {
+    for (const name of ['feature-implement', 'orchestrate']) {
+      const body = squash(skillMain(name));
+      assert.match(body, /\*\*A coder that stopped\*\*, under \*Diagnose before fixing\*/, name);
+      assert.match(body, /sign off the workaround, recorded in/, name);
+      assert.match(body, /Decide neither yourself/, name);
+    }
+    const reviewer = squash(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /\*\*A workaround with no recorded sign-off is blocking, whatever the checklist says\*\*/);
+    assert.match(reviewer, /is a workaround with no recorded sign-off, or violates a standard/, 'step 3 lets it block');
+  });
+
+  // Gate 2 runs before the commit and the pull request exist, and /orchestrate has no plan: a sign-off the
+  // reviewer could look for only there would fail every workaround the owner had just signed off.
+  it('the sign-off reaches Gate 2 in the reviewer\'s brief', () => {
+    const reviewer = squash(readTemplate('claude/agents/reviewer.agent.md'));
+    assert.match(reviewer, /Quote the owner's sign-off from your brief, the plan's §3/);
+    assert.match(squash(skillMain('orchestrate')), /recorded in the reviewer's brief at step 4, verbatim, and then in the commit message or pull request/);
+    assert.match(
+      squash(skillMain('feature-implement')),
+      /recorded in the plan's §3 and on the phase's `Decisions:` line, which step 9's brief carries/,
+      'step 9 briefs the Decisions line, not all of §3',
+    );
+  });
+
+  it('a stopped coder leaves a blocked row, and no loop or landing mistakes it for something else', () => {
+    assert.match(
+      squash(skillMain('feature-implement')),
+      /closes the row `blocked`, with the cause and the proper fix it named in the Note, before handing back/,
+      'escalating is not a substitute for recording',
+    );
+    assert.match(
+      squash(readTemplate('skills/feature-implement/loopback.md')),
+      /\*\*A coder that stopped under \*Diagnose before fixing\* is not a failed loop\.\*\*/,
+    );
+    assert.match(
+      squash(readTemplate('skills/feature-implement/parallel.md')),
+      /\*\*A coder that reported Stopped lands nothing either\*\*: its row closes `blocked` per step 7/,
+    );
   });
 });
 

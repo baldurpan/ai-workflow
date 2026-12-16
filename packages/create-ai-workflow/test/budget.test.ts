@@ -138,7 +138,7 @@ describe('what a command loads is derived from what it links', () => {
   });
 
   it('every command reads the file that holds the rules', () => {
-    // §57.5: what puts workflow.md in front of every command is the block, not a line in each body.
+    // §58.5: what puts workflow.md in front of every command is the block, not a line in each body.
     const block = readFileSync(path.join(templatesDir, 'blocks/agents-block.md'), 'utf8').replace(/\s+/g, ' ');
     assert.match(block, /Read \[`context\/workflow\.md`\]\(context\/workflow\.md\) before using any command/);
     for (const { command, files } of sets) {
@@ -283,7 +283,7 @@ describe('the gates are read only by the commands that run one, or push what one
 });
 
 describe('--since measures every shipped markdown file at two points, the same way at both', () => {
-  // §57. The text-debt pass reports each phase as bytes and instructions per file and per area, before and
+  // §58. The text-debt pass reports each phase as bytes and instructions per file and per area, before and
   // after, so a cut is a number and not a claim. The expected values are counted by hand from the inputs.
   const before = new Map([
     ['context/workflow.md', 'Read the file. Then stop.\n'],
@@ -317,7 +317,7 @@ describe('--since measures every shipped markdown file at two points, the same w
     assert.equal(rows.has('claude/hooks/guard.sh'), false);
   });
 
-  it('the areas are the ones §57 reports', () => {
+  it('the areas are the ones §58 reports', () => {
     assert.equal(areaOf('blocks/agents-block.md'), 'AGENTS.md block');
     assert.equal(areaOf('claude/agents/reviewer.agent.md'), 'claude/agents');
     assert.equal(areaOf('context/gates.md'), 'context');

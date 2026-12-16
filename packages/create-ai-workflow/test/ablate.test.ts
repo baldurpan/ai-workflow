@@ -6,7 +6,7 @@ import { after, before, describe, it } from 'node:test';
 import { removeRules } from '../scripts/ablate.ts';
 
 /**
- * §57. A run is evidence only if the rules it claims to have removed were removed, from every copy an agent
+ * §58. A run is evidence only if the rules it claims to have removed were removed, from every copy an agent
  * could read: a skill ships to `.claude/` and to `.agents/`, and a rule left in one tree is a rule the run
  * still had. The sessions themselves are paid and never run here.
  */

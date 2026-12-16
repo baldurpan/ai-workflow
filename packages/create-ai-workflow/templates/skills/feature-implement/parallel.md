@@ -138,7 +138,8 @@ Per phase, in phase order:
 
 1. **Check the coder finished.** `git -C <tree> status --porcelain` is empty, or **nothing from that phase
    lands** — it is a coder that stopped short, so its row stays `in progress` naming what remains, per step
-   11, and its tree is kept. Uncommitted work in a scratch tree is not a candidate to land.
+   11, and its tree is kept. Uncommitted work in a scratch tree is not a candidate to land. **A coder that
+   reported Stopped lands nothing either**: its row closes `blocked` per step 7, and 7 below ends the landing.
 2. **Check the real diff.** `git diff --name-only <base>..<tip>` — the base recorded when the tree was
    made, the tip its HEAD — read from the feature's own tree with no checkout, against the paths this round
    has already landed. A shared path is the next section.

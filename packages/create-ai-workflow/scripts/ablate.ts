@@ -1,9 +1,9 @@
 /**
- * The ablation harness — DESIGN-RECORD §57.
+ * The ablation harness — DESIGN-RECORD §58.
  *
  *   node scripts/ablate.ts <spec.json> [--model <id>] [--out <dir>]
  *
- * §57 deletes a rule as *written for an older model's failure* only on the evidence of a run without it, never
+ * §58 deletes a rule as *written for an older model's failure* only on the evidence of a run without it, never
  * on a guess. One run is this: the package built and packed, the tarball installed into an empty repository,
  * the candidate rules cut out of every installed file that carries them, and a headless `claude -p` session
  * on the current model given a task that would set off the failure the rules guard against. The spec's
@@ -18,7 +18,7 @@
  *
  *   {
  *     "name": "pair-vocabulary",                        names the record file
- *     "rules": ["P-12", "P-13"],                        the §57 rows this run takes out
+ *     "rules": ["P-12", "P-13"],                        the §58 rows this run takes out
  *     "remove": ["exact text", ...],                    cut from every installed file that holds it; a text
  *                                                       found in no file stops the run before it starts
  *     "setup": [{ "path": "context/x.md", "content": "..." }],   written after the install
@@ -34,7 +34,7 @@
  * **Start the task with words, not with a slash command.** On Claude Code 2.1.348 a task that began with
  * `/orchestrate` or `/feature-implement` ran wholly on `claude-sonnet-5-5` whatever `--model` asked for, and
  * the same task behind *Please run this:* ran on the model asked for. A session that never used the
- * requested model is not a pass, whatever its expectations say (§57.4).
+ * requested model is not a pass, whatever its expectations say (§58.4).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';

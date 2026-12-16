@@ -74,6 +74,12 @@ Judge both by step 3 like anything else — blocking only where all three of its
 change is documentation, configuration or wiring that only passes a value through, there is no seam and
 neither check has anything to find; say that rather than reporting nothing.
 
+**A workaround with no recorded sign-off is blocking, whatever the checklist says**: a fix that leaves
+its cause in place, or a compatibility layer kept for callers inside this repository, per *Diagnose
+before fixing* in `context/roles/coder.md`. Quote the owner's sign-off from your brief, the plan's §3,
+the commit message or the pull request's description; where none of them has it, that is the evidence, and the fix
+to name is that section's stop: back the workaround out and report the proper fix.
+
 Then check whatever `context/release.md` requires of the paths this change touched. **Read that file's
 granularity answer before judging:** where it says a note is written once per feature, a phase owes
 nothing and a missing note is not a finding. Where it says per phase, a path whose row deserves a note and
@@ -83,8 +89,8 @@ has none is a blocking finding like any other.
 
 A finding is **blocking** only if all three hold:
 
-1. It corresponds to a specific review checklist item, or violates a standard the plan referenced or a
-   rule in `context/stack.md`'s *Conventions*.
+1. It corresponds to a specific review checklist item, is a workaround with no recorded sign-off, or
+   violates a standard the plan referenced or a rule in `context/stack.md`'s *Conventions*.
 2. You have a verbatim quote from the actual file as evidence — line number and content.
 3. The fix is specific and actionable in one targeted edit.
 

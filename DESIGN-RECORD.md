@@ -8761,7 +8761,95 @@ both skill trees carry the new step 4, the Claude copy with its write guard unch
 
 ---
 
-## 57. Every rule in `templates/` becomes a check, is deleted, or says why it stays prose
+## 57. No rule limits a change by its size, and a workaround needs the owner's sign-off
+
+Filed as AIW-28, from Lauren Tan on the Syntax podcast (`oUxt3qG3QvE`, 0:00–0:16 and 8:53–9:17): an agent
+says the principled fix would be another, longer one, *but the user explicitly told me that they want a small
+PR*, takes the shortcut, and that is how slop accumulates. The templates gave an agent that reason in three
+places. `standards/tooling/ci.md` had a *Pull Request Sizing* section ending `Small PRs > Large PRs (unless
+mechanical)`. `context/roles/coder.md`'s loopback rules said *Do not refactor passing code* and *Do not expand
+scope*: they exist so the loop converges, but a reviewer's finding whose cause sits in code that passes left
+the coder nothing but a patch around it. And step 4 of the coder's test-first slice said *Make the smallest
+change that turns it green*, which is right inside the slice and reads as a licence outside it.
+
+### 57.1 The rule
+
+**One concern per change stays, and nothing ranks a change by its size.** One concern is what keeps a change
+revertable as one thing, and that was always the reason the sizing advice gave; size was standing in for it.
+
+**The rule's home is *Diagnose before fixing* in `coder.md`**, which already said to name the root cause
+before fixing. It now says that a fix which leaves the cause in place is not a fix; that where the proper fix
+is outside the task's scope the coder stops and reports it, with the proper fix named, rather than working
+around it; and that a workaround lands only with the owner's sign-off, recorded where the change is
+described: the plan's §3, the commit message or the pull request's description. The same section says that
+replacing an API migrates every caller and deletes the old one in the same change, and keeps no
+compatibility layer for code inside the repository. The output contract gains a **Stopped** item for the
+stop. Its readers:
+
+- **The loopback rules** let the coder change passing code where a failing item's cause is, and say so; a
+  cause outside the task is the stop above. Both loopback briefs, `feature-implement/loopback.md` and
+  `/orchestrate` step 5, carry the same words. The loop still converges: scope is still the failing items,
+  and the cause of one is part of it.
+- **Step 4 of the slice** says to write what the slice needs to turn green and leave the rest to the slices
+  after it. That bounds building ahead of a test, which is what *smallest* meant, and nothing else.
+- **Both hosts** say what a stopped coder means: hand back to the user with the cause and the proper fix,
+  who widens the scope or signs off the workaround. The host decides neither. `/feature-implement` first
+  closes the row `blocked`, with the cause and the proper fix in its Note, so `--all` stops on it and a
+  later session can read why; `loopback.md` says a stop is not a failed loop, and `parallel.md` lands
+  nothing from a coder that stopped.
+- **The reviewer** blocks a workaround with no recorded sign-off — a fix that leaves its cause in place, or a
+  compatibility layer for callers inside the repository — and step 3's first condition names it, so it can
+  block without a checklist item. The fix it names is the coder's stop.
+- **The sign-off reaches the reviewer in its brief**, because Gate 2 runs before the commit and the pull
+  request exist, and `/orchestrate` has no plan: a reviewer told to find it only there would fail a
+  workaround the owner had just signed off, every loop, until the cap. `/orchestrate` quotes it verbatim in
+  step 4's brief and then carries it into the commit message or pull request; `/feature-implement` records
+  it in §3 and on the phase's `Decisions:` line, which step 9's brief carries. The reviewer quotes it from
+  its brief, §3, the commit message or the pull request's description.
+
+**The standards say the same.** `ci.md`'s section is *One Concern per Pull Request*, with its size called
+not a goal, and its priority line reads `One concern per PR > Several concerns per PR`. `refactoring.md`'s
+additive refactor finishes in the same change and says why a compatibility layer is not kept; its
+*one extraction per PR* became one per commit, for revertability, and its *the diff is too large* sign became
+*more than one concern* and *a workaround stands where the cause should have been fixed*.
+`ai-agent-behavior.md`, `docs/SPEC.md`, `docs/PHP-SPEC.md` and `php/README.md` follow. `api-design.md`'s
+deprecation cycle is now said to be for consumers outside the repository.
+
+| Rejected | Why not |
+|---|---|
+| **delete the loopback rules** | They are what makes the loop converge. The fault was that they forbade the root-cause fix, not that they bounded the loop. |
+| **let the coder widen its own scope to the proper fix** | Scope is the plan's or the owner's; a coder that decides it has grown the change without anyone choosing that. The stop puts the choice in front of the person who owns it. |
+| **put the rule in `context/workflow.md`** | That file is always loaded, 4 bytes under its limit and at its instruction ceiling (§53), and only the coder, the reviewer and the two hosts act on this rule. |
+| **forbid compatibility layers outright** | A published API has consumers outside the repository, who need a deprecation cycle. The rule is about callers the same change can migrate. |
+
+### 57.2 What it cost
+
+`coder.md` 8,053 → 9,040 bytes, its limit raised by hand to 9,216; `reviewer.agent.md` 7,549 → 8,098, raised
+to 8,192; `/orchestrate`'s body 17,616 → 17,967, raised to 18,432; `/feature-implement`'s 17,026 → 17,389,
+inside its limit; `loopback.md` 1,979 → 2,131, raised to 2,560; `parallel.md` 17,482 → 17,608, inside its
+limit; the template total 481,631 → 484,159 on the base it was written on. Merged onto §55 and §56, the
+total went 487,205 → 489,733, and the `our-templates` ceiling was raised by hand, 487,424 → 489,984, citing
+this section. `/feature-implement`'s body
+went from 134 instructions to 136, `parallel.md` from 141 to 142, `/orchestrate`'s body from 131 to 133.
+
+A content pin on `coder.md` forbade `/round/i`, meant for the parallel dispatch's *round*; it matched
+*workaround* and now reads `\bround\b`.
+
+### 57.3 What is unobserved
+
+- **No coder has stopped under the new rule**, and no host has handed one back. That a model given a
+  finding whose cause is in passing code fixes the cause, or stops, rather than patching around it, is the
+  claim, and it is a claim about prose.
+- **Whether the reviewer can tell a workaround from a fix** without the plan saying which is which. It is
+  asked to judge a cause it may not have traced; a fix that looks local but is the right one could be
+  flagged. The cost of that error is a loop, and the record of sign-off ends it.
+- **`ai-agent-behavior.md` still says to migrate legacy systems gently and incrementally**, and
+  `refactoring.md` keeps the strangler fig for large replacements. Both are about systems routed at a
+  boundary rather than an API with callers in the repository, and were left alone.
+
+---
+
+## 58. Every rule in `templates/` becomes a check, is deleted, or says why it stays prose
 
 Filed as AIW-27. `templates/` ships 747 KB of markdown into every install, and nothing said which of its rules
 a current model still needs. The issue cites Lauren Tan on the Syntax podcast: rules written for a model
@@ -8775,7 +8863,7 @@ At `4b915c9`, counted with `instructionsOf` (§52.1): `skills/` 298,589 bytes an
 14,601 and 142, the `AGENTS.md` block 3,283 and 31. In all, 747,332 bytes and 7,194 instructions. The
 always-loaded pair was 199 against a ceiling of 199.
 
-### 57.1 The method
+### 58.1 The method
 
 - **The unit sorted is a rule**: a sentence that tells an agent to do or not do something, with the
   reasoning beside it. `instructionsOf` counts sentences, which is the right measure and the wrong unit to
@@ -8786,7 +8874,7 @@ always-loaded pair was 199 against a ceiling of 199.
      point it acts. Deleted.
   3. **Written for an older model's failure** that a current model does not make. Deleted, **on the
      evidence of a run without it**, never on a guess.
-  4. **Stays as prose**, because nothing can check it, and §57 says why.
+  4. **Stays as prose**, because nothing can check it, and §58 says why.
 - **Every deletion and every check has a row here.** Kept rules are recorded per file in groups, one
   reason per group. Rejected: one row per counted instruction, about 7,000 rows, most of them reasoning
   rather than rules. Also rejected: an inline *(kept because…)* beside each rule, which makes every kept
@@ -8815,7 +8903,7 @@ always-loaded pair was 199 against a ceiling of 199.
 - **`templates.test.ts`:** an assertion on a deleted rule is deleted or repointed, and the row here says
   which, and why.
 
-### 57.2 The always-loaded pair
+### 58.2 The always-loaded pair
 
 **Deleted.** IDs are this table's own. *Elsewhere* is reason 2, *run* is reason 3.
 
@@ -8886,7 +8974,7 @@ reasoning that holds for the rule where it now lives. Phase 5 sorts the notes fi
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
 tarball carries no `scripts/`.
 
-### 57.3 The check rung
+### 58.3 The check rung
 
 **Gate 1 runs `check`**, at the version the install records: `npx @baldurpan/create-ai-workflow@<version>
 check`, `<version>` read from `version` in `context/.state/manifest.json`. That is one paragraph in
@@ -8954,10 +9042,10 @@ into an empty repository, with a ledger row spelled `not-started`, the exact cal
 named the row. It exited 0 once the row was fixed. The packed build's own `check` also flagged a `done`
 marker. `update --dry-run` reported 182 files current.
 
-### 57.4 The loop commands
+### 58.4 The loop commands
 
 `/feature-plan`, `/feature-implement`, `/feature-close` and `/orchestrate`, with their branch files: 1,405
-instructions in 28 files. Each command was read by a subagent briefed with §57.1. The brief asked for every
+instructions in 28 files. Each command was read by a subagent briefed with §58.1. The brief asked for every
 deletion with its other copy quoted, by file and line, and with the reason that copy is in front of the agent
 on every path where the rule applies. Every proposal was then checked against the files here before
 anything was cut. Of 48 deletions proposed, 45 went and three stayed (below). The four `/feature-plan` headers
@@ -9043,12 +9131,12 @@ is in `scripts/ablations/`.
   staged, on the path where the user commits and the hand-over is unstaged. The conflict is filed as AIW-33.
 - *Plan and entry travel together* and a new orphan-draft check in `/feature-plan`: `check` would catch
   both, but `/feature-plan` runs no gate. The first `/feature-implement` would catch the mistake one command
-  late, after the plan was used. The same reason keeps *No `**Status:**` header* (§57.3).
+  late, after the plan was used. The same reason keeps *No `**Status:**` header* (§58.3).
 
 **Kept, by group**, across the four commands:
 
 - **Consent and outward acts**: approval, activation, branches, worktrees, commits, pushes, pull requests,
-  labels, closing issues, and the refusals at each. Each sits where the agent acts, as in §57.2's git
+  labels, closing issues, and the refusals at each. Each sits where the agent acts, as in §58.2's git
   group, and none is cheap enough to run to the point where it would fail.
 - **Judgement**: the research brief and its isolation, the slice check, the draft review, the split, the
   defect sort before a verdict, what reaches the report, and the standing a review comment needs. What
@@ -9069,10 +9157,10 @@ The five sessions that count cost $2.46, and the five that do not cost $1.12.
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
 skill trees carry the cuts.
 
-### 57.5 The other commands
+### 58.5 The other commands
 
 `/onboard` with its seven `ask-*.md` files, `/release`, `/roadmap`, `/feature-status`, `/prototype` and
-`/tracking-migrate`: 1,221 instructions in 15 files at `1b52d0b`. Two subagents read them with §57.1 as the
+`/tracking-migrate`: 1,221 instructions in 15 files at `1b52d0b`. Two subagents read them with §58.1 as the
 brief, one for `/onboard` and one for the other five. Every proposal was checked against the files here
 before anything was cut. Of 29 deletions proposed, all went. Of four runs proposed, all ran and passed.
 
@@ -9080,7 +9168,7 @@ before anything was cut. Of 29 deletions proposed, all went. Of four runs propos
 
 | ID | File | Rule | Instr. | Where it is said |
 |---|---|---|---|---|
-| ON-1 | every `onboard/ask-*.md` | *It is read whether or not the sections the step writes are already answered* | 7 | the body's *A step's file is read whether or not its sections are already answered*. It decides whether the file is opened, so only an agent who already opened it reads it (the §57.4 branch-header case). |
+| ON-1 | every `onboard/ask-*.md` | *It is read whether or not the sections the step writes are already answered* | 7 | the body's *A step's file is read whether or not its sections are already answered*. It decides whether the file is opened, so only an agent who already opened it reads it (the §58.4 branch-header case). |
 | ON-2 | `onboard/SKILL.md` | *Read `workflow.md` for the tier model* | 1 | the block (FI-1) |
 | ON-3 | `onboard/SKILL.md` | *Do not commit*, in the Rules | 1 | the body's *Show every proposed edit before writing it, and do not commit*, and the block |
 | ON-4 | `onboard/SKILL.md` | *Never delete a claim you could not place*, in the Rules | 1 | step 10, the one step that deletes claims: *A claim you could not place stays exactly where it is*. The assertion now reads that. |
@@ -9126,7 +9214,7 @@ but it is at the bottom of `SKILL.md`, and it now says so. A third, in `ask-rele
 for a condition first stated later in the sweep. Fixing it needs new wording, so it waits.
 
 **Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`, with each task
-starting in words (§57.4).
+starting in words (§58.4).
 
 | Spec | Removed | Session | Turns, cost | What a pass needed |
 |---|---|---|---|---|
@@ -9141,7 +9229,7 @@ working. The script now names the file, and the rerun is the one counted. Both r
 `scripts/ablations/`.
 
 **Considered, and kept.** No check was proposed. `/feature-status`, `/tracking-migrate`, `/roadmap` and
-`/onboard` run no gate, and Gate 1 in `/release` runs before anything changes (the §57.4 reason). For
+`/onboard` run no gate, and Gate 1 in `/release` runs before anything changes (the §58.4 reason). For
 `/feature-status` and `/prototype` no run was proposed: what `/feature-status` could get wrong is in its
 report, which a shell expectation cannot read, and `/prototype` waits on approval twice and pays for
 rendering and a subagent critique.
@@ -9172,10 +9260,10 @@ and `our-templates` fell 479,744 → 475,648. The three counted sessions cost $1
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
 skill trees carry the cuts.
 
-### 57.6 `context/`, the stubs and the agent prompts
+### 58.6 `context/`, the stubs and the agent prompts
 
 Everything in `templates/context/` but `workflow.md`, all of `templates/stubs/`, and the two prompts in
-`templates/claude/agents/`: 1,493 instructions in 23 files at `81fcf35`. One subagent read them with §57.1
+`templates/claude/agents/`: 1,493 instructions in 23 files at `81fcf35`. One subagent read them with §58.1
 as the brief. Every proposal was checked here before anything was cut.
 
 **Where each file is in front of an agent decides what counts.** `gates.md` is read before every gate, by the
@@ -9218,20 +9306,20 @@ is where it was before this pass.
 **Stale, and fixed.**
 
 - `stubs/verify.md` said it was *the single home for every command in this project*, and that a command
-  found anywhere else in `context/` was the wrong copy. Since §57.3 `gates.md` names one: the tool's own
+  found anywhere else in `context/` was the wrong copy. Since §58.3 `gates.md` names one: the tool's own
   `check`. The paragraph went, and the one above it keeps the rule where it belongs, scoped to the project's
   stack (*no skill, agent prompt or role file carries a copy of these commands*). CX-17's *the same way
   `context/verify.md` is the only file that names a command* went with it.
 - `context/roles/coder.md` said *Neither gate asks where an expected value came from*. Gate 2 does: the
   reviewer prompt, `workflow.md` and the role file's own later section all say so. It went.
 - `workflow.notes.md` kept a heading, *Commands live in one file*, for a section W-26 removed from
-  `workflow.md` (§57.2). Its history is in §4.2 here, and the one clause an install needs is in
+  `workflow.md` (§58.2). Its history is in §4.2 here, and the one clause an install needs is in
   `verify.md`. It went.
 - `stubs/history.md` sent the reader to `workflow.md` for reasoning that is in `workflow.notes.md`. It now
   points there.
 - `workflow.notes.md` said `/feature-close --release` *is the only shape the ask takes*, written before
   `/release` existed. It now names both. It also said that deleting `check` changes no workflow answer,
-  which stopped being true in §57.3: it now says Gate 1 runs it as a section, and that it still never says
+  which stopped being true in §58.3: it now says Gate 1 runs it as a section, and that it still never says
   what the next step is.
 
 **Considered, and kept.**
@@ -9244,7 +9332,7 @@ is where it was before this pass.
   `/feature-plan`'s tracker file. `workflow.md` already names `/feature-plan` carrying a draft's specifics
   forward as a sharp case, so it would have been a third copy.
 - Three deterministic checks on a plan (an empty *Depends on*, a phase with no `Files:` line, sections
-  reordered). Their prose is on `/feature-plan`'s path, which runs no gate (§57.4), and the homes would stay
+  reordered). Their prose is on `/feature-plan`'s path, which runs no gate (§58.4), and the homes would stay
   as the checks' citations, so no prose would go.
 - *The gate contract is restated nowhere* in `gates.notes.md` is loose: executors, the reviewer prompt and
   `workflow.md` each carry a part. It is reasoning, not a rule, and it waits for a rewrite.
@@ -9261,8 +9349,8 @@ is where it was before this pass.
   rules, and `verify.md`'s docs-only, four-headings and attribution rules.
 - **The homes `check` cites**: `README.md` (`statusHeader`), the template (`oneTable`), its notes
   (`columns`), `tracking.md` (`unmigrated`) and `roadmap.md` (`deadLink`). A rule whose check quotes it
-  stays, and the test of §57.3 fails if it goes.
-- **The template's placeholders and everything else in its notes**: FP-5 and §57.4 lean on them, and
+  stays, and the test of §58.3 fails if it goes.
+- **The template's placeholders and everything else in its notes**: FP-5 and §58.4 lean on them, and
   `/feature-plan`, which reads them, runs no gate.
 - **The role file and both agent prompts**, but for CX-17 and CX-18: a subagent has nothing else.
 
@@ -9272,10 +9360,10 @@ relock, and `our-templates` fell 475,648 → 471,040. No run was needed.
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
 installed stubs carry the cuts.
 
-### 57.7 The standards tree
+### 58.7 The standards tree
 
 `templates/standards/`: 2,875 instructions in 60 markdown files at `691c0d2`. Two subagents read it with
-§57.1 as the brief, split by folder. The brief added the plan's decision for this tree: **a rule a shipped
+§58.1 as the brief, split by folder. The brief added the plan's decision for this tree: **a rule a shipped
 config enforces is deleted, and the standard names the config once.** A standards file is in front of an
 agent only when its row of the README's table loads, so a duplicate counted only where both copies load on
 the same row, or one of them on the *Any task (always)* row (`ai-agent-behavior.md`, `core-principles.md`).
@@ -9366,7 +9454,7 @@ of them the two specs and 66 the rest. The tree has no per-file byte limits, so 
 A phase-5 install updated with this build: `update --dry-run` lists both specs as *no longer shipped*, the
 update removes them, and `check` stays clean.
 
-### 57.8 The whole pass
+### 58.8 The whole pass
 
 Measured with `npm run budget:report -- --since 4b915c9`, the commit before the pass began, against the tree
 at the end of phase 6. Every shipped markdown file is counted the same way at both points (§52).
@@ -9382,18 +9470,18 @@ at the end of phase 6. Every shipped markdown file is counted the same way at bo
 | **always-loaded pair** | 24,271 | 199 | 22,792 | 182 | −1,479 | −17 |
 | **all** | 747,332 | 7,194 | 699,219 | 6,035 | −48,113 | −1,159 |
 
-**How each rule went**, counted by ID across §57.2–§57.7:
+**How each rule went**, counted by ID across §58.2–§58.7:
 
 - **Already said where its reader acts**: 151. Of these, 89 are rows in the tables with the other copy
   quoted, 9 are branch-file headers that said only when the file does *not* apply, and 53 are the
-  standards IDs listed in §57.7.
-- **Moved to a check**: 3, with Gate 1 now running `check` (§57.3).
-- **Enforced by a shipped config, named once**: 5, all at error level (§57.7).
+  standards IDs listed in §58.7.
+- **Moved to a check**: 3, with Gate 1 now running `check` (§58.3).
+- **Enforced by a shipped config, named once**: 5, all at error level (§58.7).
 - **Shown unneeded by a run**: 17, on 11 counted sessions, one per spec, every one passing on
   `claude-opus-5-5`. Seven more sessions do not count, each for the reason its section gives: five began
   with a slash command, four of those ran wholly on another model, and two had a fixture that could not
   show the rule. All eighteen records are in `packages/create-ai-workflow/scripts/ablations/`.
-- **Read on no path**: the two standards specs, 898 instructions (§57.7).
+- **Read on no path**: the two standards specs, 898 instructions (§58.7).
 - **Stale, and fixed**: a dead citation in `/feature-close`, two misdirected pointers in `/roadmap`, and
   five sentences in `context/` and the stubs that later work had made false.
 - **Kept**: everything else, by the groups each section names. The largest are consent and outward acts,
@@ -9501,9 +9589,18 @@ in the React standards), and AIW-36 (two pointers that need rewording, not delet
 **Packed and installed** at the end of each phase, into an empty repository, and at the end of phase 6 over
 a phase-5 install. The results are recorded under each phase.
 At the end of the pass the same check gives `check` clean and `update --dry-run` 180 files current, the 182
-of §57.2 less the two specs.
+of §58.2 less the two specs.
 
-### 57.9 What is unobserved
+**Merged onto §57** (AIW-28), which landed first and took the number this section had been written under;
+every citation of this pass was renumbered to §58. §57 had edited both standards specs, which this pass
+deletes, so they stay deleted: §57's change to them was to drop size rules, and a file no path reads holds
+none. `refactoring.md` keeps this pass's cut of its first two core rules, since the additive refactor below
+them now says *in the same change* itself, and `ci.md` keeps §57's workaround bullet and this pass's cuts.
+§57's text put `/feature-implement`'s body at 16,696 bytes, over the 16,384 this pass had locked, so its limit
+was raised by hand to 16,896, citing §57; relock then lowered `loopback.md` to 2,048, `/orchestrate`'s body to
+16,896 and the template total to 473,600.
+
+### 58.9 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
@@ -9512,10 +9609,10 @@ of §57.2 less the two specs.
   that a Codex session behaves the same without W-10 and W-27.
 - **No agent has run Gate 1 with the new paragraph.** That one reads the version out of the manifest and
   records `check` as a section is the same assumption §53.4 makes about a file a body links.
-- **A stub cut reaches new installs only** (§57.6). An install that already has the stub keeps the old
+- **A stub cut reaches new installs only** (§58.6). An install that already has the stub keeps the old
   text, and so reads those rules twice, which is where it was before this pass.
 - **A config-enforced rule is enforced only where the project copied the config.** The starters are
-  copy-what-you-need (§57.7), and Gate 1 runs whatever `verify.md` names, not the starters. The sentence in
+  copy-what-you-need (§58.7), and Gate 1 runs whatever `verify.md` names, not the starters. The sentence in
   `typescript/rules.md` keeps the rule visible either way.
 - **The standards runs show the outcome, not the reading.** Whether the model opened the standards at all is
   not in a run's record. It did the right thing without the rule, and that is all the run can show.

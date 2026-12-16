@@ -6,7 +6,7 @@
  *   npm run budget:relock   write back the limits that have fallen, and only those
  *   npm run budget:report -- --since <ref>
  *                           bytes and instructions per file and per area, at <ref> and now, for every
- *                           markdown file the package ships, `standards/` included (§57)
+ *                           markdown file the package ships, `standards/` included (§58)
  *
  * `--relock` lowers a limit and can never raise one. A raise is typed by hand, with a `why` naming the
  * section of DESIGN-RECORD.md that justifies it — a budget a script can raise is a budget that
@@ -91,7 +91,7 @@ export function readSets(): { command: string; files: string[] }[] {
         (m) => m[1] as string,
       );
       // The block's first instruction is to read workflow.md before any command, so it is in every set
-      // whether or not the body links it too (§57.5: a body's own *Read workflow.md* line went).
+      // whether or not the body links it too (§58.5: a body's own *Read workflow.md* line went).
       const files = [block, `skills/${name}/SKILL.md`];
       for (const name of [...new Set(['workflow.md', ...linked])].sort()) {
         const stub = `stubs/${name}`;
@@ -283,7 +283,7 @@ export interface Change {
 }
 
 /**
- * The area a template belongs to, as §57 reports it: the folder under `templates/`, with `claude/agents` and
+ * The area a template belongs to, as §58 reports it: the folder under `templates/`, with `claude/agents` and
  * `blocks/agents-block.md` named for what they are rather than for the folder that holds them.
  */
 export function areaOf(rel: string): string {
@@ -292,7 +292,7 @@ export function areaOf(rel: string): string {
   return rel.split('/')[0] as string;
 }
 
-/** Every markdown file in two snapshots of `templates/`, measured the same way at both — §57. */
+/** Every markdown file in two snapshots of `templates/`, measured the same way at both — §58. */
 export function compare(before: ReadonlyMap<string, string>, after: ReadonlyMap<string, string>): Change[] {
   const measure = (text: string | undefined) =>
     text === undefined ? null : { bytes: Buffer.byteLength(text, 'utf8'), instructions: instructionsOf(text) };
@@ -302,7 +302,7 @@ export function compare(before: ReadonlyMap<string, string>, after: ReadonlyMap<
     .map((rel) => ({ rel, area: areaOf(rel), before: measure(before.get(rel)), after: measure(after.get(rel)) }));
 }
 
-/** The shipped markdown now, `standards/` included: `ourTemplates()` leaves it out, and §57 sorts it too. */
+/** The shipped markdown now, `standards/` included: `ourTemplates()` leaves it out, and §58 sorts it too. */
 export function templatesNow(): Map<string, string> {
   const out = new Map<string, string>();
   const walk = (dir: string): void => {

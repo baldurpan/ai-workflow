@@ -170,7 +170,7 @@ export function runChecks(root: string): Problem[] {
   }
 
   // A marker outside the feature vocabulary. A finished entry leaves the file rather than being re-marked, and
-  // *planned* is the observation that a plan exists, not a status (§57: the stub's restatement of this went
+  // *planned* is the observation that a plan exists, not a status (§58: the stub's restatement of this went
   // when Gate 1 started running `check`).
   for (const entry of roadmap) {
     if (!(FEATURE_MARKERS as readonly string[]).includes(entry.marker)) {

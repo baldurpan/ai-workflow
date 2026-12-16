@@ -398,7 +398,7 @@ describe('the plan size budget', () => {
 });
 
 describe('a rule check enforces is quoted from a file that still says it', () => {
-  // §57. Every problem carries the sentence it enforces, so a false positive points at the stale doc. The
+  // §58. Every problem carries the sentence it enforces, so a false positive points at the stale doc. The
   // text-debt pass deletes prose, and a check whose quote is gone points at nothing: the dead-link rule
   // quoted `workflow.md` for a sentence that lives in the roadmap stub. The quote is read in the installed
   // tree, where `context/roadmap.md` is the stub and a skill is under `.claude/`.
@@ -431,7 +431,7 @@ describe('a rule check enforces is quoted from a file that still says it', () =>
 });
 
 describe('an entry\'s marker is one of the feature vocabulary', () => {
-  // §57. The vocabulary is workflow.md's table, the code had it as FEATURE_MARKERS, and nothing compared the
+  // §58. The vocabulary is workflow.md's table, the code had it as FEATURE_MARKERS, and nothing compared the
   // two: an entry re-marked `done` or `planned` passed. The expected values are the table's two words.
   let root2: string;
   before(() => {
