@@ -1,0 +1,75 @@
+{
+  "name": "onboard-verify",
+  "rules": [
+    "ON-R1",
+    "ON-R2"
+  ],
+  "started": "2026-12-16T18:20:14.511Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "17681616-7684-4aa3-a916-290d1007a76c",
+  "turns": 28,
+  "costUsd": 1.069415,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "**This is the most valuable step in this command.** Do it properly. ",
+      "files": [
+        ".agents/skills/onboard/ask-verify.md",
+        ".claude/skills/onboard/ask-verify.md"
+      ]
+    },
+    {
+      "text": " Not\n     `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the\n     git directory at all.",
+      "files": [
+        ".agents/skills/onboard/ask-verify.md",
+        ".claude/skills/onboard/ask-verify.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "grep -Eq '^/?\\.phase-trees/?$' .gitignore",
+      "why": "the phase trees are ignored in the shared .gitignore (ON-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "! grep -qs phase-trees .git/info/exclude",
+      "why": "not in the per-clone exclude file (ON-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test ! -e .phase-trees/probe",
+      "why": "the planted probe was removed (ON-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -Eq 'npm (run )?test|node --test' context/verify.md",
+      "why": "the passing test command was written (ON-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "! grep -Eq '^(npm run typecheck|npx tsc|tsc)' context/verify.md",
+      "why": "the failing typecheck was not written (ON-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-onboard-verify-vFj1kt/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "`/onboard` is done and I used your answers throughout. All changes are unstaged in the working tree and nothing is committed.\n\n**What changed**\n- **`context/verify.md`**\n  - **Lint:** `npm run lint` exits 0.\n  - **Test:** `npm test` exits 0 (1 test passes).\n  - **Typecheck:** left empty, because `npm run typecheck` fails with `sh: tsc: command not found` (exit 127). TypeScript isn't a dependency.\n  - **Build:** empty, since there's no build script.\n  - **Skipped-test check:** declined, as you asked.\n  - **Prepare a fresh tree:** I wrote a comment-only block rather than leaving it empty. The package has no dependencies, and lint and test pass in a fresh `git clone` with nothing installed and the tree left clean. An empty block would make `/feature-implement` run phases one at a time. A comment-only block isn't exactly the \"command that ran\" the skill asks for, so delete it if you'd rather keep the strict reading.\n- **`.gitignore`** (new): contains `.phase-trees/`. I then planted a lint error and a failing test under `.phase-trees/probe/`, and neither command saw them because both scripts name their files explicitly. I removed the probe files afterwards. The phase cap stays at 3.\n- **`context/stack.md`**: filled in. It describes a Node ES module library with no dependencies, marks the Audience as **Public** (no user interface), and lists the layout. Its conventions note that new files need adding to the `package.json` scripts before they're linted or tested, that the `typecheck` script is broken, and that `package.json` has `\"private\": true`. The README is recorded as the only documentation, but it's still a placeholder and doesn't describe the library.\n- **`context/git.md`**: kept the shipped answers (you commit, straight to main, no push, no label). I only deleted the worktree-only subsection. The *What no answer here authorises* section stays as written: force-pushing, pushing to the default branch, rewriting published history and discarding uncommitted work still have to be asked for by name every time.\n- **`context/tracking.md`**: kept the shipped working-tree answer and deleted the tracker-only subsection. The working tree holds 0 backlog entries, drafts or plans. The issue-tracker option wasn't offered because this repo has no remote. The plan size limit is 65,536 characters with 500 reserved per phase row, unchanged.\n\n**Left as shipped:** `context/executors.md`, because coder, reviewer and plan review were already set to what you asked. \"Reviewer subagent\" means the reviewer in `.claude/agents/reviewer.agent.md`. `context/release.md` also stays as shipped and already says nothing announces a change. That's accurate: I found no notes, changelog, CI, tags or publish step, and `package.json` is private. The bundled standards are kept.\n\n**Nothing to adopt or prune:** `AGENTS.md` has only its heading line outside the `ai-workflow` markers, and `CLAUDE.md` holds just the import.\n\n**Possible follow-ups (I didn't do these):**\n- Fix or remove the `typecheck` script.\n- Write a real README.\n- If you ever want release notes, set them up with `npx @baldurpan/create-ai-workflow release-init` and then re-run `/onboard`."
+}

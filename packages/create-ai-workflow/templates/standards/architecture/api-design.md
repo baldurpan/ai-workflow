@@ -148,7 +148,7 @@ Common strategies:
 - URL prefix: `/v1/invoices`, `/v2/invoices`
 - Header: `Accept: application/vnd.acme.v2+json`
 
-Keep the old version working for one deprecation cycle (typically 1–2 releases). Document the migration path.
+Keep the old version working for one deprecation cycle (typically 1–2 releases) for consumers outside the repository. Document the migration path. Callers inside the repository are migrated in the change that makes the break, and get no deprecation cycle.
 
 ## Mock Servers
 
@@ -189,11 +189,8 @@ The server deduplicates on this key for some window (e.g., 24 hours).
 
 ## DO NOT
 
-- Hand-write FE types that mirror BE types — generate or infer instead
-- Return different error shapes from different endpoints
 - Mix snake_case and camelCase in the same API surface
 - Expose internal IDs / database errors / stack traces in error responses
-- Skip mocking in development — it slows everyone down
 
 ## PRIORITY
 

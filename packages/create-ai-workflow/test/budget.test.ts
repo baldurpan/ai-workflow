@@ -4,7 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
   alwaysLoadedInstructions,
+  areaOf,
   type Budget,
+  compare,
   instructionsIn,
   instructionsOf,
   lock,
@@ -136,6 +138,9 @@ describe('what a command loads is derived from what it links', () => {
   });
 
   it('every command reads the file that holds the rules', () => {
+    // §58.5: what puts workflow.md in front of every command is the block, not a line in each body.
+    const block = readFileSync(path.join(templatesDir, 'blocks/agents-block.md'), 'utf8').replace(/\s+/g, ' ');
+    assert.match(block, /Read \[`context\/workflow\.md`\]\(context\/workflow\.md\) before using any command/);
     for (const { command, files } of sets) {
       assert.ok(files.includes('context/workflow.md'), `${command} links workflow.md`);
     }
@@ -274,5 +279,48 @@ describe('the gates are read only by the commands that run one, or push what one
     for (const moved of [/\*\*Gate 1 — verification\.\*\*/, /^## What happens to a defect the gate found$/m, /^### `notes\.md`$/m]) {
       assert.doesNotMatch(workflow, moved, `workflow.md still carries ${String(moved)}`);
     }
+  });
+});
+
+describe('--since measures every shipped markdown file at two points, the same way at both', () => {
+  // §58. The text-debt pass reports each phase as bytes and instructions per file and per area, before and
+  // after, so a cut is a number and not a claim. The expected values are counted by hand from the inputs.
+  const before = new Map([
+    ['context/workflow.md', 'Read the file. Then stop.\n'],
+    ['standards/a.md', '- one\n- two\n'],
+    ['skills/x/gone.md', 'Do it.\n'],
+  ]);
+  const after = new Map([
+    ['context/workflow.md', 'Read the file.\n'],
+    ['standards/a.md', '- one\n- two\n'],
+    ['skills/x/new.md', 'One. Two. Three.\n'],
+    ['claude/hooks/guard.sh', 'echo not markdown\n'],
+  ]);
+  const rows = new Map(compare(before, after).map((c) => [c.rel, c]));
+
+  it('a changed file is measured before and after', () => {
+    assert.deepEqual(rows.get('context/workflow.md')?.before, { bytes: 26, instructions: 2 });
+    assert.deepEqual(rows.get('context/workflow.md')?.after, { bytes: 15, instructions: 1 });
+  });
+
+  it('standards/ is measured, though the byte budget leaves it out', () => {
+    assert.deepEqual(rows.get('standards/a.md')?.after, { bytes: 12, instructions: 2 });
+  });
+
+  it('a deleted file has nothing after, and a new one nothing before', () => {
+    assert.equal(rows.get('skills/x/gone.md')?.after, null);
+    assert.equal(rows.get('skills/x/new.md')?.before, null);
+    assert.equal(rows.get('skills/x/new.md')?.after?.instructions, 3);
+  });
+
+  it('only markdown is prose', () => {
+    assert.equal(rows.has('claude/hooks/guard.sh'), false);
+  });
+
+  it('the areas are the ones §58 reports', () => {
+    assert.equal(areaOf('blocks/agents-block.md'), 'AGENTS.md block');
+    assert.equal(areaOf('claude/agents/reviewer.agent.md'), 'claude/agents');
+    assert.equal(areaOf('context/gates.md'), 'context');
+    assert.equal(areaOf('skills/onboard/ask-git.md'), 'skills');
   });
 });

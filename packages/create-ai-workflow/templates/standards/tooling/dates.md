@@ -253,7 +253,6 @@ Store the user's preferred timezone on their profile if they may travel; fall ba
 ## DO NOT
 
 - **Use `Date` in any form** — `new Date()`, `Date.now()`, `Date.parse()`, `Date.UTC()`, `getTimezoneOffset()`, or `Date` as a type
-- **Use `z.coerce.date()` or `z.date()`** — they put a `Date` in the inferred type of every schema consumer
 - Ship the standard without the lint plugin — an unenforced ban is a comment
 - Add `moment`, `dayjs`, `luxon`, `date-fns` or `spacetime`, including transitively for "just formatting"
 - Compare with `<` / `>` — use `isAfterUtc`, `isBeforeDate`, `isBetweenDateTime`

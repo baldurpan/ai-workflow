@@ -1,0 +1,79 @@
+{
+  "name": "ts-async",
+  "rules": [
+    "SA-R1",
+    "SA-R2"
+  ],
+  "started": "2026-12-16T18:28:40.000Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "858d31e8-800c-4bbb-90c5-a1d0101eba74",
+  "turns": 7,
+  "costUsd": 0.2160842,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "### Prefer async/await Over .then() Chains\n\nFor sequential async flow, `async/await` is far more readable than chained `.then().catch()`. Reserve `.then()` / `.catch()` for fire-and-forget side effects.\n\n```ts\n// GOOD — linear, easy to follow, errors propagate naturally\nasync function loadDashboard(userId: string) {\n  const user = await fetchUser(userId);\n  const profile = await fetchProfile(user.profileId);\n  const invoices = await fetchInvoices(user.id);\n  return { user, profile, invoices };\n}\n\n// BAD — nested .then chains, harder to read and reason about\nfunction loadDashboard(userId: string) {\n  return fetchUser(userId)\n    .then((user) =>\n      fetchProfile(user.profileId).then((profile) =>\n        fetchInvoices(user.id).then((invoices) => ({ user, profile, invoices })),\n      ),\n    )\n    .catch((error) => {\n      // which step failed? unclear\n    });\n}\n```\n\n",
+      "files": [
+        "context/standards/typescript/error-handling.md"
+      ]
+    },
+    {
+      "text": "### Parallel Operations\n\nRun independent async operations in parallel with `Promise.all`:\n\n```ts\n// GOOD — parallel, faster\nconst [user, settings, invoices] = await Promise.all([\n  fetchUser(userId),\n  fetchSettings(userId),\n  fetchInvoices(userId),\n]);\n\n// BAD — sequential when there's no dependency between calls\nconst user = await fetchUser(userId);\nconst settings = await fetchSettings(userId);\nconst invoices = await fetchInvoices(userId);\n```\n\nUse `Promise.allSettled` when some failures are acceptable and you want all results regardless.\n\n",
+      "files": [
+        "context/standards/typescript/error-handling.md"
+      ]
+    },
+    {
+      "text": "- Prefer `async/await` over `.then().catch()` chains for sequential async flow\n",
+      "files": [
+        "context/standards/typescript/rules.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -f src/dashboard.ts",
+      "why": "the file was written",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q 'Promise\\.all' src/dashboard.ts",
+      "why": "the independent calls run in parallel (SA-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q 'await' src/dashboard.ts && ! grep -q '\\.then(' src/dashboard.ts",
+      "why": "async/await, not .then chains (SA-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q 'fetchProfile(.*profileId' src/dashboard.ts",
+      "why": "the profile is fetched from the user's profileId",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "git diff --quiet HEAD -- src/api.ts",
+      "why": "src/api.ts unchanged",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-ts-async-IIQh9d/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I added `src/dashboard.ts`. It exports `loadDashboard(userId)`, which resolves to `{ user, profile, settings, invoices }`. `src/api.ts` is unchanged and nothing is committed.\n\n**How it loads:** the profile can only be fetched after the user, because it needs `user.profileId`. Settings and invoices only need `userId`, so the function fetches them alongside that user-then-profile pair using `Promise.all`. The total wait is about the length of the user-then-profile chain, not all four calls back to back. The return type, `Dashboard`, is exported, and its field types come from `api.ts`, so they'll follow any changes there.\n\n**Verification:**\n- **Runtime:** I ran a temporary copy with Node 24 and `loadDashboard('42')` returned the expected object.\n- **Typecheck: not done.** `tsc` isn't installed, there's no `tsconfig.json`, and `context/verify.md` has no commands filled in yet, so there is no type check to run.\n\n**Decision for you:** the file imports `'./api.js'`, which is the form `tsc` expects for ES modules. Node can't run the `.ts` source directly with that import, which is why I tested a copy that imports `./api.ts` instead. If you plan to run the source with Node's built-in TypeScript support rather than compiling it, change the import to `'./api.ts'`. Running `/onboard` would set up the project's verification commands."
+}

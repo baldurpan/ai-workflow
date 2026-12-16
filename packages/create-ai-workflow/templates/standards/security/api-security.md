@@ -194,10 +194,7 @@ const securityHeaders = [
 
 ## DO NOT
 
-- Expose database errors or stack traces to the client
 - Trust user-supplied IDs for authorization
-- Fetch a URL supplied by a user without checking where its hostname resolves
-- Use `*` for CORS `Access-Control-Allow-Origin` in production
 - Accept file uploads without size and MIME type validation
 - Log request bodies that may contain passwords or payment data
 

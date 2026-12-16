@@ -2,7 +2,7 @@
 
 Read this from *Then push, if `git.md` says so* in [`SKILL.md`](SKILL.md), and only where *Push and pull
 request* in [`context/git.md`](../../../context/git.md) answers that the agent pushes and opens a pull
-request. Under *neither*, the command stops at the report and nothing here applies.
+request.
 
 **The agent pushes and opens a pull request**, so push this feature's branch and open the pull request. Its
 body is the plan's summary, the phases it landed and any level nobody confirmed; link the archived

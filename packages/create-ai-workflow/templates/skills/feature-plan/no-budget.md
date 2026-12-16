@@ -1,8 +1,7 @@
 # /feature-plan — an install with no plan budget recorded
 
 Read this from step 5 of [`SKILL.md`](SKILL.md), and only where
-[`context/tracking.md`](../../../context/tracking.md) has no *How much a plan may hold* section. An install
-that has one measures against it, and nothing here applies.
+[`context/tracking.md`](../../../context/tracking.md) has no *How much a plan may hold* section.
 
 ## Name the gap
 

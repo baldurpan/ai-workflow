@@ -95,16 +95,11 @@ below is empty and that command refuses rather than guessing at it.
   back through the same step. Update the note that is already there — two files describing one change do
   not conflict and are both counted, which is the one case where doing the right thing twice is the
   failure.
-- **Landing a change is not shipping it.** A merged feature carries a note and nothing else; the change
-  reaches users on the event above, which is somebody's deliberate act. Never report work as released,
-  deployed or live because it landed — say what it is waiting for.
 - **A dropped feature announces nothing, and its landed phases keep their notes.** A note belongs to the
   change that landed, not to the outcome the feature was later given.
 - **Saying nothing is not the same as answering *no*.** Where a change owes no note, name the paths that
   were checked and why none of them deserved one — the rule a plan's §7 Documentation already follows.
   An empty report reads as "nobody looked".
-- **A missing entry is skipped, never faked** — the same rule [`verify.md`](verify.md) states about an empty
-  section, applied to a path with no row.
 - **A note that describes nothing is never written to satisfy a check.** Mechanisms that gate on notes
   commonly offer a placeholder note carrying no change, for the case of a change that genuinely announces
   nothing — and it is the obvious way past a check that has gone red on a commit which owes nothing, a
@@ -116,6 +111,3 @@ below is empty and that command refuses rather than guessing at it.
 - **This file is unaffected by [`tracking.md`](tracking.md).** A note is an artifact of the change, so it is
   a file in this repository under both of that file's answers. There is no *Under the tracker answer*
   section here, and its absence is deliberate.
-- **If this file is missing, the answer is the first one in every section.** An install from before it
-  existed has no policy written down: treat it as *nothing here announces a change*, say so once, and name
-  `/onboard`.

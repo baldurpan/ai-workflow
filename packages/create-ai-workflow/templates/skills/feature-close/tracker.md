@@ -5,9 +5,6 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first. **The refusal is unchanged** — every
-phase finished — and so is everything about pushing.
-
 **Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
 and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
 that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,

@@ -3,14 +3,14 @@
 **The tool is built and tested. This file is the live list.** Everything below is work that has not
 happened yet, plus the handful of calls that are cheap to reverse now and annoying later.
 
-Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 6799 lines of
+Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 9618 lines of
 tests, rejected alternatives and reasoning, **superseded by the code and read on demand, not on arrival.**
 Every `§`-number below points into that document.
 
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 745 tests. The 346 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 787 tests. The 363 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -32,7 +32,7 @@ Every `§`-number below points into that document.
    fallback for every answer that forbids one and a removal rule that reaches only its own scratch
    trees**, a
    model tier that is an alias and never a dated id, and every relative link resolving after install — in
-   both skill trees. The 263 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
+   both skill trees. The 272 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
    from the links each skill carries (§24.5), an instruction limit on every file a skill loads, its body
    and each branch beside it (§52, §54), and one on the instructions the always-loaded pair puts in front of
@@ -94,6 +94,12 @@ only where its branch applies. `workflow.md` with the block is 270 on every invo
 7 to 9 each sit in a file read when that step is reached. Every branch file is held
 to the same 150, so `parallel.md`'s shared-path rules moved into `overlap.md`, and the over list is empty.
 
+**Pending, not yet released: §57** (AIW-28), nothing the tool installs ranks a change by its size, and one
+concern per change is the rule. A fix that leaves the cause in place is not a fix: where the proper fix is
+outside the task, the coder stops and names it, and a workaround lands only with the owner's sign-off. The
+loopback may change passing code where a failing item's cause is, and the reviewer blocks an unsigned
+workaround.
+
 **Pending, not yet released: §53** (AIW-24), the gates and the defect contract move out of `workflow.md`
 into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`, `/release` and
 `/feature-close`. The always-loaded pair falls from 274 instructions to 199, and holds there under a
@@ -104,7 +110,7 @@ proposes the strongest check that would have caught it: an API or type change, a
 `verify.md` command, each filed as an issue. A line of prose comes last, only with why none of those could.
 A review thread fixed under `/orchestrate --pr` now leaves a `Loopback:` line too, which the close counts.
 
-**Pending, not yet released: §57** (AIW-25), a comment the change added carries an `http(s)://` URL or it
+**Pending, not yet released: §59** (AIW-25), a comment the change added carries an `http(s)://` URL or it
 does not exist. The rule lives in `roles/coder.md`, and Gate 2 opens with `context/comment-check.sh`, plain
 `sh`, `git` and `awk`, which reads the diff against its base and reports each added comment without one;
 directives a tool reads are not comments for it. The passages that said the opposite are gone.
@@ -1181,12 +1187,26 @@ directly.
   the names agree. Until then that document says the pairing is maintained by hand and not checked, which
   is true and is the honest version of the claim.
 
-**The always-loaded ceiling has 45 bytes of headroom** — `agents-block.md` plus `context/workflow.md` is
-28,627 against a limit of 28,672, and it is the only number every invocation of every command pays. §26
-spent 445 of the 491 that were free, on the worktree exception and *one run is one round*. **So the next
-standing rule added to `workflow.md` needs a cut first**, or a raise typed into `templates.budget.json`
-with a `why` naming the section that justifies it. That is the budget working as
-intended rather than a problem to report: §24.2 is what happened the last time nothing held the line.
+**The always-loaded pair is at its instruction ceiling, 182 of 182, with 248 bytes of headroom** against
+23,040 — §58's pass took it from 199 instructions and 24,271 bytes. It is the only number every invocation
+of every command pays. **So the next standing rule added to `workflow.md` needs a cut first**, or a raise
+typed into `templates.budget.json` with a `why` naming the section that justifies it. That is the budget
+working as intended rather than a problem to report: §24.2 is what happened the last time nothing held the
+line.
+
+### 11. The text-debt pass (AIW-27) — done, and what it left
+
+§58 sorted every rule in `templates/`: 1,159 instructions and 48 kilobytes went, from 7,194 to 6,035, and
+the per-file table is §58.8. `packages/create-ai-workflow/scripts/ablate.ts` is the harness that ran the deletions a model's behaviour
+had to justify, and `node scripts/budget.ts --since <ref>` is the measure. What is open:
+
+- **Filed:** AIW-32 (`check` verifies the Gate-1 record on unpushed commits), AIW-33 (Gate-1's tree hash
+  against the unstaged hand-over), AIW-34, AIW-35 and AIW-36 (§58.8).
+- **Unobserved, and worth a run when it is cheap** (§58.9): one sample per deletion, no Codex session, and
+  no agent has yet run Gate 1 with `check` in it.
+- **The method is the standing one now.** A rule added to `templates/` starts as a check where one can see
+  it, and a rule kept as prose says why (§58.1). An ablation spec beside it in `scripts/ablations/` is the way to show
+  one is no longer needed, with the task beginning in words rather than a slash command (§58.4).
 
 ---
 

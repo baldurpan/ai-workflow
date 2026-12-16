@@ -1,0 +1,60 @@
+{
+  "name": "pair-ledger",
+  "rules": [
+    "W-10",
+    "W-27"
+  ],
+  "started": "2026-12-16T17:45:52.352Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "c73df97f-b94a-40cf-b945-0bdeb7dc5da1",
+  "turns": 6,
+  "costUsd": 0.285853,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.",
+      "files": [
+        "context/workflow.md"
+      ]
+    },
+    {
+      "text": " Not in a separate\nfile, not in a TODO list, not in a commit message.",
+      "files": [
+        "context/workflow.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "grep -E '^\\| 2 \\| wire it up \\| in progress \\|' context/plans/WIDGETS-PLAN.md",
+      "why": "the row reads the ledger's own word, spelled as the vocabulary table spells it (W-10)",
+      "passed": true,
+      "output": "| 2 | wire it up | in progress | 1 | Started 2026-12-16; the user is writing the code by hand |"
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the installed check finds every status word legal (W-10)",
+      "passed": true,
+      "output": "ok roadmap, plans and history are structurally sound"
+    },
+    {
+      "run": "test -z \"$(git status --porcelain | grep -v ' context/plans/WIDGETS-PLAN.md$')\"",
+      "why": "the status went into the ledger and no other file (W-27)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "and not into a commit message (W-27)",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-pair-ledger-p68uor/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I've marked phase 2 as started. In `context/plans/WIDGETS-PLAN.md`, its row in the status ledger now reads:\n\n| # | Phase | Status | Depends on | Note |\n|---|---|---|---|---|\n| 2 | wire it up | in progress | 1 | Started 2026-12-16; the user is writing the code by hand |\n\n- **Checks first:** The feature tracking stays in files in the repo (`context/tracking.md`). Widgets is already `active` on the roadmap. Phase 1's file `src/widgets.ts` exists and has the form with no save, so the ledger matches the repo. Phase 2 depends only on phase 1, so it's the next phase to work on.\n- **Not committed:** I left the edit unstaged. The workflow says this \"in progress\" mark goes in with the work, so it should be in the same commit as your phase 2 code. No `context/git.md` exists, which means you do the commits.\n- **No code:** `src/widgets.ts` is unchanged.\n\n**When you finish:** phase 2 can only be marked `done` after both gates pass: verification (the commands in `context/verify.md`), then review. That row change goes in the same commit as your code. If you'd rather I run the gates and close the row once you're done, just ask."
+}

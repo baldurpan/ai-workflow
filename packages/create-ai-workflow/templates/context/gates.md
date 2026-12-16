@@ -9,8 +9,6 @@ Why each rule is what it is is in [`gates.notes.md`](gates.notes.md). Nothing in
 
 ## The gates
 
-Any command that lands code runs two gates, in order.
-
 **Gate 1 — verification.** Read [`verify.md`](verify.md) and run **every section above *Not run by Gate
 1*, in order** — Lint → Typecheck → Build → Test first, then anything that file adds after them. Those four
 are the headings every project has, not the whole of what one checks: an end-to-end run, an accessibility
@@ -19,6 +17,12 @@ project that has one with nowhere to write it down is a project where this gate 
 that broke it. Never carry a copy of those commands and never invent one. A missing section is skipped, never
 faked. Exit 0 is the verdict regardless of what any summary text claims. If `verify.md` does not exist, stop
 and say so.
+
+**Then run this tool's own check**, at the version this install records: `npx
+@baldurpan/create-ai-workflow@<version> check`, `<version>` being `version` in `context/.state/manifest.json`.
+It reads the shape of the roadmap, the plans and their ledgers, never the code, and it is one more section:
+its exit is its verdict, and its line in the record is `Gate-1: check exit <code>`. No manifest or no
+version: run no other version, `@latest` included; the line is `Gate-1: check skipped`, saying why.
 
 **Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
 `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
@@ -91,7 +95,7 @@ however real it is.
 
 **A bug goes wherever this project already files bugs**, carrying this project's own labels. The workflow
 does not rank it or carry it, and only `/roadmap`'s print counts it: [`tracking.md`](tracking.md) adds
-one bit to an issue and branches on nothing else, and a bug is outside that bit. **Do not apply the backlog label to it.**
+one bit to an issue and branches on nothing else, and a bug is outside that bit.
 
 > **A gate never applies the backlog label.** That label is what `/roadmap` writes, and that command
 > applies the worth-adopting test first — *would you want a history row for it* — then writes what an entry

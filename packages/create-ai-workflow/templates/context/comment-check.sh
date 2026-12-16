@@ -1,5 +1,5 @@
 #!/bin/sh
-# https://github.com/baldurpan/ai-workflow/blob/main/DESIGN-RECORD.md#57-a-comment-carries-a-url-and-gate-2-checks-the-diff
+# https://github.com/baldurpan/ai-workflow/blob/main/DESIGN-RECORD.md#59-a-comment-carries-a-url-and-gate-2-checks-the-diff
 #
 # Usage: sh context/comment-check.sh [<base>]
 #

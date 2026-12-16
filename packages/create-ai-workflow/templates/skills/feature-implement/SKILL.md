@@ -11,10 +11,6 @@ independent of each other, up to the cap in [`context/executors.md`](../../../co
 side by side, per [`parallel.md`](parallel.md). `--all` (step 14) runs that same loop back to back instead
 of stopping after the first.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the tier model and the one-active-feature
-rule, and [`context/gates.md`](../../../context/gates.md) for the gate contract. This skill cites those
-rather than restating them.
-
 Read [`context/tracking.md`](../../../context/tracking.md) for where the ledger lives. **Everything below
 is written for the working-tree answer**; where that file names the tracker, read [`tracker.md`](tracker.md)
 beside this file before step 1 — it says what changes.
@@ -90,13 +86,9 @@ This row is what a *later* session reads. A phase interrupted here — context e
 cancelled — leaves a working tree with half a phase in it. A row still reading `not started` sends the next
 run into step 5's disagreement stop, or into redoing work that is already there.
 
-One token and one Note, in the row that is already there — do not move the entry, restructure the table, or
-write a summary anywhere else. **One line**, by the same rule step 11 applies: what is underway, so a
+**One line**, by the same rule step 11 applies: what is underway, so a
 session arriving after an interruption knows where it landed. If the row is already `in progress` because
 you are resuming it, leave it alone; step 11 rewrites the Note.
-
-**This write is not a change of its own.** Leave it in the working tree — it lands with the phase's work
-under either answer in [`context/git.md`](../../../context/git.md). Never commit it on its own.
 
 ## 7. Do the work
 
@@ -136,6 +128,11 @@ where your runtime lets you choose one — implement in-host, or offload to an e
 tool. The brief is the same either way, and so is the system prompt —
 [`context/roles/coder.md`](../../../context/roles/coder.md). A runtime with no subagent mechanism reads
 the first answer and implements in-host; that is a fallback, not a failure, and say which one you ran.
+
+**A coder that stopped**, under *Diagnose before fixing* in that file, closes the row `blocked`, with the
+cause and the proper fix it named in the Note, before handing back to the user: they widen the phase to
+it, or sign off the workaround, recorded in the plan's §3 and on the phase's `Decisions:` line, which step
+9's brief carries. Decide neither yourself.
 
 **Isolating the implementation does not move the gates.** They run here, in the caller, on the diff the
 coder produced. A coder that reports its own success has reported nothing — that is what step 11 means by
@@ -227,8 +224,6 @@ by a session that has just arrived, and a Note that has become a phase log is on
 **Never mark `done` on a coder's self-report** — the gate output is the evidence. A blocking item that was
 not fixed means the gate did not pass, and a gate that did not pass means the phase is not `done` — there
 is no second check to run, because `done` already says both gates passed.
-
-`done` is a verdict about the gates, not about git. Whether the change is committed at all is the next step.
 
 ## 12. Land it — read [`context/git.md`](../../../context/git.md)
 

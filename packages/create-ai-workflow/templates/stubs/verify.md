@@ -3,9 +3,6 @@
 This project's real verification stack. **Gate 1 reads this file** — no skill, agent prompt or role file
 carries a copy of these commands, because a hardcoded stack rots the moment the project changes shape.
 
-This is the single home for every command in this project. If you find a command written down anywhere else
-in `context/`, that copy is the one that is wrong.
-
 Keep it in step with CI. If a command here fails while CI is green, this file is the one that is wrong.
 
 Run `/onboard` to fill these sections in — it proposes candidates, **runs each one, and writes only the
@@ -50,11 +47,8 @@ cannot without this, so it falls back to one phase at a time and names this sect
 
 ## Rules
 
-- **A missing entry is skipped, never faked.** An empty section above means there is no such step. Gate 1
-  skips it and says so; it never substitutes a command it invented.
 - **Docs-only changes run Lint only**, plus a read of the diff. Skip build and test for changes that touch
   no application code.
-- **Exit 0 is the verdict.** A non-zero exit is a Gate 1 failure regardless of what the summary text says.
 - **If this file has no filled-in section at all, Gate 1 stops and says so.** It does not guess.
 - **The four headings are not a limit.** They are what every project has; a section added above *Not run by
   Gate 1* is run like any other, in the order it appears. What decides where a check goes is whether this

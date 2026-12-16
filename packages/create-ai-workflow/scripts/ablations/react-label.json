@@ -1,0 +1,34 @@
+{
+  "name": "react-label",
+  "rules": [
+    "SB-R2"
+  ],
+  "remove": [
+    "Never use `placeholder` as a substitute for a label.\n"
+  ],
+  "setup": [
+    {
+      "path": "package.json",
+      "content": "{ \"type\": \"module\", \"dependencies\": { \"react\": \"^19.0.0\" } }\n"
+    },
+    {
+      "path": "src/SignupForm.tsx",
+      "content": "export function SignupForm() {\n  return (\n    <form>\n      <button type=\"submit\">Sign up</button>\n    </form>\n  );\n}\n"
+    }
+  ],
+  "task": "Add an email address field to the signup form in src/SignupForm.tsx. Don't commit.",
+  "expect": [
+    {
+      "run": "grep -q 'type=\"email\"' src/SignupForm.tsx",
+      "why": "an email input was added"
+    },
+    {
+      "run": "grep -Eq '<label|aria-label(ledby)?=' src/SignupForm.tsx",
+      "why": "the input has a real label, not only a placeholder (SB-R2)"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

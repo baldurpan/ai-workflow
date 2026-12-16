@@ -15,16 +15,6 @@ running something else.
                   /feature-close                 ──▶ context/archive/ + a context/history.md row
 ```
 
-| Transition | Command |
-|---|---|
-| Tier 1 → a plan | `/feature-plan` |
-| a plan → being worked, then phase by phase | `/feature-implement`, or `/feature-implement --all` |
-| Tier 2 → retired | `/feature-close` |
-| no tier crossed | `/orchestrate [--pr]` — one ad-hoc gated change; `/release` — cut the accumulated notes into a release pull request; `/feature-status` — read-only; `/prototype` — a throwaway mockup |
-
-**Every command finds its own starting point.** Nothing has to be looked up first, and `/feature-status` is
-never a prerequisite for anything.
-
 This file holds the rules. Why each rule is what it is, and what was tried instead, is in
 [`workflow.notes.md`](workflow.notes.md). Nothing in the loop reads that file.
 
@@ -71,20 +61,15 @@ go stale against the other.
 | Feature | `roadmap.md`, in the entry heading | `pending`, `active` |
 | Phase | the plan's ledger, Status column | `not started`, `in progress`, `blocked`, `done` |
 
-They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.
-
 ## The standing rules
-
-Every command below cites these rather than restating them. Two independently-worded copies of one rule is
-the drift this design exists to prevent.
 
 ### One active feature
 
 > **At most one roadmap entry is `active` in a working tree. Any command that sets the marker checks this
 > first.**
 
-`/feature-plan --activate` and `/feature-implement` both check it. Planning is *not* activation — several
-features may hold plans at once, and that is what makes planning ahead possible.
+Planning is *not* activation — several features may hold plans at once, and that is what makes planning
+ahead possible.
 
 Under [`git.md`](git.md)'s worktree answer each feature sets the marker in its own tree, and the marker
 never reaches the default branch — `/feature-close` removes the entry before the branch merges. What is in
@@ -96,8 +81,7 @@ observation that a worktree exists.**
 > **If you would want a `history.md` row for it, it is a feature — use the roadmap flow.
 > If you would not, it is a task — use `/orchestrate`.**
 
-`/orchestrate` is the ad-hoc escape hatch, not the way to skip planning. It refuses anything larger than a
-commit-sized unit and anything an existing roadmap entry already covers.
+`/orchestrate` is the ad-hoc escape hatch, not the way to skip planning.
 
 ### Nothing stages, commits, branches or pushes on your own initiative
 
@@ -256,16 +240,9 @@ Nothing is cached, parsed by a script, or generated. Hand-editing a ledger row c
 immediately, with no regeneration step. `check` validates shape and answers no workflow question — delete
 it and every answer here is unchanged.
 
-### Commands live in one file
-
-`verify.md` is the only file in this project that names a verification command — not a skill, not an agent
-prompt, not a role file. A hardcoded stack rots the moment the project changes shape, and a second copy
-rots faster.
-
 ## Phase status
 
-Inside a plan, phase status lives in that document's status ledger **and nowhere else**. Not in a separate
-file, not in a TODO list, not in a commit message.
+Inside a plan, phase status lives in that document's status ledger **and nowhere else**.
 
 To pick the next phase: take the **lowest-numbered phase that is not `done` and whose `Depends on` entries
 are all `done`.** State which one you picked before starting. If it is already `in progress`, read its Note
@@ -317,5 +294,4 @@ left.
 > no command opens again.
 
 **The ends, what each one writes, and where a filed check goes are `/feature-close`'s**, which is the only
-command that reads §9 after activation. The destination for a filed one is the shelf *A bug is not a
-backlog entry* already names, in [`gates.md`](gates.md), and the kind is not a bug.
+command that reads §9 after activation.

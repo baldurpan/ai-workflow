@@ -1,15 +1,12 @@
 # /orchestrate --pr — the change leaves the machine
 
-Read this from step 7 of [`SKILL.md`](SKILL.md), and only where the user typed `--pr`. Without the flag the
-invocation is over at step 6 and nothing here applies. Every rule in that file holds; this says what the
+Read this from step 7 of [`SKILL.md`](SKILL.md), and only where the user typed `--pr`. Every rule in that file holds; this says what the
 flag buys, where it stops, and what it is not.
 
 **The flag is the permission, not a new `git.md` answer.** That file names two sources and only two — an
 answer covering this command at this point, *or* the user asking in this session in plain words — and a
 typed flag is the second one. So the flag does not need *Who commits* to say the agent does, and it does
 not read *Push and pull request*: both of those answers are about a feature, and this command has none.
-What it authorises is **this invocation**. Nothing it does becomes policy for the next one, and nothing
-here is written into `git.md`.
 
 It buys exactly four things, in this order: **the commit, a push of the branch you are on, the pull
 request, and the review answered** — the last of those is step 8 and
@@ -59,8 +56,7 @@ thing this flag must not produce, since then the push bought nothing the working
 It also does not delete a branch or enable the forge's own auto-merge.
 
 **It stays alive for a review and for nothing else.** Step 8 answers the comments a reader leaves, which is
-the other half of not producing a pull request nobody reads. **It does not wait for a check run**: `--pr`
-reads threads, never statuses, and what *required* means is a forge fact no skill may decide.
+the other half of not producing a pull request nobody reads.
 
 **It lifts no refusal and widens nothing.** It does not skip a gate, raise a loopback cap, admit a scope
 step 1 refused, or turn an ad-hoc change into a feature. A stop list worked around once is not a stop list.

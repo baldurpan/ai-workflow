@@ -22,8 +22,7 @@ full argument is *What happens to a defect the gate found* in
   produces neither. **Under the working-tree answer**, run it before step 12, so the entry rides this
   phase's commit. Under the tracker answer nothing rides it: `/roadmap` asks first, then opens an issue at
   once or nothing at all, and [`tracker.md`](tracker.md) says what each means here.
-- **Anything else** → one short entry in `context/notes.md`, naming the phase it came from. Create the file
-  if it is not there. It is branch-local, it rides this phase's commit the way the ledger row does, and
+- **Anything else** → one short entry in `context/notes.md`, naming the phase it came from. It is branch-local, it rides this phase's commit the way the ledger row does, and
   `/feature-close` deletes it whole.
 
 **Do not brief the next phase on either one.** `notes.md` is written for a person and read by nothing — a

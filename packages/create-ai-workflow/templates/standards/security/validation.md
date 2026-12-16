@@ -1,9 +1,5 @@
 # Input Validation
 
-## Core Rule
-
-Validate all external input at system boundaries. Never trust data from users, external APIs, or environment variables.
-
 ## System Boundaries
 
 External data that must always be validated:
@@ -74,7 +70,6 @@ const uploadSchema = z.object({
 ## DO NOT
 
 - Pass `req.body` directly to a database query or ORM
-- Use `any` for data received from external sources
 - Trust `Content-Type` headers alone to determine what data was sent
 - Rely on client-side validation as the only validation
 

@@ -267,9 +267,6 @@ written down anywhere, and a file that tracked it would be a cache of something 
 - **A phase does state its status, in its ledger row, under both answers.** That is not the rule above
   bending: the ledger is the single home for phase status, and the four values are written rather than
   observed because no structure expresses `blocked`.
-- **The ledger row lands with the work, or names it.** Under the working-tree answer the row and the code
-  it describes are one commit. A body edit cannot be, so under the tracker answer the closing row carries
-  the commit's sha and is checkable against the branch instead.
 - **`done` is a verdict about the gates**, not about git and not about the tracker.
 - **`notes.md` is a file in the working tree under both answers**, written by a phase's review and deleted
   whole by `/feature-close`. Nothing reads it, so there is no fact in it for a substrate to hold, and it is
@@ -285,5 +282,3 @@ written down anywhere, and a file that tracked it would be a cache of something 
   issues for features shipped months ago produces wrong dates, empty threads and an audit trail that looks
   real and is not. Under the tracker answer they stay as the frozen record of the era before the switch —
   new closures become closed issues, the old ones stay where they happened. Two eras, not two homes.
-- **If this file is missing, the answer is the first one in every section.** An install from before it
-  existed has no policy written down: treat it as *in the working tree*, say so once, and name `/onboard`.

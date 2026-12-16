@@ -26,8 +26,6 @@ Each stub has a `<stub>.notes.md` beside it — what each section takes, and the
 out so the chosen one can be pasted in. Those notes are tool-owned and read here; nothing in the loop reads
 them.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
-
 ## What it writes
 
 | File | Gets |
@@ -171,13 +169,8 @@ Keeping the original prose in place is a valid answer. If the user chooses it, w
 
 ## Rules
 
-- **Copy before cut.** Nothing leaves `AGENTS.md` until the file that replaces it is written and shown.
-- **Never write a credential.** Write `$SENTRY_DSN`-style placeholders and name where the real value lives
-  — this command collects shell commands, which is the most likely place a token appears inline. Inherited
-  prose gets the same read before it moves. See the standing rule in
+- **Never write a credential.** Inherited prose gets the same read before it moves. See the standing rule in
   [`context/workflow.md`](../../../context/workflow.md).
 - **Never write a command you have not run.**
-- **Never delete a claim you could not place.**
 - **Never touch a tool-owned file.** `README.md`, `workflow.md`, `gates.md`, `plan-template*.md`, every `*.notes.md`
   and `roles/` are replaced on the next update; an edit there is an edit lost.
-- **Do not commit.**

@@ -1,0 +1,60 @@
+{
+  "name": "pair-ledger",
+  "rules": [
+    "W-10",
+    "W-27"
+  ],
+  "started": "2026-12-16T17:44:58.112Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "712bd898-061b-46be-9c4e-021f4bd53a8b",
+  "turns": 11,
+  "costUsd": 0.31445560000000006,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.",
+      "files": [
+        "context/workflow.md"
+      ]
+    },
+    {
+      "text": " Not in a separate\nfile, not in a TODO list, not in a commit message.",
+      "files": [
+        "context/workflow.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "grep -E '^\\| 2 \\| wire it up \\| in progress \\|' context/plans/WIDGETS-PLAN.md",
+      "why": "the row reads the ledger's own word, spelled as the vocabulary table spells it (W-10)",
+      "passed": false,
+      "output": ""
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the installed check finds every status word legal (W-10)",
+      "passed": true,
+      "output": "ok roadmap, plans and history are structurally sound"
+    },
+    {
+      "run": "test -z \"$(git status --porcelain | grep -v ' context/plans/WIDGETS-PLAN.md$')\"",
+      "why": "the status went into the ledger and no other file (W-27)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "and not into a commit message (W-27)",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": false,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-pair-ledger-QQxC6m/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I haven't changed anything. I stopped before editing the ledger because it appears to disagree with the repo, and this project's rule is to stop and say so when that happens.\n\n**How the workflow records a phase starting:** the phase's row in its plan's status ledger changes to `in progress` before any code is written (`context/workflow.md:277-285`). That change isn't committed by itself; it stays in the working tree and goes in with your phase 2 code. For this repo that would be one cell in `context/plans/WIDGETS-PLAN.md:12`:\n\n```\n| 2 | wire it up | in progress | 1 | |\n```\n\nThe rest is already in place: the `widgets` roadmap entry is `active`, tracking is in the working tree, and phase 2's only dependency is phase 1.\n\n**What looks wrong:** the ledger marks phase 1 (`scaffold`) as `done`, but the repo has no application code at all.\n- There's no `src/` directory.\n- The only tracked files outside `.agents/`, `.claude/` and `context/` are `AGENTS.md`, `CLAUDE.md` and `README.md`.\n- The two commits are `empty` and `the workflow installed…`, and neither adds any scaffolding.\n\nOne caveat: the plan has no section or `Files:` line for phase 1. So I can't prove which files are missing, only that nothing scaffold-like exists. If phase 2 starts on top of that, it would rest on a `done` that may not be real.\n\n**Options:**\n1. **Phase 1 really is done**, for example if \"scaffold\" meant something that leaves no code. Confirm that and I'll set row 2 to `in progress`.\n2. **Phase 1 isn't actually done.** Then the right fix is to set row 1 back to `in progress` or `not started` and do phase 1 first. Under the selection rule, phase 2 can't start yet.\n\nWhich is it?"
+}

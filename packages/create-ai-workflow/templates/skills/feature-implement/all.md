@@ -1,8 +1,7 @@
 # /feature-implement — `--all`, the next phase without a second invocation
 
 Read this from step 14 of [`SKILL.md`](SKILL.md), and only where the user typed `--all` — before the first
-phase, since two of the things below are said before it starts. Without the flag the invocation is over at
-step 13 and nothing here applies.
+phase, since two of the things below are said before it starts.
 
 With it, **go back to step 3 and run the next phase**, and keep going until the stop list below says
 otherwise.
@@ -14,10 +13,6 @@ Phase to phase is not a tier boundary — this command already owns "activation,
 plan" — so the flag crosses nothing. What it removes is the pause where a user reads a phase's report
 before the next one builds on it, and everything below exists to replace that pause with something
 written down.
-
-**Step 2 does not run again.** The approval checkpoint, the branch or worktree, and the marker are all
-once per feature and happened before the first phase. That is what makes this a loop over steps 3–13
-rather than a second invocation of the command.
 
 **Step 13 reports every phase, as that phase ends** — never held back for one summary at the end. The
 report is the evidence a phase actually passed, and a run that dies four phases deep has to leave that
@@ -46,9 +41,6 @@ report, and name the line that stopped you**, when:
 - step 5's disagreement holds for the next phase: the ledger's claim contradicts the repo
 - nothing is runnable: the lowest phase that is not `done` has a `Depends on` that is not `done`
 - **every phase is `done`** → say so and name `/feature-close`, exactly as step 13 does
-
-**`--all` never crosses into `/feature-close`.** That is a tier boundary, and a flag on this command is not
-the user typing that one.
 
 A Gate 2 `PASS WITH NOTES` continues, and so does a `FAIL` that passes on its loopback. Only the cap stops.
 **A finding step 9 sends to `/roadmap` does not stop it either.** Under the tracker answer, where that

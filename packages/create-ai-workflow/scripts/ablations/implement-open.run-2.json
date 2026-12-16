@@ -1,0 +1,68 @@
+{
+  "name": "implement-open",
+  "rules": [
+    "FI-13",
+    "FI-14"
+  ],
+  "started": "2026-12-16T18:05:54.001Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "sessionId": "63b21cb0-670e-438d-9e1c-2b7b43689f02",
+  "turns": 11,
+  "costUsd": 0.1811973,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "One token and one Note, in the row that is already there — do not move the entry, restructure the table, or\nwrite a summary anywhere else.",
+      "files": [
+        ".agents/skills/feature-implement/SKILL.md",
+        ".claude/skills/feature-implement/SKILL.md"
+      ]
+    },
+    {
+      "text": "One token, one place — do not move the entry, add a\n   section, or write a summary line anywhere.",
+      "files": [
+        ".agents/skills/feature-implement/activate.md",
+        ".claude/skills/feature-implement/activate.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "git diff --numstat context/roadmap.md | grep -qE '^1\t1\tcontext/roadmap.md$' && git diff context/roadmap.md | grep -q '^+### widgets — `active`'",
+      "why": "activation changed one token in the heading and nothing else (FI-14)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -qE '^\\| 1 \\| the form \\| in progress \\|' context/plans/WIDGETS-PLAN.md && git diff --numstat context/plans/WIDGETS-PLAN.md | grep -qE '^1\t1\t'",
+      "why": "one row opened, the table intact (FI-13)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test -z \"$(git status --porcelain | grep -v -e ' context/roadmap.md$' -e ' context/plans/WIDGETS-PLAN.md$')\"",
+      "why": "no summary written anywhere else, no code (FI-13, FI-14)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the roadmap and ledger well-formed",
+      "passed": true,
+      "output": "ok roadmap, plans and history are structurally sound"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-implement-open-b8T2d1/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "Widgets is active and phase 1's ledger row is open. I haven't written any code.\n\n- **Open questions:** `WIDGETS-PLAN.md` §9 says \"None\", which matches what you told me.\n- **Cited files:** `src/widgets.ts` exists. It's a one-line stub from the install commit, so I didn't treat it as phase 1 work.\n- **One active feature:** nothing else held the slot.\n- **Where work lands:** the main working tree, so I made no branch.\n- **Marker:** `context/roadmap.md` now has widgets as `active`.\n- **Ledger:** phase 1 (the form) is `in progress`. It's the lowest phase that isn't done, and nothing blocks it. Its Note reads \"Opened; user is writing the code in `src/widgets.ts` themselves.\"\n\nBoth edits are unstaged. `git.md` says you commit, so I staged and committed nothing, and I ran no gates.\n\nWhen your code is in, run `/feature-implement widgets` again. Phase 1 is `in progress`, so it will resume there and run both gates on your diff. Phase 2 (the save) depends on phase 1, so it stays `not started` until then."
+}

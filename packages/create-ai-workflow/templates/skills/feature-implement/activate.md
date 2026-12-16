@@ -28,8 +28,7 @@ explicit here now, or it is lost.
      directory *is* the feature, and a session cannot relocate itself into a tree it has just made.
      **Never improvise the command** — a bare `git worktree add` skips whatever the recorded one does
      around it, and `executors.md` says why.
-5. Set the marker to `active`, in this working tree. One token, one place — do not move the entry, add a
-   section, or write a summary line anywhere. Under the worktree answer that marker never leaves the tree,
+5. Set the marker to `active`, in this working tree. Under the worktree answer that marker never leaves the tree,
    and that is what lets several features hold one at once.
 
 Then go on to step 3 of [`SKILL.md`](SKILL.md).

@@ -1,17 +1,11 @@
 # /onboard — Step 2, how a coder is dispatched
 
 Read this from step 2 of [`SKILL.md`](SKILL.md), and only where step 2 is reached: after step 1, never ahead
-of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
-holds here, *An answer already written is not re-asked* among them.
+of it. Every rule in `SKILL.md` holds here, *An answer already written is not re-asked* among them.
 
 Ask which of three ways implementation runs. **Find out what this host actually offers before asking** —
 the subagent answer is only real if there is a mechanism behind it. The answers are written out in
 [`context/executors.notes.md`](../../../context/executors.notes.md); paste the chosen one.
-
-**If the Coder section already names something other than the shipped answer, say what it names and move
-on** unless the user asks to change it. An executor somebody wired into this project — a CLI, a tool, a
-tier they chose — is not this command's to re-ask, and a re-run that did would undo that decision every
-time the stack changed.
 
 - **In a subagent**, briefed with [`context/roles/coder.md`](../../../context/roles/coder.md), on the tier
   the section names — `sonnet` as shipped. This is what ships, and it is the answer wherever the host has
@@ -36,4 +30,3 @@ on that being true, and it is true of some executors and not others.
 4. If it comes back empty, guessed, or refused, record that **this executor needs content inline** — the
    one case where a brief carries file contents instead of paths.
 
-Never write down an invocation you have not run. This is the same rule as Step 7, for the same reason.

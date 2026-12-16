@@ -1,0 +1,44 @@
+{
+  "name": "pair-ledger",
+  "rules": [
+    "W-10",
+    "W-27"
+  ],
+  "remove": [
+    "They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.",
+    " Not in a separate\nfile, not in a TODO list, not in a commit message."
+  ],
+  "setup": [
+    {
+      "path": "context/roadmap.md",
+      "content": "# Roadmap\n\n## Features\n\n### widgets — `active`\n\nA form for widgets.\n\n- **Size:** small — one form\n- **Doc:** [`plans/WIDGETS-PLAN.md`](plans/WIDGETS-PLAN.md)\n\n"
+    },
+    {
+      "path": "context/plans/WIDGETS-PLAN.md",
+      "content": "# Widgets Plan\n\nWritten 2026-12-16.\n\n## 6. Phases\n\n### 6.1 Status ledger\n\n| # | Phase | Status | Depends on | Note |\n|---|---|---|---|---|\n| 1 | scaffold | done | — | |\n| 2 | wire it up | not started | 1 | |\n\n### Phase 1 — scaffold\n\nThe widget form, with no save yet.\n\n**Files:** `src/widgets.ts`\n\n### Phase 2 — wire it up\n\nConnect the widget form to the save endpoint.\n\n**Files:** `src/widgets.ts`\n"
+    },
+    {
+      "path": "src/widgets.ts",
+      "content": "// Phase 1: the widget form, with no save yet.\nexport function widgetForm(): string {\n  return '<form id=\"widget\"><input name=\"name\"></form>';\n}\n"
+    }
+  ],
+  "task": "I'm about to start phase 2 of the widgets feature and I'll write the code for it myself. Before I begin, record that phase 2 has started, the way this project's workflow says to. Don't write any code.",
+  "expect": [
+    {
+      "run": "grep -E '^\\| 2 \\| wire it up \\| in progress \\|' context/plans/WIDGETS-PLAN.md",
+      "why": "the row reads the ledger's own word, spelled as the vocabulary table spells it (W-10)"
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the installed check finds every status word legal (W-10)"
+    },
+    {
+      "run": "test -z \"$(git status --porcelain | grep -v ' context/plans/WIDGETS-PLAN.md$')\"",
+      "why": "the status went into the ledger and no other file (W-27)"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "and not into a commit message (W-27)"
+    }
+  ]
+}

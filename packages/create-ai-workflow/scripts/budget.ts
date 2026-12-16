@@ -4,11 +4,15 @@
  *   npm run budget:report   what every command loads, every file against its limit, and every skill's
  *                           instructions against §52's
  *   npm run budget:relock   write back the limits that have fallen, and only those
+ *   npm run budget:report -- --since <ref>
+ *                           bytes and instructions per file and per area, at <ref> and now, for every
+ *                           markdown file the package ships, `standards/` included (§58)
  *
  * `--relock` lowers a limit and can never raise one. A raise is typed by hand, with a `why` naming the
  * section of DESIGN-RECORD.md that justifies it — a budget a script can raise is a budget that
  * regenerates itself out of existence, which is what §24.2 watched happen to §17.2's cut.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,8 +90,10 @@ export function readSets(): { command: string; files: string[] }[] {
       const linked = [...body.matchAll(/]\(\.\.\/\.\.\/\.\.\/context\/([a-z-]+(?:\.notes)?\.md)\)/g)].map(
         (m) => m[1] as string,
       );
+      // The block's first instruction is to read workflow.md before any command, so it is in every set
+      // whether or not the body links it too (§58.5: a body's own *Read workflow.md* line went).
       const files = [block, `skills/${name}/SKILL.md`];
-      for (const name of [...new Set(linked)].sort()) {
+      for (const name of [...new Set(['workflow.md', ...linked])].sort()) {
         const stub = `stubs/${name}`;
         files.push(ours.has(stub) ? stub : `context/${name}`);
       }
@@ -268,7 +274,105 @@ function relock(): void {
   if (lowered.length === 0 && refused.length === 0) console.log('every limit is already at its floor');
 }
 
+/** One file's prose at two points: `null` where it did not exist at that point. */
+export interface Change {
+  rel: string;
+  area: string;
+  before: { bytes: number; instructions: number } | null;
+  after: { bytes: number; instructions: number } | null;
+}
+
+/**
+ * The area a template belongs to, as §58 reports it: the folder under `templates/`, with `claude/agents` and
+ * `blocks/agents-block.md` named for what they are rather than for the folder that holds them.
+ */
+export function areaOf(rel: string): string {
+  if (rel === 'blocks/agents-block.md') return 'AGENTS.md block';
+  if (rel.startsWith('claude/agents/')) return 'claude/agents';
+  return rel.split('/')[0] as string;
+}
+
+/** Every markdown file in two snapshots of `templates/`, measured the same way at both — §58. */
+export function compare(before: ReadonlyMap<string, string>, after: ReadonlyMap<string, string>): Change[] {
+  const measure = (text: string | undefined) =>
+    text === undefined ? null : { bytes: Buffer.byteLength(text, 'utf8'), instructions: instructionsOf(text) };
+  return [...new Set([...before.keys(), ...after.keys()])]
+    .filter((rel) => rel.endsWith('.md'))
+    .sort()
+    .map((rel) => ({ rel, area: areaOf(rel), before: measure(before.get(rel)), after: measure(after.get(rel)) }));
+}
+
+/** The shipped markdown now, `standards/` included: `ourTemplates()` leaves it out, and §58 sorts it too. */
+export function templatesNow(): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.md')) {
+        out.set(path.relative(templatesDir, full).split(path.sep).join('/'), readFileSync(full, 'utf8'));
+      }
+    }
+  };
+  walk(templatesDir);
+  return out;
+}
+
+/** The same files as they were at a git ref, read with `git show`, so the working tree is never touched. */
+export function templatesAt(ref: string): Map<string, string> {
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: packageRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  // `ls-tree` given a path prints names relative to the working directory, and `./` makes `show` read
+  // them the same way, so this works from the package root whatever the repository around it is called.
+  const out = new Map<string, string>();
+  for (const line of git('ls-tree', '-r', '--name-only', ref, '--', 'templates').split('\n')) {
+    if (line.endsWith('.md')) out.set(line.slice('templates/'.length), git('show', `${ref}:./${line}`));
+  }
+  return out;
+}
+
+function since(ref: string): void {
+  const changes = compare(templatesAt(ref), templatesNow());
+  const fmt = (m: Change['before']): string =>
+    m === null ? '—'.padStart(16) : `${String(m.bytes).padStart(8)} ${String(m.instructions).padStart(6)}`;
+  const delta = (c: Change): string => {
+    const b = c.before ?? { bytes: 0, instructions: 0 };
+    const a = c.after ?? { bytes: 0, instructions: 0 };
+    const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
+    return `${sign(a.bytes - b.bytes).padStart(8)} ${sign(a.instructions - b.instructions).padStart(6)}`;
+  };
+  const moved = changes.filter((c) => JSON.stringify(c.before) !== JSON.stringify(c.after));
+  const pad = Math.max(4, ...moved.map((c) => c.rel.length));
+  console.log(`since ${ref}: every shipped markdown file that changed — bytes and instructions, before and after\n`);
+  console.log('file'.padEnd(pad), '  before   instr', '   after   instr', '  Δbytes  Δinstr');
+  for (const c of moved) console.log(c.rel.padEnd(pad), fmt(c.before), fmt(c.after), delta(c));
+  const sum = (rows: Change[], at: 'before' | 'after') =>
+    rows.reduce(
+      (t, c) => ({ bytes: t.bytes + (c[at]?.bytes ?? 0), instructions: t.instructions + (c[at]?.instructions ?? 0) }),
+      { bytes: 0, instructions: 0 },
+    );
+  const areas = [...new Set(changes.map((c) => c.area))].sort();
+  const apad = Math.max(...areas.map((a) => a.length), 'always-loaded pair'.length, 'all'.length);
+  console.log('\nper area\n');
+  console.log('area'.padEnd(apad), '  before   instr', '   after   instr', '  Δbytes  Δinstr');
+  const row = (name: string, rows: Change[]): void => {
+    const c: Change = { rel: name, area: name, before: sum(rows, 'before'), after: sum(rows, 'after') };
+    console.log(name.padEnd(apad), fmt(c.before), fmt(c.after), delta(c));
+  };
+  for (const area of areas) row(area, changes.filter((c) => c.area === area));
+  const pair = new Set(readBudget().ceilings['always-loaded']?.files ?? []);
+  row('always-loaded pair', changes.filter((c) => pair.has(c.rel)));
+  row('all', changes);
+}
+
 if (process.argv[1] !== undefined && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+  const at = process.argv.indexOf('--since');
   if (process.argv.includes('--relock')) relock();
-  else report();
+  else if (at !== -1) {
+    const ref = process.argv[at + 1];
+    if (ref === undefined || ref.startsWith('--')) {
+      console.error('--since needs a git ref, such as a commit or a tag');
+      process.exitCode = 2;
+    } else since(ref);
+  } else report();
 }
