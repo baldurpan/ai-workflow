@@ -9757,3 +9757,25 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
 - **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
   teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
   committed.
+
+## 60. Two pointers in the templates are reworded
+
+Filed as AIW-36, from the pass in §58, which deleted whole sentences and left two that needed rewording.
+
+**`/onboard`'s Step 9 sweep** sent its sixth line to *the condition step 4 just established*, and step 4
+never stated it: *this path's own version moved* first appeared in the deploy questions further down. Step
+4 now names it as what resolves the deploy it reports, and step 6 points at step 4. It was cheaper to say
+it at step 4 than to point down the file, since step 4 reports the defect the condition resolves.
+
+**`gates.notes.md` said the gate contract is *restated nowhere***, and three files carry a part of it
+(§58's *Considered, and kept*). It now names each part and says why that is safe: `workflow.md` names the
+gates, their order and that `done` needs both; `executors.md`'s *The contract, whatever is configured*
+keeps the outcome and no number; the reviewer prompt names the verdicts and the cap, since a subagent reads
+nothing else. None carries the mechanics that drifted when the reference restated the contract four times.
+**The one number restated is the cap**, so the safety claim is a test rather than a sentence:
+`templates.test.ts` holds the reviewer prompt's cap equal to `gates.md`'s, and fails if `executors.md`'s
+contract names a number. Both were seen failing with the rule broken (§43): the reviewer's cap changed to
+three, and a number added to the executors contract.
+
+**Budget.** `context/gates.notes.md` is at 8024 bytes, 7680 → 8192, and `our-templates` 475648 → 476160,
+each why citing §60. The notes file is read by no command, so neither raise reaches an agent's context.

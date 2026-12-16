@@ -39,8 +39,8 @@ user taking the offer.
    contradiction worth catching shows up: **a deploy wired to every merge of the base branch, in a
    repository that records notes, ships whatever unreleased work is in the tree at the time** — other
    people's included — and announces itself with a changelog a release behind. Report it as the defect it
-   is, in the words above. Do not rewire it: what fires a deploy is the user's, and this step changes no
-   workflow.
+   is, in the words above, and name the condition that resolves it: *this path's own version moved*. Do
+   not rewire it: what fires a deploy is the user's, and this step changes no workflow.
 5. **Whether anything tags or cuts a release, and what this repository already has.** Two different
    questions and both are cheap: read the workflows for a step that tags, and **look at the repository's
    existing tags**. A repository that has been deploying for a while and has no tags at all is the finding —
@@ -59,8 +59,8 @@ user taking the offer.
    and a repository that has hit this will often have **written that command into its own instructions as a
    step**. Look for that too, in the contributing notes, the release docs and `CLAUDE.md`: a documented
    step that writes an empty note is this same finding, already paid for and mistaken for a procedure.
-   Report it, and name the condition that resolves it — the one step 4 just established, *this path's own
-   version moved*. **Do not rewire it**, the same as step 4: what this step changes is the answer file.
+   Report it, and name the condition that resolves it — the one step 4 names, *this path's own version
+   moved*. **Do not rewire it**, the same as step 4: what this step changes is the answer file.
 
 **Where any of those named a workflow, a job or a hook, say whether it has ever run, and what it left
 behind.** A file that reads correctly is a **claim** about a mechanism, not the mechanism — and the worst

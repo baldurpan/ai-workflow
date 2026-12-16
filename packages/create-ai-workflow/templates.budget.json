@@ -12,8 +12,8 @@
       ]
     },
     "our-templates": {
-      "limit": 475648,
-      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over; §57 — a workaround is a stop the owner decides, in the coder, the reviewer and both hosts; §58 — Gate 1 runs this tool's own check, one paragraph in gates.md; §59 — a comment carries a URL, and Gate 2 checks the diff"
+      "limit": 476160,
+      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over; §57 — a workaround is a stop the owner decides, in the coder, the reviewer and both hosts; §58 — Gate 1 runs this tool's own check, one paragraph in gates.md; §59 — a comment carries a URL, and Gate 2 checks the diff; §60 — the restated parts of the gate contract are named"
     }
   },
   "instructions": {
@@ -44,8 +44,8 @@
       "why": "§53 — the gates and the defect contract, moved verbatim out of workflow.md; §55 — a review thread fixed under /orchestrate --pr leaves a Loopback line; §58 — Gate 1 runs this tool's own check at the installed version; §59 — Gate 2 opens with the comment check"
     },
     "context/gates.notes.md": {
-      "limit": 7680,
-      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md"
+      "limit": 8192,
+      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md; §60 — which parts of the contract three files restate, and why that is safe"
     },
     "context/git.notes.md": {
       "limit": 5120,
