@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import ts from 'typescript';
 import { findIndexTable, generateIndexTable } from '../src/commands/standards-add.ts';
 import { parseTables } from '../src/check/markdown.ts';
 import { managedFiles, readTemplate, undotted } from '../src/layout.ts';
@@ -176,5 +177,71 @@ describe('the conditional-loading table is the interface', () => {
       }
     }
     assert.deepEqual(broken, [], 'every relative link inside the bundled standards resolves');
+  });
+
+  // Both shipped tsconfigs set `erasableSyntaxOnly`, and `typescript/error-handling.md` still recommended
+  // error classes with parameter properties (`constructor(message: string, readonly statusCode: number)`),
+  // which that flag rejects — the tree's own example did not compile under the tree's own config (AIW-34).
+  // Reading for it is how it was missed, so this compiles every TypeScript block with the flag on. A block
+  // may show the rejected syntax only under a `// BAD` marker, which is how `rules.md` shows `enum`.
+  it('recommends no syntax its own tsconfig rejects under erasableSyntaxOnly', () => {
+    const NOT_ERASABLE = 1294; // "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."
+    const dir = mkdtempSync(path.join(tmpdir(), 'aiw-erasable-'));
+    // A `ts` fence is written both ways, because fences say `ts` over JSX often enough, and read as TypeScript
+    // a JSX tag is an angle-bracket assertion, which this flag rejects too. Such a block is judged as TSX
+    // when it does not parse as TypeScript; one that does is judged as what its fence says.
+    const blocks: { origin: string; lines: string[]; variants: string[] }[] = [];
+    try {
+      for (const rel of walk(path.join(templatesDir, 'standards'))) {
+        const posix = toPosix(rel);
+        if (!/\.(md|tsx?)$/.test(posix)) continue;
+        const text = readTemplate(`standards/${posix}`);
+        const found = posix.endsWith('.md')
+          ? [...text.matchAll(/^```(ts|tsx|typescript)\b[^\n]*\n([\s\S]*?)^```/gm)].map((m) => ({
+              code: m[2] ?? '',
+              line: text.slice(0, m.index).split('\n').length + 1,
+              exts: m[1] === 'tsx' ? ['tsx'] : ['ts', 'tsx'],
+            }))
+          : [{ code: text, line: 1, exts: [posix.endsWith('.tsx') ? 'tsx' : 'ts'] }];
+        for (const { code, line, exts } of found) {
+          const variants = exts.map((ext) => path.join(dir, `b${blocks.length}.${ext}`));
+          for (const file of variants) writeFileSync(file, code, 'utf8');
+          blocks.push({ origin: `${posix}:${line}`, lines: code.split('\n'), variants });
+        }
+      }
+      const program = ts.createProgram(
+        blocks.flatMap((b) => b.variants),
+        {
+          erasableSyntaxOnly: true,
+          noEmit: true,
+          noResolve: true,
+          skipLibCheck: true,
+          types: [],
+          jsx: ts.JsxEmit.Preserve,
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.ESNext,
+          moduleDetection: ts.ModuleDetectionKind.Force,
+        },
+      );
+      const offenders: string[] = [];
+      for (const block of blocks) {
+        const sources = block.variants.map((file) => program.getSourceFile(file)).filter((s) => s !== undefined);
+        const source = sources.find((s) => program.getSyntacticDiagnostics(s).length === 0) ?? sources.at(-1);
+        assert.ok(source, `${block.origin} was compiled`);
+        for (const diagnostic of program.getSemanticDiagnostics(source)) {
+          if (diagnostic.code !== NOT_ERASABLE || diagnostic.start === undefined) continue;
+          const at = source.getLineAndCharacterOfPosition(diagnostic.start).line;
+          const marker = block.lines
+            .slice(0, at + 1)
+            .reverse()
+            .find((l) => /^\s*\/\/\s*(BAD|GOOD)\b/.test(l));
+          if (marker && /\bBAD\b/.test(marker)) continue;
+          offenders.push(`${block.origin} (block line ${at + 1}): ${block.lines[at]?.trim()}`);
+        }
+      }
+      assert.deepEqual([...offenders], [], 'no code example outside a // BAD marker uses non-erasable syntax');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
