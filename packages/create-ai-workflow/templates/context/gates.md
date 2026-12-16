@@ -36,7 +36,13 @@ branch in keeps every record whole. After a rebase, re-run Gate 1 at each named 
 which keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this: a person's
 own push is theirs.
 
-**Gate 2 — review.** Dispatch per [`executors.md`](executors.md). Every verdict needs concrete evidence —
+**Gate 2 — review.** It opens with the comment check, before any review is dispatched: run
+`sh context/comment-check.sh` from the repository's root. It reads the working tree against `HEAD`, which is
+the change as the gates meet it; where the work is already committed, give it the commit the work started
+from. Each line it prints is a comment with no URL, a blocking item per *A comment carries a URL, or it does
+not exist* in [`roles/coder.md`](roles/coder.md), and exit 1 is a `FAIL` looped back like any other, against
+the same cap. Exit 2 means it could not run: say so, and review without it. Then dispatch per
+[`executors.md`](executors.md). Every verdict needs concrete evidence —
 file paths, command output — and every item in it is **blocking or it is not.** A `FAIL` is looped back on.
 Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for
 recording** — the conversation ends, the ledger does not, so the row is written before the hand-back.

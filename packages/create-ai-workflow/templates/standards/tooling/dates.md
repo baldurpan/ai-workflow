@@ -210,7 +210,7 @@ export async function findInvoice(id: string) {
 
 Reading `.toISOString()` off a value you did not construct is not what the lint rules catch — they ban the `Date` global, `new Date`, and the `Date` statics. **Writing back is the harder direction**, because Prisma wants a `Date` for a `DateTime` column and building one means `new Date(iso)`, which is banned outright. Two honest options, in order:
 
-1. **Keep the conversion in one adapter module** and disable the rule in that file alone, with a comment saying why. One suppressed line in one file is a boundary; a suppression anywhere else is the ban failing.
+1. **Keep the conversion in one adapter module** and disable the rule in that file alone, with the reason on the directive itself. One suppressed line in one file is a boundary; a suppression anywhere else is the ban failing.
 2. **Hand the database a string** via a raw cast where the driver accepts one, so no `Date` is constructed at all.
 
 What is not an option is letting the ORM's type leak upward. Inside the application, a date is an ISO string.

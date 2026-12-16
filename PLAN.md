@@ -3,7 +3,7 @@
 **The tool is built and tested. This file is the live list.** Everything below is work that has not
 happened yet, plus the handful of calls that are cheap to reverse now and annoying later.
 
-Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 9618 lines of
+Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 9759 lines of
 tests, rejected alternatives and reasoning, **superseded by the code and read on demand, not on arrival.**
 Every `§`-number below points into that document.
 
@@ -109,6 +109,11 @@ ratchet beside its byte ceiling; the six commands that run no gate read 75 fewer
 proposes the strongest check that would have caught it: an API or type change, a lint rule, a test or a
 `verify.md` command, each filed as an issue. A line of prose comes last, only with why none of those could.
 A review thread fixed under `/orchestrate --pr` now leaves a `Loopback:` line too, which the close counts.
+
+**Pending, not yet released: §59** (AIW-25), a comment the change added carries an `http(s)://` URL or it
+does not exist. The rule lives in `roles/coder.md`, and Gate 2 opens with `context/comment-check.sh`, plain
+`sh`, `git` and `awk`, which reads the diff against its base and reports each added comment without one;
+directives a tool reads are not comments for it. The passages that said the opposite are gone.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

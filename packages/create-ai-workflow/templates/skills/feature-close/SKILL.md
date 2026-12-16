@@ -95,9 +95,9 @@ strongest first and prose last, and where an accepted one goes. Report each, or 
    Retired — its outcome and date are in [`../history.md`](../history.md).
    ```
 
-   Add a note if its §-references are cited from source comments. **Do not stamp the outcome and date
-   into the document.** `history.md` owns them, and a copy in the header is a second place to maintain.
-   Replacing the old header is what stops a stale status surviving the move.
+   **Do not stamp the outcome and date into the document.** `history.md` owns them, and a copy in the
+   header is a second place to maintain. Replacing the old header is what stops a stale status surviving
+   the move.
 
    **§9 travels with it, carrying the ends the step above gave it** — each item answered, marked waived, or
    naming the issue it was filed as. That is what makes the archived plan the record for the two ends that
@@ -113,8 +113,8 @@ and from inside `context/standards/`. An unattended `git mv` breaks all of them 
 grep -rn "<old-path>\|<OLD-FILENAME>" --include='*.md' . | grep -v node_modules
 ```
 
-- **Leave §-number citations alone.** Source comments cite plan sections without a path
-  (`// SMART-CROP-PLAN.md §7.3`). Those survive the move untouched and must not be "helpfully" rewritten
+- **Leave §-number citations alone.** Commits and other plans cite plan sections without a path
+  (`SMART-CROP-PLAN.md §7.3`). Those survive the move untouched and must not be "helpfully" rewritten
   into paths that will rot.
 - **Show the full list of edits before committing.** That review is why this is an explicit command rather
   than a side-effect.

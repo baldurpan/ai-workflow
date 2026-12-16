@@ -76,6 +76,7 @@ context/
   README.md  workflow.md  workflow.notes.md  gates.md  gates.notes.md                     tool-owned
   plan-template.md  plan-template.notes.md                                                 tool-owned
   <stub>.notes.md — one beside each of the six stubs below      roles/  standards/         tool-owned
+  comment-check.sh — Gate 2 runs it: each comment the change added that carries no URL    tool-owned
   stack.md  verify.md  executors.md  git.md  tracking.md  release.md                       yours
   roadmap.md  history.md                                                                   yours
   drafts/  plans/  archive/                                                                yours
@@ -264,6 +265,13 @@ as `add` in the plan.
 per-machine fact that hosts change underneath you, so `/onboard` asks and writes the chosen invocation into
 `context/executors.md`. What ships is the contract — a review happens, every item in it is blocking or it
 is not, and a `FAIL` is looped back on — not the command.
+
+**Gate 2 opens with a script, not a reader.** A comment the change added must carry an `http(s)://` URL —
+the upstream bug, the specification — or it does not exist: what it would explain goes into a name, a
+type, an assertion or a test, because a workaround explained in a comment reads to the next agent as
+settled. `context/comment-check.sh`, plain `sh` and `git`, reads the diff against its base and reports each
+added comment without one; directives a tool reads, shebangs and license headers are not comments for it.
+It reads only added lines, so an existing codebase is never flagged wholesale.
 
 Each executor has **three answers**: in-host, in-host but isolated in a subagent, or offloaded to an
 external executor, a CLI or a tool. **The subagent answer is what ships** — the coder on `sonnet`, with the
