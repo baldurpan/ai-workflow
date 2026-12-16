@@ -9767,7 +9767,9 @@ file they sat in.
 **`component-design.md` taught `forwardRef`** for wrapping native elements. react.dev's `forwardRef` page says
 that in React 19 it is no longer necessary and `ref` is passed as a prop, and that `forwardRef` will be
 deprecated in a future release. The bullet now says to take `ref` as an ordinary prop and pass it on. Read in
-the documentation (react.dev, through Context7, 2026-12-16), not run against a React build.
+the documentation (react.dev, through Context7, 2026-12-16), not run against a React build. Nothing in the
+standards sets React 19 as the floor, and on React 18 a function component never receives `ref` in its props,
+so the bullet keeps `forwardRef` for an install still on 18 (raised in review of the pull request).
 
 **`forms.md` said *Prefer controlled inputs* and then recommended React Hook Form**, whose example a few
 screens down spreads `register` onto a native input. React Hook Form's own documentation says `register`

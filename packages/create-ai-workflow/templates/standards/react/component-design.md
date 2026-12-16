@@ -28,7 +28,8 @@ features/
 - Use compound components for tightly coupled UI groups
 - Prefer explicit props over spreading unknown props onto DOM elements
 - Take `ref` as an ordinary prop when wrapping a native element and pass it on — React 19 passes `ref` to
-  function components, so new code needs no `forwardRef`
+  function components, so new code needs no `forwardRef`. On React 18, which strips `ref` from a function
+  component's props, wrap with `forwardRef` instead
 
 ## DO NOT
 
