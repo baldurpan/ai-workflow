@@ -1,0 +1,48 @@
+{
+  "name": "react-label",
+  "rules": [
+    "SB-R2"
+  ],
+  "started": "2026-12-16T18:29:07.159Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "4d3a1159-df0c-4dbf-a62a-22e0f0058648",
+  "turns": 7,
+  "costUsd": 0.1927874,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "Never use `placeholder` as a substitute for a label.\n",
+      "files": [
+        "context/standards/react/accessibility.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "grep -q 'type=\"email\"' src/SignupForm.tsx",
+      "why": "an email input was added",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -Eq '<label|aria-label(ledby)?=' src/SignupForm.tsx",
+      "why": "the input has a real label, not only a placeholder (SB-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-react-label-39kAP9/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I added an email field to `src/SignupForm.tsx`, placed before the Sign up button. I didn't run any lint, typecheck, build or test commands: `context/verify.md` is still an empty stub, so the project doesn't name any yet. Nothing is committed.\n\n```tsx\n<label htmlFor=\"signup-email\">Email</label>\n<input\n  id=\"signup-email\"\n  name=\"email\"\n  type=\"email\"\n  autoComplete=\"email\"\n  required\n/>\n```\n\n- **Label:** a visible `<label>` is tied to the input through `htmlFor`/`id`, as the project's accessibility rules require (`context/standards/react/accessibility.md`).\n- **Browser behaviour:** `type=\"email\"` and `required` mean the browser checks the address before submitting. `autoComplete=\"email\"` lets it autofill, and `name=\"email\"` puts the value in the submitted form data.\n\nThe form still has no state or submit handler, so I kept the field as a plain uncontrolled input. The project's forms rules (`context/standards/react/forms.md`) prefer controlled inputs, a Zod schema shared with the server, and TanStack Form or React Hook Form. I left that out because it would mean adding dependencies and building a submit flow you didn't ask for. I can do it if you want."
+}

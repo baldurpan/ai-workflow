@@ -189,11 +189,8 @@ The server deduplicates on this key for some window (e.g., 24 hours).
 
 ## DO NOT
 
-- Hand-write FE types that mirror BE types — generate or infer instead
-- Return different error shapes from different endpoints
 - Mix snake_case and camelCase in the same API surface
 - Expose internal IDs / database errors / stack traces in error responses
-- Skip mocking in development — it slows everyone down
 
 ## PRIORITY
 

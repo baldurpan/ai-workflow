@@ -65,33 +65,6 @@ try {
 
 ## Async Rules
 
-### Prefer async/await Over .then() Chains
-
-For sequential async flow, `async/await` is far more readable than chained `.then().catch()`. Reserve `.then()` / `.catch()` for fire-and-forget side effects.
-
-```ts
-// GOOD — linear, easy to follow, errors propagate naturally
-async function loadDashboard(userId: string) {
-  const user = await fetchUser(userId);
-  const profile = await fetchProfile(user.profileId);
-  const invoices = await fetchInvoices(user.id);
-  return { user, profile, invoices };
-}
-
-// BAD — nested .then chains, harder to read and reason about
-function loadDashboard(userId: string) {
-  return fetchUser(userId)
-    .then((user) =>
-      fetchProfile(user.profileId).then((profile) =>
-        fetchInvoices(user.id).then((invoices) => ({ user, profile, invoices })),
-      ),
-    )
-    .catch((error) => {
-      // which step failed? unclear
-    });
-}
-```
-
 ### Always Await or Return
 
 ```ts
@@ -119,26 +92,6 @@ sendAnalyticsEvent(payload).catch((error) => {
 // If you genuinely don't care about errors, mark intent with `void`
 void sendAnalyticsEvent(payload);
 ```
-
-### Parallel Operations
-
-Run independent async operations in parallel with `Promise.all`:
-
-```ts
-// GOOD — parallel, faster
-const [user, settings, invoices] = await Promise.all([
-  fetchUser(userId),
-  fetchSettings(userId),
-  fetchInvoices(userId),
-]);
-
-// BAD — sequential when there's no dependency between calls
-const user = await fetchUser(userId);
-const settings = await fetchSettings(userId);
-const invoices = await fetchInvoices(userId);
-```
-
-Use `Promise.allSettled` when some failures are acceptable and you want all results regardless.
 
 ## Custom Error Classes
 

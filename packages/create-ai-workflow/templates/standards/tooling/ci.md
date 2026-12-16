@@ -57,9 +57,7 @@ For monorepos with Nx, use `nx affected` to skip unchanged projects:
 
 ### DO NOT
 
-- Bundle unrelated changes into one PR
 - Mix renames and behavior changes in the same commit
-- Wait until everything is "done" to open a PR
 
 ### When Large PRs Are Acceptable
 

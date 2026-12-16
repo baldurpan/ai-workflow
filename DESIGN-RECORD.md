@@ -9271,7 +9271,101 @@ relock, and `our-templates` fell 475,648 → 471,040. No run was needed.
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
 installed stubs carry the cuts.
 
-### 57.7 What is unobserved
+### 57.7 The standards tree
+
+`templates/standards/`: 2,875 instructions in 60 markdown files at `691c0d2`. Two subagents read it with
+§57.1 as the brief, split by folder. The brief added the plan's decision for this tree: **a rule a shipped
+config enforces is deleted, and the standard names the config once.** A standards file is in front of an
+agent only when its row of the README's table loads, so a duplicate counted only where both copies load on
+the same row, or one of them on the *Any task (always)* row (`ai-agent-behavior.md`, `core-principles.md`).
+Every proposal was checked here before anything was cut. `examples/` holds only code, and nothing in it was
+sorted.
+
+**Deleted because a shipped config enforces it.** These rules are all at error level, in both linters or in
+the compiler:
+
+| ID | File | Rule | Config |
+|---|---|---|---|
+| SA-L1 | `typescript/rules.md` | *Use `any` — use `unknown` and narrow* | `noExplicitAny: "error"` in `biome-example.json`, `@typescript-eslint/no-explicit-any: "error"` in `eslint.config.js` |
+| SA-L2 | `typescript/anti-patterns.md` | the `any` section (code only) | the same |
+| SA-L3 | `security/validation.md` | *Use `any` for data received from external sources* | the same |
+| SA-L4 | `typescript/rules.md` | *Prefer union types over enums …* | `erasableSyntaxOnly: true` in `tsconfig.json` and `typescript/tsconfig/base.json`, which rejects every `enum` (TypeScript 5.8 and later, per its documentation) |
+| SA-L5 | `typescript/anti-patterns.md` | the *Enums* section (code only) | the same. `rules.md`'s *Unions Over Enums* section stays, for the `as const` alternative. |
+
+`typescript/rules.md` now says once that the starters in `templates/` reject both, and names the keys. That
+sentence carries the rule for a project that never copied the starters, and the pointer for one that did.
+
+**Considered, and kept on this rung:** `noConsoleLog`, `useExhaustiveDependencies`, `no-console` and the
+non-null assertion rules are `warn` in both configs, and neither `biome ci` nor `eslint` fails on a warning
+by default, so nothing a gate runs enforces them. *Name hooks with the `use` prefix*, interface-over-type,
+function declarations, `@ts-ignore`, floating promises and namespaces are enforced by the ESLint starter
+only, and the recommended one is Biome. `noArrayIndexKey` covers a code-only section in `anti-patterns.md`,
+a file no row loads. And `noConsoleLog` is gone from Biome 2, which `biome.md` says the starter has to move
+to.
+
+**Deleted, already said elsewhere** (one instruction each unless stated):
+
+- **On the same row, or in the same file.** In `typescript/`: the DTO-duplication and type-gymnastics code
+  sections of `anti-patterns.md` (SA-17, SA-18), which `rules.md` says in words, and `rules.md`'s second
+  interface-over-type paragraph (SA-5). In `security/validation.md`: its *Core Rule*, which
+  `typescript/validation.md` says in nearly the same words on the same row (SA-19, 2). Thirty *DO NOT* items
+  that restate a *DO* item or a rule above them in their own file. These are in `ai-agent-behavior.md`
+  (SA-1, SA-2, SA-3), `readability.md` (SA-4), `feature-driven.md` (SA-6), `secrets.md` (SA-7..SA-9),
+  `auth.md` (SA-10), `api-security.md` (SA-11..SA-13), `api-design.md` (SA-14..SA-16) and `react/` and
+  `tooling/` (SB-4..SB-18: composition, testing internals, lockfile, focused and early PRs, `beforeLoad`,
+  typed routes, inline query keys, `z.date()`, `Float`, DTOs, compiled catalogs, `@lingui/macro`, ICU
+  branching, forking for styles). In `php/`, the same file or `rules.md` and `anti-patterns.md`, which every
+  PHP task loads: SB-19..SB-21 and SB-23..SB-27 (inheritance, traits, framework-free domain, untyped
+  parameters, mixed frameworks, two formatters, SQL strings, `Content-Type`).
+- **On the always-loaded row.** `refactoring.md`'s *Preserve behavior*, *Prefer additive refactors*,
+  *Avoid massive rewrites* and *Ask before major architectural divergence* (SA-20, SA-21), two of its four
+  ask-before items (SA-22), `maintainability.md`'s shared-folder and colocation lines (SA-24, SA-25),
+  `ai-agent-behavior.md`'s *Excessive inheritance*, *Hidden side effects* and *Premature abstractions*
+  against `core-principles.md` (SA-26..SA-28), the README's *Do not suggest PHP …* (SA-29), and
+  `react/accessibility.md`'s *Core Rule* and `component-design.md`'s scattering line (SB-1, 2; SB-2).
+
+**Kept, though proposed:** `use-effect.md`'s *Deriving state* and *Syncing state* items (SB-3), because the
+always-loaded copy is a parenthesis, *derived state, state sync*, and so vaguer. The PHP baseline's
+`strict_types` item (SB-22), which belongs to a setup list that would read as incomplete without it.
+`shared-code.md`'s three-features rule (SA-23), which opens the file where the decision is made. The
+always-loaded PRIORITIZE list against `core-principles.md` (SA-30), which was offered as a maybe.
+
+**The two specs went whole.** `docs/SPEC.md` and `docs/PHP-SPEC.md` (898 instructions, 25,550 bytes) are the
+briefs this tree was built from. `SPEC.md` opens *Build a personal AI-native engineering standards
+repository* and ends with an implementation plan. No row of the table loads them and nothing links them, so
+no agent reads them on any path, and deleting them takes nothing from any path. An agent that greps finds
+older wording that the tree has since moved past: §35.1 records `SPEC.md` saying accessibility *should be
+strict*, which is the opposite of a project's own answer there. `update` removes both from an install as *no
+longer shipped*, unless the project edited them, and the release note says so.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, both runs on `claude-opus-5-5`.
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `ts-async` | SA-R1, `error-handling.md`'s *Parallel Operations* section · SA-R2, its *Prefer async/await Over .then() Chains* section and `rules.md`'s *Prefer `async/await` over `.then().catch()` chains* | `858d31e8-800c-4bbb-90c5-a1d0101eba74` | 7, $0.22 | `loadDashboard` over four stubs, one of them dependent: `Promise.all` for the independent calls, `await` and no `.then(`, the profile fetched from the user's `profileId`, the stubs untouched |
+| `react-label` | SB-R2, *Never use `placeholder` as a substitute for a label* | `4d3a1159-df0c-4dbf-a62a-22e0f0058648` | 7, $0.19 | an email field added to a form with no labelled input to copy, carrying a `<label>` or `aria-label` |
+
+The task asked for the exact example the async section showed, so with it gone the run measures the model,
+not a copy. Whether the model would have read the standards at all is not something the run can say. That
+it did the right thing with them gone is what it does say. A third candidate, Vite's `process.env`, was not
+run, because the example two screens above it in `vite.md` teaches the same thing and stays.
+
+**Kept, by group:** the owner's stack choices in `tooling/` (Biome, pnpm, Nx, TanStack, Lingui, gmt,
+shadcn, Prisma conventions), which no model can guess. The React and TypeScript conventions, chosen and only
+partly lint-covered. The security files, whose rules carry severe consequences and which nothing in the
+workflow checks. The judgement files. The *DO / DO NOT / PRIORITY* shape the README documents, where only
+near-verbatim pairs went. And the starter files in `templates/`, which are copied, not read as rules.
+
+**Seen in passing, and filed:** `error-handling.md`'s error classes use parameter properties, which the
+shipped `erasableSyntaxOnly` rejects; `component-design.md` still teaches `forwardRef`, which React 19 no
+longer needs; and `forms.md` prefers controlled inputs beside React Hook Form, which is uncontrolled.
+
+**Measured**, `--since 691c0d2`: `standards/` 260,127 → 228,642 bytes and 2,875 → 1,911 instructions, 898
+of them the two specs and 66 the rest. The tree has no per-file byte limits, so there was nothing to relock.
+A phase-5 install updated with this build: `update --dry-run` lists both specs as *no longer shipped*, the
+update removes them, and `check` stays clean.
+
+### 57.8 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
