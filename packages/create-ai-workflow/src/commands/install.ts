@@ -118,5 +118,6 @@ export function install(root: string): number {
     );
   }
   info(`  3. ${cyan('/roadmap "some idea"')} starts the loop.`);
+  info(`  ${dim('Optional:')} ${cyan('/vision')} writes down what the project is for, and plans are held to what you settle there.`);
   return 0;
 }

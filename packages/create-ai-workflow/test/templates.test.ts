@@ -4442,3 +4442,25 @@ describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
     assert.match(body, /each one that contradicts a `settled` entry of `context\/vision\.md` where the file exists/);
   });
 });
+
+describe('/roadmap and /prototype read the vision', () => {
+  // §63. A new idea that contradicts a settled entry is put to the owner rather than appended or refused
+  // without a word, and a mockup aims at what the owner said they like.
+  it('/roadmap checks an idea against the settled entries, and on a conflict quotes both and asks', () => {
+    const roadmap = squash(skillMain('roadmap'));
+    assert.match(roadmap, /\*\*Then check it against the `settled` entries of `context\/vision\.md`\*\*, where that file exists/);
+    assert.match(roadmap, /neither append nor refuse silently: quote both, the entry and the idea, and ask whether to add it anyway/);
+    assert.match(roadmap, /Where the run cannot ask, append nothing and report the conflict/);
+    assert.ok(
+      roadmap.indexOf('Check for an entry that already covers the idea') < roadmap.indexOf('settled` entries of `context/vision.md'),
+      'after the duplicate check',
+    );
+  });
+
+  it('/prototype reads the Good and bad entries as what the project aims at', () => {
+    assert.match(
+      squash(skillMain('prototype')),
+      /Where `context\/vision\.md` exists, its \*Good and bad\* entries are the owner's own likes and dislikes: read them with the references/,
+    );
+  });
+});

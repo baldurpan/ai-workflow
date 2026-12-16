@@ -77,7 +77,7 @@ names. Delegate to it if your runtime provides one, briefed with the file's path
 interview, not this skill. Ask it to say, in its own words and in a few lines each, what the project is,
 who it is for, what it refuses, what it aims at, and which of that is settled.
 
-Where *Plan review* names no reviewer or the file has no such section, there is no subagent, so write the
+Where *Plan review* names none, or there is no such section, or your runtime has no subagent, write the
 restatement yourself from the file alone, and say that it is not independent.
 
 Show the owner the restatement beside the file. **Where the two differ, the document is what changes**, never
@@ -91,6 +91,9 @@ after one.
 
 Name the file, the entries in it with their markers, and what the read-back changed. **Do not commit.** The
 owner reviews the file and commits it.
+
+Then say what reads it: `/feature-plan` holds a plan to the settled entries, `/roadmap` checks a new idea
+against them, and `/prototype` aims at *Good and bad*.
 
 ## Rules
 

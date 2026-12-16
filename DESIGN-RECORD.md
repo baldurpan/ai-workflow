@@ -9972,7 +9972,8 @@ on. A reviewer rule now would be poured before any vision has run, so it waits f
 
 ### 63.3 What it cost, and how it was verified
 
-`/vision`'s body is 5,716 bytes and 64 instructions, budgeted at 6,144. Its two rows in the always-loaded
+`/vision`'s body is 5,716 bytes and 64 instructions at this phase, budgeted at 6,144 (5,878 and 65 once
+§63.5's report line naming its readers was added). Its two rows in the always-loaded
 pair cost 2 instructions, raised by hand from 182 to 184; the bytes, 22,792 → 23,019, stay inside 23,040
 after the block's row was cut to one clause. `context/README.md` 7,101 → 7,307, raised to 7,680.
 `our-templates` 481,788, raised to 481,792.
@@ -10012,7 +10013,26 @@ reviewer's list, 16,099 bytes, raised to 16,384. The branch is 1,195 bytes, budg
 verbatim, and `update --dry-run` reported 185 files current. A pinned sentence changed in the branch failed
 its test.
 
-### 63.5 What is unobserved
+### 63.5 `/roadmap`, `/prototype` and the installer
+
+**`/roadmap`, when it appends, checks the idea against the settled entries after the duplicate check.** On
+a conflict it neither appends nor refuses silently: it quotes both and asks whether to add the idea anyway.
+Where the run cannot ask, as when a gate routed a finding here, it appends nothing and reports the conflict.
+The tracker answer's `tracker.md` says *everything under With an argument is unaffected*, so the one
+paragraph in the body holds under both answers. `/roadmap` 6,712 → 7,004 bytes, inside its 7,168.
+
+**`/prototype` step 1 reads the *Good and bad* entries with the references**, as the owner's own likes and
+dislikes. The sentence follows the references one rather than opening the paragraph, because §56's pin
+holds the opening. 9,303 → 9,435, inside 9,728.
+
+**The installer's *Next* names `/vision` as optional**, on a line of its own after the three numbered
+steps: the loop runs without it, and a fourth numbered step would read as one more thing to do first.
+`/vision`'s report names what reads the file. `our-templates` 483,985, raised to 484,352.
+
+**Verified** by packing and installing into an empty repository: the install's *Next* printed the optional
+`/vision` line, `check` passed, and `update --dry-run` reported 185 files current.
+
+### 63.6 What is unobserved
 
 - **No owner has been interviewed.** That one question at a time produces a vision short enough to read
   before every plan, and that the read-back catches a goal the draft got wrong, is the prose's claim.

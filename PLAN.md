@@ -119,8 +119,9 @@ directives a tool reads are not comments for it. The passages that said the oppo
 question at a time and writes `context/vision.md`, four sections of `###` entries, each marked `settled` or
 `exploring`, then has the plan reviewer `executors.md` names state the goals back from the file alone.
 `check` reports an entry without exactly one marker. `/feature-plan` puts the settled entries in the
-planner's brief, and a decision against one becomes a §9 item that needs a person. No stub, and a missing
-file is a valid answer.
+planner's brief, and a decision against one becomes a §9 item that needs a person; `/roadmap` quotes a
+conflicting idea beside the entry and asks; `/prototype` reads *Good and bad*. No stub, and a missing file
+is a valid answer. Deferred: Gate 2 enforcing settled entries on code, until a vision has run.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

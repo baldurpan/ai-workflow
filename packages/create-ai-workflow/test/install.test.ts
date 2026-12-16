@@ -188,6 +188,7 @@ describe('/vision', () => {
     assert.doesNotMatch(agents, /^(disable-model-invocation|hooks):/m);
     assert.ok(!exists(path.join(root, 'context/vision.md')), 'no stub');
     assert.doesNotMatch(out, /vision\.md/);
+    assert.match(out, /Optional: \/vision writes down what the project is for/, 'Next names it, as optional');
     assert.doesNotMatch(captured(() => update(root, { dryRun: true, force: false })), /vision\.md/);
     rmSync(root, { recursive: true, force: true });
   });
