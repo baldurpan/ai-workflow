@@ -10,7 +10,7 @@ Every `§`-number below points into that document.
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 751 tests. The 352 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 764 tests. The 361 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -94,7 +94,7 @@ only where its branch applies. `workflow.md` with the block is 270 on every invo
 7 to 9 each sit in a file read when that step is reached. Every branch file is held
 to the same 150, so `parallel.md`'s shared-path rules moved into `overlap.md`, and the over list is empty.
 
-**Pending, not yet released: §55** (AIW-28), nothing the tool installs ranks a change by its size, and one
+**Pending, not yet released: §57** (AIW-28), nothing the tool installs ranks a change by its size, and one
 concern per change is the rule. A fix that leaves the cause in place is not a fix: where the proper fix is
 outside the task, the coder stops and names it, and a workaround lands only with the owner's sign-off. The
 loopback may change passing code where a failing item's cause is, and the reviewer blocks an unsigned
@@ -104,6 +104,11 @@ workaround.
 into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`, `/release` and
 `/feature-close`. The always-loaded pair falls from 274 instructions to 199, and holds there under a
 ratchet beside its byte ceiling; the six commands that run no gate read 75 fewer.
+
+**Pending, not yet released: §55** (AIW-26), for a kind of loopback that repeated, `/feature-close` now
+proposes the strongest check that would have caught it: an API or type change, a lint rule, a test or a
+`verify.md` command, each filed as an issue. A line of prose comes last, only with why none of those could.
+A review thread fixed under `/orchestrate --pr` now leaves a `Loopback:` line too, which the close counts.
 
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 

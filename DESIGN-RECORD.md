@@ -621,7 +621,7 @@ plugin, and having the skill look for it on disk.** §3.2 forbids the first — 
 host with no plugins — and the second reimplements a discovery the host already performs, against a path
 that carries the plugin's commit sha and a marketplace name (`claude-plugins-official`) that is not the
 repository it is distributed from. A capability named the way §3.2 names subagents costs nothing when it
-is absent.
+is absent. *§56 widens this to the whole of the design work; the skill is still not named.*
 
 **It is the one stack-shaped skill, and that is defensible only because of what it is not.** It crosses no
 tier, has no ledger, runs no gates, writes no application code, and nothing in the loop requires it. A Rust
@@ -8200,6 +8200,10 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
   line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
   that what landed is judged whatever the outcome.
+- **Amended by §55**: the proposal below is now the last of four rungs. A repeated kind is first offered an
+  API or type change, a lint rule, or a test or `verify.md` command, filed as an issue rather than made, and
+  a line of prose only with the reason none of those could catch it. Where a line is proposed, what follows
+  still holds.
 - **The proposal: one imperative line per repeated kind, and the user picks written or declined.** Silence
   is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
   section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
@@ -8611,7 +8615,151 @@ The code reviewer on the first commit, three findings, all taken:
   found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
   `/orchestrate` only, and the read-set figure above says it measures where the links sit.
 
-## 55. No rule limits a change by its size, and a workaround needs the owner's sign-off
+## 55. A kind that repeated gets a check before a line of prose
+
+Filed as AIW-26. §51 turned a kind of gate failure that repeated into one line of prose, proposed by
+`/feature-close` for `stack.md`'s *Conventions* or a standard. The issue cites Lauren Tan on the Syntax
+podcast: every failure mode she sees from an agent becomes a lint rule or an API refactored so the mistake
+cannot be written, because code remembers a decision without anyone reading a markdown file, and prose
+that piles up goes stale and contradicts itself. *When in doubt, reach for determinism.* That is from the
+issue's account of the episode; it was not watched for this.
+
+### 55.1 The rule
+
+- **One proposal per repeated kind, on the first rung that would have caught it**, naming the `Loopback:`
+  lines it would have caught. The rungs, strongest first: an API or type change that makes the mistake
+  impossible to write; a lint rule, custom where the linter allows; a test or a `verify.md` command; a line
+  of prose, only with the reason each of the other three could not catch it. A prose proposal without that
+  reason is not made.
+- **Rungs 1 to 3 are filed, not made**: one issue per accepted check, wherever the project already files
+  bugs, with its own labels and never the backlog label, the same shelf `owner-checks.md` files on. The
+  close runs no coder and no gate, so code it wrote would reach the default branch unreviewed in the
+  commit that retires the feature, and `stubs/verify.md` says a command is written only after it was run.
+  Where the project files bugs nowhere, the check is named in the report unfiled, and it does not fall
+  back to prose.
+- **Rung 4 is §51's rule unchanged**: *Conventions* by default, a standard where it is the subject, never
+  an installed file, written where the user accepts it.
+- **The user picks each proposal**: filed or written, or declined. Silence is still not a yes.
+- **The step is a branch file**, `feature-close/checks.md`, read only where a kind repeated, by §52's rule.
+  The body keeps the read of the `Loopback:` lines and the repetition test, which every close runs.
+- **The repeat threshold is §51's.** The issue asks for the same step with its order reversed; a kind seen
+  once is left alone.
+- **A review thread fixed under `/orchestrate --pr` leaves a line**, `Loopback: - Review: <kind>`, in the
+  record on the commit that fixed it. The issue counts a mistake pointed out in review the same as a gate
+  failure, and before this a round fixed it through the gates and recorded nothing. It is written for a
+  thread `review.md`'s step 2 gave standing and step 3 fixed; a thread answered in words leaves none. Only
+  `/orchestrate --pr` answers a review, so the feature is always `-`, and the close counts the line as it
+  counts any `-` line.
+
+| Rejected | Why not |
+|---|---|
+| **offer every rung and let the user pick** | The cheapest is picked each time, and the cheapest is prose: the failure the issue describes. |
+| **the close makes the code change itself** | It runs no coder and no gate. A type or a lint rule written there lands unreviewed, in a commit whose subject is retiring a feature. |
+| **file prose as an issue too** | A line the user has just approved, written by the command that commits anyway, needs no ticket, and §51 already put it where the project owns it. |
+| **a review line for the human owner's threads only** | The forge does not tell the owner apart from any other writer with standing, and standing is already the test step 2 applies before a fix is made. |
+| **fall back to prose where nothing files bugs** | It would make the rung the project cannot file the one it always gets. The check is named in the report instead. |
+
+### 55.2 What it cost
+
+`feature-close/SKILL.md` 14516 → 13910 bytes and 135 → 129 instructions (limit relocked 14848 → 14336);
+the new `checks.md` 2703 bytes and 26 instructions (limit 3072); `tracker.md` 6818 → 6975 for its one new
+row, and `dropped.md` 2303 → 2348. `workflow.md`'s command table says *a check or rule accepted* in the
+bytes its old wording took, so the always-loaded pair did not move. Template prose 481631 → 483930, and the
+`our-templates` ceiling raised by hand, 481792 → 484352, citing this section.
+
+The review line: `context/gates.md` 8704 → 8802 (limit 8704 → 9216), `orchestrate/review.md` 10098 →
+10397 (10240 → 10752) and 92 instructions, and the body's read 13910 → 13947. Template prose 483930 →
+484364, the ceiling raised again by hand to 484864. Both raises cite this section.
+
+The new tests were each seen failing with their rule broken (§43): rungs 1 and 2 swapped, and the backlog
+label's refusal removed from `checks.md`, and the line taken out of `review.md`'s step 3. Packed and installed into an empty repository: `check` clean,
+`update --dry-run` 182 files current, both skill trees carry `checks.md`, and both copies of `review.md`
+carry the review line.
+
+### 55.3 What is unobserved
+
+- **No close has proposed a check yet.** That a model reaches past prose to a type or a lint rule when the
+  rung order says to, rather than naming a lint rule nobody can write, is untested.
+- **No review round has written a line yet**, so whether a reviewer's finding names the same kind a gate
+  would have is untested.
+- **Whether a filed check gets built** is the project's: the close files it and the workflow neither ranks
+  it nor acts on it, as with a bug.
+
+---
+
+## 56. `/prototype` looks at its own screens before anyone else does
+
+Filed as AIW-31. A `/prototype` run for another project's song page came back with clip-art wallpaper,
+every title underlined, no hierarchy, large empty areas and covers out of line; the owner said it looked
+put together in a word processor. The command wrote HTML, described the look in numbers (*182 px at
+1,280*, *4% ink*) and handed it over with *open the files in a browser and iterate on the look*. The agent
+never saw its own page, and a page can meet every number in its notes and still look bad. That account is
+the issue's; the mockup itself was not read for this.
+
+### 56.1 The rule
+
+- **Step 4 renders every screen** full-page at 375, 1,280 and 2,560 px, in each tone the project has, with
+  whatever headless browser the runtime or the machine offers, and reads the screenshots for hierarchy,
+  empty space, alignment, uneven sizes, distance from the references and anything that looks like a
+  default. **The screenshots go to a temporary directory outside the repository**: they are regenerated
+  from the HTML, the guard (§50) has no reason to see them, and a committed PNG per round per width is
+  weight in git for a folder §3.10 already calls short-lived.
+- **The critique comes from a context that did not write the page**, §49's rule for a drafted plan applied
+  to a picture: a subagent briefed with the screenshot paths and the project's references, and not
+  `NOTES.md`, the proposal or the plan. The agent that wrote the spec judges the page by the spec. Where
+  the runtime has no subagent (§3.2), the agent lists its own objections from the screenshots before
+  reopening its notes, and the report says the critique was not independent.
+- **At least two rounds** of render, critique and fix, and more until one finds nothing a designer would
+  object to. Where nothing can render a page, the hand-off says the screens were never seen, rather than
+  passing them on as reviewed.
+- **A new screen starts as three directions**, different in layout and hierarchy, rendered once and shown;
+  the user picks one before any of them is refined. Refining one page cannot fix a bad starting idea. A
+  screen the project already has a version of skips this: its direction is the existing one.
+- **References are read first.** Where the project keeps reference screenshots, or names a product it wants
+  to look like, they are read before the design and compared against at every render. A list of what to
+  avoid says nothing about what to aim for.
+- **A design-guidance skill is loaded for the whole of the design work**, not only the invent side. This
+  widens §3.10, which kept it to invented values so that it would not improve on tokens the agent was sent
+  to copy. The failures in the issue are composition, not tokens — hierarchy, space and alignment — and
+  they happen on the borrow side as easily. *The project's real values win* stays beside it, so the
+  borrow side still copies the tokens.
+- **The skill is still not named.** The issue says *load the `frontend-design` skill*; §3.2 and §3.10
+  refuse that, because the body ships verbatim to hosts with no plugins. It is asked for by capability, the
+  way §3.2 asks for a subagent, and a test holds the name out of the body.
+- **The hand-off says what the review changed**: each round's findings, the independent critique's among
+  them, what was fixed and what was left and why. *No gates* stands: the review is of the look, which is
+  what a mockup delivers, and nothing is tested or code-reviewed.
+
+| Rejected | Why not |
+|---|---|
+| **screenshots under `prototypes/<NAME>/`** | Committed with the folder (§3.10), a set per round per width per tone, for pictures the HTML regenerates. |
+| **the critique as an `executors.md` answer, like §49's plan review** | A section in a file every install carries, an update that reports it missing and a `/onboard` question, for a command nothing in the loop requires. §3.2's optional subagent is enough. |
+| **one round** | A fix is a new page, and nothing has looked at it. The issue asks for two at least. |
+| **three directions for every screen** | A screen the project already has a version of has a direction; three alternatives to it are a redesign nobody asked the mockup to settle. |
+| **name the browser tool** | §3.2: the body ships verbatim to every host, so it names no host tool. A machine without one is told to say so, not to install one. |
+
+### 56.2 What it cost
+
+`skills/prototype/SKILL.md` 6704 → 9436 bytes and 65 → 92 instructions, under §52's 150, so nothing moved
+to a branch file: every run renders and critiques, and the three directions are a paragraph. The limit was
+raised by hand, 7168 → 9728, and the `our-templates` ceiling 484864 → 487424, both citing this section.
+Template prose 484364 → 487096.
+
+The new tests were each seen failing with their rule broken (§43): the critic briefed with `NOTES.md`, one
+round instead of two, and the plugin named in the body.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and
+both skill trees carry the new step 4, the Claude copy with its write guard unchanged.
+
+### 56.3 What is unobserved
+
+- **No `/prototype` has run under the new step.** Whether two rounds and a fresh critic turn a page like the
+  issue's into one a designer would sign off on is the claim, not a result.
+- **Whether a subagent that sees only pictures critiques better than the author** is §49's bet on a picture
+  instead of a plan, and is untested here too.
+- **Rendering depends on the machine.** A host with no headless browser reaches the *never seen* line, and
+  how often that happens is unknown.
+
+## 57. No rule limits a change by its size, and a workaround needs the owner's sign-off
 
 Filed as AIW-28, from Lauren Tan on the Syntax podcast (`oUxt3qG3QvE`, 0:00–0:16 and 8:53–9:17): an agent
 says the principled fix would be another, longer one, *but the user explicitly told me that they want a small
@@ -8622,7 +8770,7 @@ scope*: they exist so the loop converges, but a reviewer's finding whose cause s
 the coder nothing but a patch around it. And step 4 of the coder's test-first slice said *Make the smallest
 change that turns it green*, which is right inside the slice and reads as a licence outside it.
 
-### 55.1 The rule
+### 57.1 The rule
 
 **One concern per change stays, and nothing ranks a change by its size.** One concern is what keeps a change
 revertable as one thing, and that was always the reason the sizing advice gave; size was standing in for it.
@@ -8672,18 +8820,20 @@ deprecation cycle is now said to be for consumers outside the repository.
 | **put the rule in `context/workflow.md`** | That file is always loaded, 4 bytes under its limit and at its instruction ceiling (§53), and only the coder, the reviewer and the two hosts act on this rule. |
 | **forbid compatibility layers outright** | A published API has consumers outside the repository, who need a deprecation cycle. The rule is about callers the same change can migrate. |
 
-### 55.2 What it cost
+### 57.2 What it cost
 
 `coder.md` 8,053 → 9,040 bytes, its limit raised by hand to 9,216; `reviewer.agent.md` 7,549 → 8,098, raised
 to 8,192; `/orchestrate`'s body 17,616 → 17,967, raised to 18,432; `/feature-implement`'s 17,026 → 17,389,
 inside its limit; `loopback.md` 1,979 → 2,131, raised to 2,560; `parallel.md` 17,482 → 17,608, inside its
-limit; the template total 481,631 → 484,159, its ceiling raised to 484,352. `/feature-implement`'s body
+limit; the template total 481,631 → 484,159 on the base it was written on. Merged onto §55 and §56, the
+total went 487,205 → 489,733, and the `our-templates` ceiling was raised by hand, 487,424 → 489,984, citing
+this section. `/feature-implement`'s body
 went from 134 instructions to 136, `parallel.md` from 141 to 142, `/orchestrate`'s body from 131 to 133.
 
 A content pin on `coder.md` forbade `/round/i`, meant for the parallel dispatch's *round*; it matched
 *workaround* and now reads `\bround\b`.
 
-### 55.3 What is unobserved
+### 57.3 What is unobserved
 
 - **No coder has stopped under the new rule**, and no host has handed one back. That a model given a
   finding whose cause is in passing code fixes the cause, or stops, rather than patching around it, is the

@@ -105,7 +105,7 @@ describe('skill frontmatter', () => {
     // Rules section does not name would be a rule only one host follows.
     assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes' });
     assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
-    assert.match(squash(skillMain('prototype')), /Nothing outside `prototypes\/` is written/);
+    assert.match(squash(skillMain('prototype')), /Nothing in the repository outside `prototypes\/` is written/);
     for (const name of Object.keys(CLAUDE_WRITE_GUARD)) {
       assert.match(squash(skillMain(name)), /Where the host runs skill hooks, a hook refuses any other write/, name);
       const claude = claudeSkillTransform(skillMain(name));
@@ -482,7 +482,7 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
-describe('a mistake the gates kept catching becomes a rule the user is asked about', () => {
+describe('a mistake the gates kept catching becomes a check, or a rule, the user is asked about', () => {
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
   const flatten = (text: string) => text.replace(/\s+/g, ' ');
@@ -505,20 +505,59 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
     }
   });
 
-  it('the close proposes a rule for a kind that repeated, and writes only what the user accepts', () => {
-    assert.match(close, /What kept going wrong — a rule proposed, never written silently/);
+  // §55: the proposal is a check before it is prose, in a branch file read only where a kind repeated.
+  const checks = flatten(readTemplate('skills/feature-close/checks.md'));
+
+  it('the close proposes a check for a kind that repeated, and makes nothing the user did not accept', () => {
+    assert.match(close, /What kept going wrong — a check proposed, never made silently/);
     assert.match(close, /The ones naming this feature are its own, with or without a branch of its own/);
     assert.match(close, /two of its phases looped on it, or a line naming another feature, or `-`, has it/);
     assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
-    assert.match(close, /silence is not a yes/i);
+    assert.match(close, /\*\*Where a kind repeated, read \[`checks\.md`\]/);
+    assert.match(checks, /silence is not a yes/i);
     assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
     assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /What kept going wrong\* runs too/, '§54: Mode 2 is dropped.md');
+    assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /an accepted check is filed the same way/);
+  });
+
+  it('the strongest check comes first, and prose last, with why nothing stronger could catch it', () => {
+    const rungs = [
+      /1\. \*\*An API or type change\*\* that makes the mistake impossible to write, or a type that rejects it/,
+      /2\. \*\*A lint rule\*\*, a custom one where this project's linter allows it/,
+      /3\. \*\*A test, or a command in \[`context\/verify\.md`\]/,
+      /4\. \*\*A line of prose\*\*, only where none of the three could catch it, \*\*saying why each could not\.\*\*/,
+    ];
+    const at = rungs.map((rung) => checks.search(rung));
+    for (const [i, index] of at.entries()) assert.ok(index >= 0, `rung ${i + 1} is there`);
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'in order, strongest first');
+    assert.match(checks, /on the first rung that would have caught it\*\*, and name the `Loopback:` lines it would have caught/);
+    assert.match(checks, /A prose proposal without that reason is not made/);
+    assert.match(checks, /Offer one rung, not a menu/, 'offered every rung, prose is picked');
+  });
+
+  it('a check is filed where the project files bugs, never made by the close', () => {
+    assert.match(checks, /\*\*Rungs 1 to 3 are filed, not made\.\*\* One issue per accepted check, wherever this project already files bugs/);
+    assert.match(checks, /\*\*Never the backlog label\.\*\*/);
+    assert.match(checks, /This command runs no coder and no gate/, 'its code would land unreviewed');
+    assert.match(checks, /Do not invent a store, and do not fall back to prose/);
+    assert.match(checks, /\*\*The user picks, proposal by proposal: filed or written\*\*/);
+  });
+
+  it('a review thread fixed under /orchestrate --pr leaves a line, and the close counts it with the gates\'', () => {
+    // §55: a mistake a reviewer pointed out is a failure like a gate's, and left no line before.
+    const review = flatten(readTemplate('skills/orchestrate/review.md'));
+    assert.match(review, /\*\*Each thread fixed adds a `Loopback: - Review: <kind>` line to that record\*\*/, 'one per fixed thread');
+    assert.match(review, /`\/feature-close` counts it with the gates' lines/);
+    assert.match(review, /Only a thread step 2 gave standing and this step fixed; a thread answered in words leaves none/);
+    assert.match(workflow, /A review thread fixed under `\/orchestrate --pr` leaves one too\*\*, `Loopback: - Review: <kind>`/);
+    assert.match(close, /\(\*A loopback leaves a line too\* in \[`context\/gates\.md`\]\([^)]+\)\), a fixed review thread's among them/);
   });
 
   it('the rule goes where the project owns it, and never into a file the tool installs', () => {
-    assert.match(close, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
-    assert.match(close, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
-    assert.match(close, /Never a skill, agent or other file this tool installs/);
+    assert.match(checks, /\*\*Rung 4 is written, where the user accepts it\*\*/);
+    assert.match(checks, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
+    assert.match(checks, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
+    assert.match(checks, /Never a skill, agent or other file this tool installs\*\*, on any rung/);
     const reviewer = flatten(readTemplate('claude/agents/reviewer.agent.md'));
     assert.match(reviewer, /Read `context\/stack\.md`'s \*Conventions\*, on every review/, 'not only for accessibility');
     assert.match(reviewer, /or a rule in `context\/stack\.md`'s \*Conventions\*\. 2\./, 'and breaking one can block');
@@ -4062,6 +4101,8 @@ describe('a branch loads only where it applies', () => {
     ['feature-close', 'release-flag.md', /\*\*With the flag, read \[`release-flag\.md`\]/, 'Show what it will consume before running it, never after'],
     ['feature-close', 'push.md', /\*\*The agent pushes and opens a pull request\*\* → read \[`push\.md`\]/, "A plain push of this feature's branch, and nothing else"],
     ['feature-close', 'dropped.md', /typed as `--dropped`: read \[`dropped\.md`\]/, 'a vague reason makes it worthless'],
+    // §55: the check proposed for a kind that repeated.
+    ['feature-close', 'checks.md', /\*\*Where a kind repeated, read \[`checks\.md`\]/, 'one edited standard makes the whole tree'],
     ['orchestrate', 'pr.md', /Then read \[`pr\.md`\]\(pr\.md\) beside this file, before the commit/, 'It cannot invent a branch'],
     ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'Never write down an invocation you have not run'],
     ['onboard', 'ask-reviewer.md', /Read \[`ask-reviewer\.md`\]/, 'Say plainly what the fallback costs'],
@@ -4112,7 +4153,7 @@ describe('a branch loads only where it applies', () => {
   });
 });
 
-// AIW-28, §55: an agent told to keep a change small takes the shortcut, and a workaround piles up where a
+// AIW-28, §57: an agent told to keep a change small takes the shortcut, and a workaround piles up where a
 // cause should have been fixed. Nothing the tool ships may rank a change by its size; one concern per change
 // is the rule, a cause outside the scope is a stop with the proper fix named, and a workaround lands only
 // with the owner's sign-off. The loopback still converges, without forbidding the fix to the cause.
@@ -4187,5 +4228,47 @@ describe('no rule limits a change by its size, and a workaround needs the owner'
       squash(readTemplate('skills/feature-implement/parallel.md')),
       /\*\*A coder that reported Stopped lands nothing either\*\*: its row closes `blocked` per step 7/,
     );
+  });
+});
+
+describe('/prototype looks at its own screens before handing them over', () => {
+  // §56. A mockup came back looking like nobody designed it, because the agent wrote HTML, described it in
+  // numbers and never looked. The look is the deliverable, so the command renders, critiques and fixes it
+  // before the user sees it, and the critique comes from a context that only has the pictures.
+  const body = squash(skillMain('prototype'));
+
+  it('every screen is rendered at three widths and each tone, outside the repository', () => {
+    assert.match(body, /\*\*Render every screen\*\* full-page at 375, 1,280 and 2,560 px wide, in each tone the project has/);
+    assert.match(body, /temporary directory outside the repository: they are regenerated from the HTML, and never committed/);
+  });
+
+  it('the critique gets the screenshots and the references, and nothing the spec was written in', () => {
+    assert.match(body, /\*\*Get a critique from a context that did not write it\.\*\* Delegate to a subagent if your runtime provides one/);
+    assert.match(body, /briefed with the screenshot paths and the project's references and nothing else: not `NOTES\.md`, not the proposal, not the plan/);
+    assert.match(body, /the report says the critique was not independent/, 'a fallback that says what it lost');
+  });
+
+  it('two rounds at least, and the report says what they changed', () => {
+    assert.match(body, /At least two rounds before the hand-off/);
+    assert.match(body, /what step 4 changed\*\*: each round's findings, the independent critique's among them, and what was fixed/);
+    assert.match(body, /do not hand the screens over as reviewed: say that they were never seen/);
+    // The review comes before the hand-off, so the user is never the first to look.
+    const look = body.indexOf('## 4. Look at it before anyone else does');
+    const handOff = body.indexOf('## 6. Hand off and stop');
+    assert.ok(look >= 0 && handOff > look, 'step 4 exists and comes before the hand-off');
+  });
+
+  it('a new screen starts as three directions, and the user picks one before it is refined', () => {
+    assert.match(body, /\*\*Start wide on a new screen\*\*/);
+    assert.match(body, /three quick sketches first, `<screen>-a\.html` to `-c\.html`, that differ in layout and hierarchy/);
+    assert.match(body, /\*\*wait for the user to pick one\*\*/);
+  });
+
+  it('references are read first, and a design skill is loaded for all of it, by capability and not by name', () => {
+    assert.match(body, /\*\*Read what the project aims at\.\*\* Where it keeps reference screenshots/);
+    assert.match(body, /\*\*Load a design-guidance skill for the whole of the design work, if your runtime offers one\*\*/);
+    // §3.2 and §3.10: the body ships verbatim to hosts with no plugins, so the skill is never named.
+    assert.doesNotMatch(body, /frontend-design/);
+    assert.match(body, /Where you are borrowing, the project's real values win/);
   });
 });
