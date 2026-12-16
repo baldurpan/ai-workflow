@@ -144,7 +144,8 @@ Then name exactly one next step, and **do not run it**:
 
 ## Rules
 
-- **Nothing outside `prototypes/` is written.** Not application source, not `context/`, not `roadmap.md`.
+- **Nothing in the repository outside `prototypes/` is written.** Not application source, not `context/`, not
+  `roadmap.md`. Step 4's screenshots go to a temporary directory outside the repository, and only there.
   This command creates no entry, marks nothing active, and touches no ledger row.
   Where the host runs skill hooks, a hook refuses any other write in the repository until another command
   is typed.

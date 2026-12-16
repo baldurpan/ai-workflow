@@ -105,7 +105,7 @@ describe('skill frontmatter', () => {
     // Rules section does not name would be a rule only one host follows.
     assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes' });
     assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
-    assert.match(squash(skillMain('prototype')), /Nothing outside `prototypes\/` is written/);
+    assert.match(squash(skillMain('prototype')), /Nothing in the repository outside `prototypes\/` is written/);
     for (const name of Object.keys(CLAUDE_WRITE_GUARD)) {
       assert.match(squash(skillMain(name)), /Where the host runs skill hooks, a hook refuses any other write/, name);
       const claude = claudeSkillTransform(skillMain(name));
@@ -4175,7 +4175,9 @@ describe('/prototype looks at its own screens before handing them over', () => {
     assert.match(body, /what step 4 changed\*\*: each round's findings, the independent critique's among them, and what was fixed/);
     assert.match(body, /do not hand the screens over as reviewed: say that they were never seen/);
     // The review comes before the hand-off, so the user is never the first to look.
-    assert.ok(body.indexOf('## 4. Look at it before anyone else does') < body.indexOf('## 6. Hand off and stop'));
+    const look = body.indexOf('## 4. Look at it before anyone else does');
+    const handOff = body.indexOf('## 6. Hand off and stop');
+    assert.ok(look >= 0 && handOff > look, 'step 4 exists and comes before the hand-off');
   });
 
   it('a new screen starts as three directions, and the user picks one before it is refined', () => {
