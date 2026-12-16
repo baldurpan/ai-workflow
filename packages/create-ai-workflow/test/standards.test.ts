@@ -22,11 +22,13 @@ function tree(files: Record<string, string>): string {
 // Whether line `at` of a code block sits in the example a `// BAD` marker heads (`// ❌ BAD` too). The marker
 // covers that example and nothing after it: the example ends where the next one starts, at a blank line before
 // an unindented line, or at an unindented comment that follows code. So whatever heads the corrected half — a
-// `// GOOD`, some other word, or no comment at all — the code after a BAD example is judged.
+// `// GOOD`, some other word, or no comment at all — the code after a BAD example is judged. A `// GOOD` marker
+// ends it at any indent, so two members of one class body can be contrasted.
 function underBadMarker(lines: string[], at: number): boolean {
   for (let i = at; i >= 0; i--) {
     const line = lines[i] ?? '';
     if (/^\s*\/\/[^\w\n]*BAD\b/.test(line)) return true;
+    if (/^\s*\/\/[^\w\n]*GOOD\b/.test(line)) return false;
     if (i < at && line.trim() === '' && /^\S/.test(lines[i + 1] ?? '')) return false;
     const prev = lines[i - 1];
     if (line.startsWith('//') && prev !== undefined && prev.trim() !== '' && !/^\s*\/\//.test(prev)) return false;
@@ -265,6 +267,8 @@ describe('the conditional-loading table is the interface', () => {
       ['// BAD\nenum A {}\n\n// ✅ instead\nenum B {}', false],
       ['// BAD\nenum A {}\n// DO\nenum B {}', false],
       ['// BAD\n// @ts-ignore\nenum A {}', true],
+      ['class X {\n  // BAD\n  constructor(public x: number) {}\n\n  // GOOD\n  constructor(y: number) {}\n}', false],
+      ['class X {\n  // BAD\n  constructor(public x: number) {}\n  // ✅ GOOD\n  constructor(y: number) {}\n}', false],
       ['enum A {}', false],
     ];
     for (const [code, exempt] of cases) {
