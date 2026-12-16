@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
+import { designRecordPath } from '../scripts/budget.ts';
 import { install } from '../src/commands/install.ts';
 import { templatesDir } from '../src/paths.ts';
 
@@ -228,5 +229,22 @@ describe('what the comment check reads as the change', () => {
     const result = repo().check('no-such-branch');
     assert.equal(result.status, 2);
     assert.match(result.stderr, /no merge base/);
+  });
+});
+
+describe('the comment check links its own reasoning', () => {
+  // A merge renumbered this section from §55 to §56 and left the header pointing at a heading that no
+  // longer existed, so the one link the script carries led to the top of the file.
+  it('the header URL names a heading DESIGN-RECORD.md has', () => {
+    const header = readFileSync(script, 'utf8').split('\n')[1] ?? '';
+    const anchor = /DESIGN-RECORD\.md#([\w-]+)$/.exec(header)?.[1];
+    assert.ok(anchor, `no DESIGN-RECORD.md link on the script's second line: "${header}"`);
+    const slugs = [...readFileSync(designRecordPath, 'utf8').matchAll(/^#{1,6} (.+)$/gm)].map((m) =>
+      (m[1] as string)
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s-]/gu, '')
+        .replace(/\s/g, '-'),
+    );
+    assert.ok(slugs.includes(anchor), `#${anchor} is no heading of DESIGN-RECORD.md`);
   });
 });
