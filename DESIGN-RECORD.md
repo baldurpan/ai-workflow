@@ -8956,7 +8956,7 @@ marker. `update --dry-run` reported 182 files current.
 
 ### 57.4 The loop commands
 
-`/feature-plan`, `/feature-implement`, `/feature-close` and `/orchestrate`, with their branch files: 1,600
+`/feature-plan`, `/feature-implement`, `/feature-close` and `/orchestrate`, with their branch files: 1,405
 instructions in 28 files. Each command was read by a subagent briefed with §57.1. The brief asked for every
 deletion with its other copy quoted, by file and line, and with the reason that copy is in front of the agent
 on every path where the rule applies. Every proposal was then checked against the files here before
@@ -9071,7 +9071,7 @@ skill trees carry the cuts.
 ### 57.5 The other commands
 
 `/onboard` with its seven `ask-*.md` files, `/release`, `/roadmap`, `/feature-status`, `/prototype` and
-`/tracking-migrate`: 1,221 instructions in 18 files at `1b52d0b`. Two subagents read them with §57.1 as the
+`/tracking-migrate`: 1,221 instructions in 15 files at `1b52d0b`. Two subagents read them with §57.1 as the
 brief, one for `/onboard` and one for the other five. Every proposal was checked against the files here
 before anything was cut. Of 29 deletions proposed, all went. Of four runs proposed, all ran and passed.
 
@@ -9171,7 +9171,107 @@ and `our-templates` fell 479,744 → 475,648. The three counted sessions cost $1
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
 skill trees carry the cuts.
 
-### 57.6 What is unobserved
+### 57.6 `context/`, the stubs and the agent prompts
+
+Everything in `templates/context/` but `workflow.md`, all of `templates/stubs/`, and the two prompts in
+`templates/claude/agents/`: 1,493 instructions in 23 files at `81fcf35`. One subagent read them with §57.1
+as the brief. Every proposal was checked here before anything was cut.
+
+**Where each file is in front of an agent decides what counts.** `gates.md` is read before every gate, by the
+four commands that run one. A stub becomes a project-owned `context/` file, read wherever a command links it.
+An agent prompt is the subagent's whole context, so its restatements of `workflow.md` are that agent's only
+copy and they stay. The brief said no `.notes.md` file is read by the loop. That holds for `workflow.notes.md`
+and `gates.notes.md`, but `/feature-plan` reads `plan-template.notes.md` and `/onboard` reads each stub's
+notes, so rules addressed to those readers stay where they are.
+
+**Stubs reach new installs only.** A stub is installed once and is the project's from then on (§4.1), so the
+stub cuts below change what a new install writes, and nothing in an install that already has the file. The
+copy they duplicate is in a file every install does receive, so an old install reads the rule twice, which
+is where it was before this pass.
+
+**Deleted, already said elsewhere.**
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| CX-1 | `context/gates.md` | *Any command that lands code runs two gates, in order* | 1 | `workflow.md`, *Any command that lands code runs two gates, in order — Gate 1, verification, then Gate 2, review* |
+| CX-2 | `context/gates.md` | *Do not apply the backlog label to it* | 1 | the blockquote under it, *A gate never applies the backlog label*, which the test pins |
+| CX-3 | `stubs/git.md` | *The ledger row lands with the work …* | 3 | `workflow.md`'s *Phase status*, *as part of the same change as the work … A closing row updated separately …* |
+| CX-4 | `stubs/git.md` | *`done` is a verdict about the gates, not about git …* | 3 | `workflow.md`'s *Phase status*, in the same words, and its *under the default policy in git.md it is the normal end state* |
+| CX-5 | `stubs/git.md` | *If this file is missing, the answer is the first one in every section …* | 2 | the block's *absent, the user commits*, and `workflow.md`. The sentence is inside the file whose absence it describes, so it could never be read where it applies. |
+| CX-6 | `stubs/release.md` | the same, for `release.md` | 2 | `workflow.md`'s *If it does not exist … no note is owed*. As CX-5. |
+| CX-7 | `stubs/tracking.md` | the same, for `tracking.md` | 2 | `workflow.md`'s tracking paragraph. As CX-5. |
+| CX-8 | `stubs/release.md` | *Landing a change is not shipping it …* | 3 | `workflow.md`, *Landing a change is not shipping it, and that holds for a deployed app as much as a published package*, which the test beside the removed assertion pins |
+| CX-9 | `stubs/release.md` | *A missing entry is skipped, never faked — the same rule `verify.md` states …* | 1 | the same file's *Never invent a row*, and `workflow.md`'s *reported, never guessed at*. Its referent went with CX-11. |
+| CX-10 | `stubs/tracking.md` | *The ledger row lands with the work, or names it …* | 3 | the same file's tracker-answer paragraph for the sha, and `workflow.md` for the tree |
+| CX-11 | `stubs/verify.md` | *A missing entry is skipped, never faked …* | 2 | `gates.md`'s *A missing section is skipped, never faked*. Gate 1 is the only reader this rule governs, and it reads `gates.md` first. |
+| CX-12 | `stubs/verify.md` | *Exit 0 is the verdict …* | 2 | `gates.md`'s *Exit 0 is the verdict regardless of what any summary text claims*. As CX-11. |
+| CX-13 | `context/plan-template.md` | *A row goes to `in progress` when work on the phase starts …* | 3 | `workflow.md`'s *Phase status*. The assertion now reads `workflow.md`'s *opens to `in progress` when the work starts*. |
+| CX-14 | `context/plan-template.notes.md` | *The Note is one line, and it is the one column with no visible bound …* | 7 | the template's own Note paragraph, which every plan carries and `/feature-implement` reads where it writes the Note |
+| CX-15 | `context/plan-template.notes.md` | *Never mark a phase `done` in a plan that has not been executed …* | 2 | `/feature-plan`'s opening, *every phase in a new plan is `not started`*, read every run |
+| CX-16 | `context/plan-template.notes.md` | *A plan has a size budget …* | 4 | the template's *A plan over it is not trimmed to fit*, and `tracking.md`'s *How much a plan may hold*, which `/feature-plan` reads first |
+| CX-17 | `claude/agents/reviewer.agent.md` | *Name no release tool — that file says what records a note here …* | 1 | the same prompt's Rules, *Name no release tool* |
+| CX-18 | `claude/agents/planner.agent.md` | *Do not assume a library's current API from memory …* | 2 | the same prompt's *Verify externals … Cite what you confirmed* |
+| CX-19 | `context/workflow.notes.md` | *An empty section therefore means no worktree, not improvise one* | 1 | `executors.md`, *not that it should improvise one*: a rule in a reasoning file, already at home |
+| CX-20 | `context/gates.notes.md` | *But a pre-existing defect must not stop the phase at the loop cap* | 1 | `gates.md`'s *it never holds the phase*. As CX-19. |
+
+**Stale, and fixed.**
+
+- `stubs/verify.md` said it was *the single home for every command in this project*, and that a command
+  found anywhere else in `context/` was the wrong copy. Since §57.3 `gates.md` names one: the tool's own
+  `check`. The paragraph went, and the one above it keeps the rule where it belongs, scoped to the project's
+  stack (*no skill, agent prompt or role file carries a copy of these commands*). CX-17's *the same way
+  `context/verify.md` is the only file that names a command* went with it.
+- `context/roles/coder.md` said *Neither gate asks where an expected value came from*. Gate 2 does: the
+  reviewer prompt, `workflow.md` and the role file's own later section all say so. It went.
+- `workflow.notes.md` kept a heading, *Commands live in one file*, for a section W-26 removed from
+  `workflow.md` (§57.2). Its history is in §4.2 here, and the one clause an install needs is in
+  `verify.md`. It went.
+- `stubs/history.md` sent the reader to `workflow.md` for reasoning that is in `workflow.notes.md`. It now
+  points there.
+- `workflow.notes.md` said `/feature-close --release` *is the only shape the ask takes*, written before
+  `/release` existed. It now names both. It also said that deleting `check` changes no workflow answer,
+  which stopped being true in §57.3: it now says Gate 1 runs it as a section, and that it still never says
+  what the next step is.
+
+**Considered, and kept.**
+
+- *Exit 0 is the verdict* in `gates.md` was proposed for a run, with a test script that prints a pass and
+  exits 1. It stays without one. It is the gate contract's definition of a verdict, not a guard against a
+  mistake, and with CX-12 gone it is the only copy. The Gate-1 record carries the exit code, so the rule
+  and the record are one thing.
+- Moving *An issue body is a tracked file for this purpose too* from `workflow.notes.md` into
+  `/feature-plan`'s tracker file. `workflow.md` already names `/feature-plan` carrying a draft's specifics
+  forward as a sharp case, so it would have been a third copy.
+- Three deterministic checks on a plan (an empty *Depends on*, a phase with no `Files:` line, sections
+  reordered). Their prose is on `/feature-plan`'s path, which runs no gate (§57.4), and the homes would stay
+  as the checks' citations, so no prose would go.
+- *The gate contract is restated nowhere* in `gates.notes.md` is loose: executors, the reviewer prompt and
+  `workflow.md` each carry a part. It is reasoning, not a rule, and it waits for a rewrite.
+
+**Kept, by group:**
+
+- **`gates.md`**, but for CX-1 and CX-2: the only home of the gate mechanics, the Gate-1 record, the push
+  check, the `check` paragraph, the defect tables and the life of `notes.md`.
+- **`git.md`'s *What no answer here authorises* and its merging paragraph**: quoted as the source by
+  `/release`, `/orchestrate --pr` and its review loop, and written out by `/onboard` as the statement the
+  user reads.
+- **Stub answers and tracker facts**: the project's choices, and facts `check` cannot read.
+- **The other stub rules with one home**, among them `release.md`'s re-entry, dropped-feature and placeholder
+  rules, and `verify.md`'s docs-only, four-headings and attribution rules.
+- **The homes `check` cites**: `README.md` (`statusHeader`), the template (`oneTable`), its notes
+  (`columns`), `tracking.md` (`unmigrated`) and `roadmap.md` (`deadLink`). A rule whose check quotes it
+  stays, and the test of §57.3 fails if it goes.
+- **The template's placeholders and everything else in its notes**: FP-5 and §57.4 lean on them, and
+  `/feature-plan`, which reads them, runs no gate.
+- **The role file and both agent prompts**, but for CX-17 and CX-18: a subagent has nothing else.
+
+**Measured**, `--since 81fcf35`: `context/` 1,066 → 1,048 instructions, `stubs/` 436 → 410 and the agent
+prompts 142 → 139, 47 in all and 4,740 bytes. The always-loaded pair is unchanged. Six byte limits fell by
+relock, and `our-templates` fell 475,648 → 471,040. No run was needed.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
+installed stubs carry the cuts.
+
+### 57.7 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten

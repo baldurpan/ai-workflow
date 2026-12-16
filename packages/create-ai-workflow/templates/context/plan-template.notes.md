@@ -30,14 +30,6 @@ acceptable response; silence is not.
 `Depends on` value (`—` for none): the phase-selection rule *is* "lowest-numbered phase that is not `done`
 and whose `Depends on` are all `done`", so a missing column silently degrades it.
 
-**The Note is one line, and it is the one column with no visible bound.** Everything else in the row is a
-number, a word from a fixed set or a short list; the Note is prose in a table cell that nothing wraps, so
-it grows until a reader cannot find the Status beside it. Keep it to what a later session needs in order
-to understand or resume that Status — what is underway, what remains, what is blocking, the sha where the
-phase is `done`. The measurements, the test counts, the gate output and the account of how the phase went
-belong in the commit message that carries the row or in the run's report, both of which are read by
-someone who went looking for them.
-
 **§6.2 The phases** — one sub-section per ledger row. **The `Files:` line is required, not advisory.** It
 is what turns `/feature-status`'s reconciliation from a judgement call into a check: without it, "does the
 repo match the ledger" has no answer. A phase is a **commit-sized unit of work with a checkable outcome**,
@@ -113,9 +105,3 @@ a phase settles is answered in place, by that phase. Nothing here is archived un
   judgement call. §4 and §5 usually arrive as open questions.
 - **Cite by §-number, not by line number.** Source comments cite plan sections; line numbers rot on the
   first edit, and a §-number survives the move into `archive/`.
-- **Never mark a phase `done` in a plan that has not been executed.** Every phase in a new plan is
-  `not started`.
-- **A plan has a size budget**, in *How much a plan may hold* in [`tracking.md`](tracking.md). It is
-  measured before the plan is written, with room held back for the ledger rows still to come. A plan over
-  the line is split along phase boundaries, never trimmed to fit: trimming discards the research the plan
-  exists to hold, and a trimmed plan reads exactly like one that was small enough.

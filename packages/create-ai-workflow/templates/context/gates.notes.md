@@ -47,10 +47,9 @@ had written minutes earlier went out as a bug, and the feature merged carrying i
 month's bugs said *on branch …, not yet on main* in 80 of 253 first lines, and each became a pull request of
 its own after the feature merged: one loopback's work, paid for at the price of a whole run.
 
-**Why an old defect blocks only when the fix is small, and never holds the phase.** A defect that was
-already there, in a file the phase changes, is cheapest to fix while the phase has it open. But a
-pre-existing defect must not stop the phase at the loop cap. A fix that grows was never the phase's, and it
-goes back to being judged by kind.
+**Why an old defect blocks only when the fix is small, and never holds the phase.** A defect that was already
+there, in a file the phase changes, is cheapest to fix while the phase has it open. A fix that grows was never
+the phase's, and it goes back to being judged by kind.
 
 ### A bug is not a backlog entry
 

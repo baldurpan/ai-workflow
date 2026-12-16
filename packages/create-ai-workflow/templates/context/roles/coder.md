@@ -35,8 +35,6 @@ Two gates, in order:
 Before you declare a task done, walk through both: *will verification pass?* — fix anything you can already
 see will fail. *What will the reviewer flag?* — fix the obvious ones.
 
-**Neither gate asks where an expected value came from**, which is the next section.
-
 ## Decide the expected value before the code runs
 
 Per *An expected value has a source, and it is never the code under test* in

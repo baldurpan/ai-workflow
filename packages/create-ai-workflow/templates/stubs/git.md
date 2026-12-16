@@ -108,14 +108,5 @@ is that a person chose, not that they were told afterwards.
 
 ## The rules that hold either way
 
-- **The ledger row lands with the work.** Whoever makes the commit, the row and the code it describes are
-  one change. A row updated separately is a row that disagrees with the repository in between.
-- **`done` is a verdict about the gates, not about git.** A phase is `done` when its scope landed and both
-  gates passed. Where the user commits, a `done` row whose change is still in the working tree is the
-  normal end state — not a discrepancy, and nothing stops on it.
 - **A push is not a gate.** Both gates pass before anything leaves the machine, under every answer above.
   Opening a pull request is not a way to find out whether the work is good.
-- **If this file is missing, the answer is the first one in every section.** An install from before this
-  file existed has no policy written down: treat it as *the user commits*, in *the main working tree*, with
-  *neither* a push nor a pull request, no label on one, and leave the tree unstaged — say so once, and name
-  `/onboard`.

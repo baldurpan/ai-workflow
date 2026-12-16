@@ -920,7 +920,8 @@ describe('the ledger row opens before the work', () => {
 
   it('the phase-status rules name the entry-write, not only the reads', () => {
     assert.match(readTemplate('context/workflow.md'), /written twice/);
-    assert.match(readTemplate('context/plan-template.md'), /goes to `in progress` when work/);
+    // §57.6: CX-13 — the template's restatement went; the always-loaded copy is the one every run reads.
+    assert.match(readTemplate('context/workflow.md').replace(/\s+/g, ' '), /opens to `in progress` when the work starts/);
   });
 });
 
@@ -2588,7 +2589,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('landing a change is not shipping it, in every file that finishes work', () => {
     // The failure this closes is a report, not a file: an agent that lands a phase or retires a feature
     // says the thing is live, because nothing told it that a merge and a deploy are different events.
-    assert.match(flat(stub), /Landing a change is not shipping it/i, 'the rule is in the answer');
+    // §57.6: CX-8 — the stub's copy went; the standing rule below is read by every command that finishes work.
     assert.match(
       flat(readTemplate('context/workflow.md')),
       /Landing a change is not shipping it, and that holds for a deployed app as much as a published package/i,

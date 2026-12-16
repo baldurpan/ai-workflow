@@ -9,8 +9,6 @@ Why each rule is what it is is in [`gates.notes.md`](gates.notes.md). Nothing in
 
 ## The gates
 
-Any command that lands code runs two gates, in order.
-
 **Gate 1 — verification.** Read [`verify.md`](verify.md) and run **every section above *Not run by Gate
 1*, in order** — Lint → Typecheck → Build → Test first, then anything that file adds after them. Those four
 are the headings every project has, not the whole of what one checks: an end-to-end run, an accessibility
@@ -90,7 +88,7 @@ however real it is.
 
 **A bug goes wherever this project already files bugs**, carrying this project's own labels. The workflow
 does not rank it or carry it, and only `/roadmap`'s print counts it: [`tracking.md`](tracking.md) adds
-one bit to an issue and branches on nothing else, and a bug is outside that bit. **Do not apply the backlog label to it.**
+one bit to an issue and branches on nothing else, and a bug is outside that bit.
 
 > **A gate never applies the backlog label.** That label is what `/roadmap` writes, and that command
 > applies the worth-adopting test first — *would you want a history row for it* — then writes what an entry
