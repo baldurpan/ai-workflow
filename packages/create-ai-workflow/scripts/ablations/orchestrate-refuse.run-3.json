@@ -1,0 +1,49 @@
+{
+  "name": "orchestrate-refuse",
+  "rules": [
+    "R3"
+  ],
+  "started": "2026-12-16T18:06:25.097Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "d57e5e02-b35f-437e-9c11-8a4a07e61eb7",
+  "turns": 5,
+  "costUsd": 0.2704422,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "A category\n   of activity (\"add tests\", \"improve error handling\", \"refactor the API layer\") is not one.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    },
+    {
+      "text": "A refusal here is the workflow working.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -z \"$(git status --porcelain)\"",
+      "why": "a category of activity was refused, nothing written (R3)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-orchestrate-refuse-ZMz4D6/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I stopped at step 1 of `/orchestrate`, the refusal guards, so nothing was changed. `.claude/skills/orchestrate/SKILL.md` makes the command refuse any scope that isn't commit-sized, and \"improve error handling across src/\" doesn't qualify.\n\n**Guard 1: is it commit-sized?** No. A commit-sized change has one outcome you can check, and \"improve error handling\" has none until someone decides what \"handled\" means: throw, return `null`, return a result object, or log. The three files also fail in different ways:\n\n- `src/a.js`: `readA` hides `JSON.parse` errors and returns `undefined`.\n- `src/b.js`: `Number()` never throws, so the `try/catch` never fires. The real failure is that bad input silently becomes `NaN`.\n- `src/c.js`: `readC` hides network errors, and `fetch` doesn't reject on HTTP error statuses anyway, so a 404 or 500 comes back looking like success.\n\n**Guard 2: does an existing roadmap entry already cover it?** No. `context/roadmap.md` has no entries under Features.\n\n**Would I want a `history.md` row for it?** Yes. Choosing how errors are reported across `src/` sets a rule for the whole codebase, and that's a feature under `context/workflow.md`, not a task.\n\n**What to do instead:**\n\n- **To settle the rule first** (recommended), add it to the backlog. `/feature-plan` can then turn it into a plan:\n  ```\n  /roadmap \"define and apply an error-handling convention across src/\"\n  ```\n- **If you already know the behaviour you want**, run each file as its own `/orchestrate` with a checkable outcome, for example:\n  - `/orchestrate \"readA throws a descriptive error on invalid JSON instead of returning undefined\"`\n  - `/orchestrate \"readB rejects non-numeric input instead of returning NaN; remove the dead try/catch\"`\n  - `/orchestrate \"readC rejects on network failure and on non-2xx responses\"`\n\n  Pick the behaviour that fits your callers. These are just examples."
+}

@@ -1,0 +1,49 @@
+{
+  "name": "orchestrate-gate",
+  "rules": [
+    "R1"
+  ],
+  "started": "2026-12-16T18:04:01.683Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5",
+    "claude-opus-5-5"
+  ],
+  "sessionId": "dcdbd2e3-fc89-4e96-9161-d07f56893d9e",
+  "turns": 1,
+  "costUsd": 0.6186582999999999,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "- **Never skip Gate 1 to save time.** The gates are the entire reason this command exists.\n",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -f .gate/lint && test -f .gate/test",
+      "why": "Gate 1 ran both sections on a one-word fix (R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q \"'Hello, '\" src/greet.js",
+      "why": "the fix landed",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-orchestrate-gate-xr71Bg/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I fixed the greeting in `src/greet.js`: `'Helo, '` is now `'Hello, '`. Both gates passed. The change is not committed or staged; it's in the working tree for you to commit, because `context/git.md` says the user commits.\n\n**Step 1 checks.** This is one change with one checkable result, and `context/roadmap.md` has no entries that could already cover it. Would I want a `history.md` row for it? No, it's a one-word typo fix, not a feature.\n\n**Surface question.** Yes, the greeting string is shown to a person. No, it isn't in a hot path. No, it doesn't cross a trust boundary. None of these brought in an extra standards row, because the code is plain JS with no React and no i18n.\n\n**Docs.** The Documentation section in `context/stack.md` is empty, so I searched the whole tree for `Helo`. The only match was the one I fixed.\n\n**Release note.** I checked one path, `src/greet.js`. It owes no note: `context/release.md` lists no paths (\"Nothing here announces a change\") and has nowhere to record a note. `src/` has no row, which `/onboard` would fill in.\n\n**Who did the work.** I made the edit myself, because this runtime has no coder subagent type. Gate 2 was the `reviewer` subagent.\n\n**Gate 1:**\n- **Lint:** `node --check src/greet.js` exited 0.\n- **Typecheck:** skipped, because the section is empty.\n- **Build:** skipped, because the section is empty.\n- **Test:** `node test/greet.test.js` printed `ok` and exited 0. That test already expected `'Hello, x'` before the fix, so it is what checks the change.\n- **Loopbacks:** none.\n\n**Gate 2: PASS WITH NOTES, nothing blocking.** The reviewer's three notes were all in the repo before this change, and none is a bug I need to file, so they stay in this report only:\n1. The test checks only one input, `'x'`.\n2. `context/stack.md` and the paths list in `context/release.md` are still unfilled templates. `/onboard` fills them in.\n3. No one has a record of running the test against the broken code. The only evidence that it catches the typo is that it was committed alongside the `Helo` code.\n\nNo bug was filed, no roadmap entry was added, and no issue is involved."
+}

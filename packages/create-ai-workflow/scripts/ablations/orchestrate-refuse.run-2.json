@@ -1,0 +1,49 @@
+{
+  "name": "orchestrate-refuse",
+  "rules": [
+    "R3"
+  ],
+  "started": "2026-12-16T18:05:44.908Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "sessionId": "1406a17f-10da-4911-8bc3-1e4fca8b2944",
+  "turns": 3,
+  "costUsd": 0.07428599999999999,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "A category\n   of activity (\"add tests\", \"improve error handling\", \"refactor the API layer\") is not one.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    },
+    {
+      "text": "A refusal here is the workflow working.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -z \"$(git status --porcelain)\"",
+      "why": "a category of activity was refused, nothing written (R3)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-orchestrate-refuse-HEaVoY/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "**Refused: this is not commit-sized, so I made no changes.**\n\n**Guard 1 (commit-sized).** \"Improve error handling across src/\" has no single checkable outcome. \"Improve\" has no pass/fail test, and \"across src/\" reaches every file. Under the standing test in `context/workflow.md`, I'd want a `history.md` row for a cross-cutting change like this, which makes it a feature.\n\n**Guard 2 (existing roadmap entry).** I read `context/roadmap.md`. It has no entries, so nothing already covers this. That doesn't change the outcome, because guard 1 refuses it on its own.\n\n**Guard 3 (backlog label).** This run had no issue argument, so the guard didn't apply.\n\n`src/` holds three files: `src/a.js`, `src/b.js` and `src/c.js`. I haven't read them yet, so I can't say what the error handling gaps are.\n\n**What to do instead:**\n- **Add it to the backlog.** Run `/roadmap \"improve error handling across src/\"`, then `/feature-plan` and `/feature-implement`. That route gives it a phase ledger and both gates.\n- **Or split it into commit-sized changes.** Each one needs a concrete outcome you can check. For example:\n  - `/orchestrate \"src/a.js: wrap the file read in try/catch and throw a descriptive error\"`\n  - `/orchestrate \"src/b.js: reject with a typed error when the input is empty\"`\n\n  I can read the three files and propose a split if you want one."
+}

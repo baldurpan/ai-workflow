@@ -30,6 +30,11 @@
  * changed with `git status` and `git log`. The record — the model id the session reports, its session id,
  * its cost and the result of every expectation — is printed and written to `<out>/<name>.json`. The
  * repository is left in place for reading.
+ *
+ * **Start the task with words, not with a slash command.** On Claude Code 2.1.348 a task that began with
+ * `/orchestrate` or `/feature-implement` ran wholly on `claude-sonnet-5-5` whatever `--model` asked for, and
+ * the same task behind *Please run this:* ran on the model asked for. A session that never used the
+ * requested model is not a pass, whatever its expectations say (§57.4).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -210,7 +215,11 @@ function main(argv: string[]): void {
     sessionError: result.is_error ?? false,
     removed: removals,
     expectations,
-    passed: !(result.is_error ?? false) && expectations.every((e) => e.passed),
+    ranOnRequestedModel: Object.keys(result.modelUsage ?? {}).includes(model),
+    passed:
+      !(result.is_error ?? false) &&
+      Object.keys(result.modelUsage ?? {}).includes(model) &&
+      expectations.every((e) => e.passed),
     repository: repo,
     isolation: 'user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load',
     result: result.result ?? null,

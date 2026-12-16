@@ -647,7 +647,7 @@ describe('a plan has a size budget, and overflow is a scope signal', () => {
     // which is why that answer needed the check stated rather than inherited.
     assert.match(plan, /Do this before the write, not after one fails/i, 'the check precedes the write');
     assert.match(plan, /does it fit with room for the rows still to be written/i, 'the reserve is the point');
-    assert.match(plan, /Say the measurement in the report either way/i, 'a silent check is not trusted');
+    assert.match(plan, /say the number in the report/i, 'a silent check is not trusted');
     assert.match(
       flat(skillMain('feature-plan')),
       /it is measured under both tracking answers/i,
@@ -943,7 +943,8 @@ describe('--all runs the phases without crossing a tier', () => {
     assert.match(all, /go back to step 3/i, 'the loop says where it re-enters');
     // Activation, the branch or worktree and the marker are once per feature. Re-running step 2 would put
     // a second approval checkpoint and a second branch decision inside a loop that already has consent.
-    assert.match(all, /Step 2 does not run again/i);
+    // §57: all.md's own copy went; the body's step 2 says an active feature skips it, on every path.
+    assert.match(flat(body), /A feature that is already `active` skips this step/);
   });
 
   it('every condition that ends a single run ends the loop', () => {
@@ -1011,7 +1012,6 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     for (const { rel, text } of ourTemplates()) {
       assert.doesNotMatch(text, /--parallel\b/, `${rel} types a flag for it`);
     }
-    assert.match(parallel, /There is no flag/i, 'the contract says so');
     assert.match(flat(skill), /No flag asks for this and none turns it on/i, 'and so does the step that decides');
   });
 
@@ -1084,7 +1084,6 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
       'the gates do not move into the scratch trees',
     );
     assert.match(parallel, /Nothing runs the verification stack in two trees at once/);
-    assert.match(parallel, /two loops per gate, per phase/, 'the loopback cap is unchanged');
   });
 
   it('nothing refuses — every line falls back to one phase at a time, once, with its reason', () => {
@@ -1452,8 +1451,8 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // would authorise every later invocation, which is the opposite of asking by name.
     assert.match(pr, /the permission, not a new `git\.md` answer/i);
     assert.match(pr, /in this session in plain words/i, 'it names the source it rests on');
-    assert.match(pr, /What it authorises is \*\*this invocation\*\*/, 'and the scope of what it bought');
-    assert.match(pr, /nothing here is written into `git\.md`/i, 'no answer file is edited');
+    // §57: pr.md's restatement of the scope went; workflow.md, always loaded, is its one home.
+    assert.match(flat(readTemplate('context/workflow.md')), /without changing a single answer in \[`git\.md`\]\(git\.md\) for the next one/, 'and the scope of what it bought');
   });
 
   it('it cannot invent a branch, and never a worktree', () => {
@@ -1487,7 +1486,6 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     assert.match(pr, /Not on green CI/i, 'the green-CI reading is named and refused');
     assert.match(pr, /review and merge are yours/i, "and git.md's line is quoted");
     assert.match(pr, /does not delete a branch or enable the forge's own auto-merge/i);
-    assert.match(flat(body), /Nothing merges, and nothing waits for CI/, 'the Rules list carries it too');
   });
 
   it('staying alive and watching a check run were one sentence, and only one of them survived', () => {
@@ -1495,14 +1493,14 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // watching a check run" — four refusals in three clauses, and *stay alive* is now what step 8 does.
     // One assertion each, so the two that still hold cannot be deleted along with the one that did not.
     assert.match(pr, /It stays alive for a review and for nothing else/i, 'the half that changed');
-    assert.match(pr, /\*\*It does not wait for a check run\*\*/, 'the half that did not');
-    assert.match(pr, /reads threads, never statuses/i, 'and the line that separates them');
+    // §57: pr.md's copy and the Rules line went; review.md, read wherever a pull request exists, holds it.
+    const review = flat(readTemplate('skills/orchestrate/review.md'));
+    assert.match(review, /\*\*A check run is not one:\*\* `--pr` neither waits for one nor reads one/, 'the half that did not');
     assert.match(
-      pr,
+      review,
       /what \*required\* means is a forge fact no skill may decide/i,
       "§18.4's fourth count is why — a skill cannot hold the required-check list",
     );
-    assert.match(flat(body), /a check run is not a comment/i, 'the Rules list carries the distinction');
   });
 
   it('the release-note ask survives the flag', () => {
@@ -1562,7 +1560,7 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
     assert.ok(exists(path.join(templatesDir, 'skills', 'orchestrate', 'review.md')));
     assert.match(main, /\[`review\.md`\]\(review\.md\)/, 'the skill links it the way parallel.md is linked');
     assert.match(main, /## 8\. `--pr` — answer the review/, 'and it is a step, not a footnote');
-    assert.match(main, /\*\*Without the flag there is no step 8\.\*\*/, 'plain /orchestrate never reaches it');
+    assert.match(main, /Without the flag this invocation is over at step 6/, 'plain /orchestrate never reaches it');
     assert.match(loop, /Read this where step 7 of \[`SKILL\.md`\]\(SKILL\.md\) opened a pull request/);
   });
 
@@ -1601,11 +1599,8 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
     assert.match(loop, /two loops per gate/, 'and the existing cap is reused rather than restated');
     assert.match(loop, /A round whose gates do not come back clean pushes nothing/i);
     assert.match(loop, /release-note ask is part of it/i, '§18.6 — the flag suppresses no question');
-    assert.match(
-      loop,
-      /Force-pushing and pushing the default branch are asked for by name every time/i,
-      'a second push is still a push',
-    );
+    // §57: the force-push line went; workflow.md's *never standing policy* is always loaded.
+    assert.match(loop, /the same branch, a fast-forward or nothing/i, 'a second push is still a push');
   });
 
   it('it resolves only what landed, which is the asymmetry that keeps the reviewer in charge', () => {
@@ -2392,9 +2387,11 @@ describe('what a change announces is an answer, not an assumption', () => {
     // verify.md's "a missing entry is skipped, never faked" generalised to a file whose entries are paths.
     // Writing a note invents policy for a path nobody answered for; refusing blocks ordinary work over a
     // gap in a configuration file.
-    for (const name of LANDS_SHIPPABLE) {
+    // §57: /orchestrate's copy went; workflow.md, always loaded, says it beside the sentence about that command.
+    for (const name of LANDS_SHIPPABLE.filter((n) => n !== 'orchestrate')) {
       assert.match(flat(skillBody(name)), /does not cover is named/i, `${name} reports the gap`);
     }
+    assert.match(flat(readTemplate('context/workflow.md')), /A path that file does not cover is reported, never guessed at/);
     assert.match(flat(answer), /named in the report, given no note, and left alone/i);
   });
 
@@ -2918,7 +2915,8 @@ describe('a defect the gate found has one home, and it is the ledger', () => {
     // The old rule wrote the finding before the loopback for this reason; the ledger row inherits it.
     const implement = flat(skillBody('feature-implement'));
     assert.match(implement, /before you escalate/i);
-    assert.match(implement, /Escalating is not a substitute for recording/i, 'the principle survives');
+    // §57: loopback.md's copy went; gates.md, read before either gate runs, holds the principle.
+    assert.match(flat(readTemplate('context/gates.md')), /Escalating is not a substitute for recording/i, 'the principle survives');
     assert.match(flat(workflow), /the row is written before the hand-back/i);
   });
 
@@ -4104,7 +4102,7 @@ describe('a branch loads only where it applies', () => {
     ['feature-implement', 'activate.md', /A feature that is already `active` skips this step\.\*\* Where the feature step 1 resolved is not `active` — chosen from the ranking or named — read \[`activate\.md`\]/, 'Never improvise the command'],
     ['feature-implement', 'release-note.md', /\*\*Per phase\*\* → the note is part of this phase's scope\. Read \[`release-note\.md`\]/, 'Name no release tool'],
     ['feature-implement', 'observations.md', /Where the review raised one, read \[`observations\.md`\]/, 'Do not brief the next phase on either one'],
-    ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'Escalating is not a substitute for recording'],
+    ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'A test-only fix never reaches the cap either'],
     ['feature-implement', 'all.md', /With it, read \[`all\.md`\]/, 'Never widen the flag to cover what it does not'],
     ['feature-plan', 'rank.md', /\*\*With no argument:\*\* read \[`rank\.md`\]/, 'Offer the top four'],
     ['feature-plan', 'replan.md', /has a plan: read \[`replan\.md`\]/, 'warn first, and get an answer before writing'],

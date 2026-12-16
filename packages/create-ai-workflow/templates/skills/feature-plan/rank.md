@@ -1,7 +1,6 @@
 # /feature-plan — choosing the entry when none was named
 
-Read this from step 1 of [`SKILL.md`](SKILL.md), and only where the command was typed with no argument. A
-named entry is taken as it is, and nothing here applies.
+Read this from step 1 of [`SKILL.md`](SKILL.md), and only where the command was typed with no argument.
 
 ## Rank, then ask
 

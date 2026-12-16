@@ -12,7 +12,7 @@
       ]
     },
     "our-templates": {
-      "limit": 486400,
+      "limit": 479744,
       "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over; §57 — Gate 1 runs this tool's own check, one paragraph in gates.md"
     }
   },
@@ -104,7 +104,7 @@
       "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/push.md": {
-      "limit": 2560,
+      "limit": 2048,
       "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/release-flag.md": {
@@ -112,7 +112,7 @@
       "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-close/SKILL.md": {
-      "limit": 14336,
+      "limit": 13312,
       "why": "§45, §51, §54 — how often a note's level is confirmed is a release.md answer; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-close/tracker.md": {
@@ -124,7 +124,7 @@
       "why": "§52 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/all.md": {
-      "limit": 4096,
+      "limit": 3584,
       "why": "§52 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/loopback.md": {
@@ -140,7 +140,7 @@
       "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/parallel.md": {
-      "limit": 17920,
+      "limit": 17408,
       "why": "§26.22, §54 — the tree moves into the working tree, with the keep rule and the holes; the shared-path rules are a branch of their own"
     },
     "skills/feature-implement/release-note.md": {
@@ -148,7 +148,7 @@
       "why": "§52 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-implement/SKILL.md": {
-      "limit": 17408,
+      "limit": 16384,
       "why": "§44, §51, §52 — Gate 1 leaves a record, and the push checks it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-implement/tracker.md": {
@@ -176,7 +176,7 @@
       "why": "§52 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-plan/SKILL.md": {
-      "limit": 16896,
+      "limit": 15872,
       "why": "§47, §48, §49, §50, §52 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a hook keeps its writes in context/; the body under 150 instructions, its branches in files beside it"
     },
     "skills/feature-plan/split.md": {
@@ -184,11 +184,11 @@
       "why": "§24.5 — locked at its size when the budget was written"
     },
     "skills/feature-plan/tracker.md": {
-      "limit": 10752,
+      "limit": 10240,
       "why": "§40 — the plan is written where tracking.md puts it"
     },
     "skills/feature-plan/worktree.md": {
-      "limit": 1536,
+      "limit": 1024,
       "why": "§52 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/feature-status/SKILL.md": {
@@ -232,7 +232,7 @@
       "why": "§45, §54 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, steps 2 to 9 in files beside it"
     },
     "skills/orchestrate/pr.md": {
-      "limit": 5120,
+      "limit": 4608,
       "why": "§54 — a branch of its skill, moved out of the body so it loads only where it applies"
     },
     "skills/orchestrate/review.md": {
@@ -240,7 +240,7 @@
       "why": "§29 — the wait, the label going back on, and standing; §55 — each thread fixed leaves a Loopback line the close counts"
     },
     "skills/orchestrate/SKILL.md": {
-      "limit": 17920,
+      "limit": 16896,
       "why": "§45, §54 — how often a note's level is confirmed is a release.md answer; the body under 150 instructions, step 7's flag in a file beside it"
     },
     "skills/prototype/SKILL.md": {

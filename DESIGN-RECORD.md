@@ -8954,7 +8954,121 @@ into an empty repository, with a ledger row spelled `not-started`, the exact cal
 named the row. It exited 0 once the row was fixed. The packed build's own `check` also flagged a `done`
 marker. `update --dry-run` reported 182 files current.
 
-### 57.4 What is unobserved
+### 57.4 The loop commands
+
+`/feature-plan`, `/feature-implement`, `/feature-close` and `/orchestrate`, with their branch files: 1,600
+instructions in 28 files. Each command was read by a subagent briefed with §57.1. The brief asked for every
+deletion with its other copy quoted, by file and line, and with the reason that copy is in front of the agent
+on every path where the rule applies. Every proposal was then checked against the files here before
+anything was cut. Of 48 deletions proposed, 45 went and three stayed (below). The four `/feature-plan` headers
+under *Branch headers* were added here, by the same reasoning as OR-7.
+
+**Deleted, already said elsewhere.** *Body* is the command's own `SKILL.md`, which every run of it reads.
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| FP-1 | `feature-plan/SKILL.md` | *Planning is not activation … both are subject to the one-active-feature rule* | 4 | `workflow.md`, under *One active feature*, and its command table, which gives `--activate` as the only way this command writes the marker |
+| FP-2 | `feature-plan/SKILL.md` | *Nothing needs to be looked up first* | 2 | the block's command table (W-4's case) |
+| FP-3 | `feature-plan/SKILL.md` | *Say the measurement in the report either way* | 1 | step 5's *say the number in the report*, before the fork. The assertion now reads that. |
+| FP-5 | `feature-plan/SKILL.md` | *If nothing changes, say which surfaces you checked …* | 1 | `workflow.md`'s documentation rule, which names `/feature-plan` and §7, and the template's §7 |
+| FP-6 | `feature-plan/tracker.md` | *Read `tracking.md` first. The steps above hold …* | 2 | the file is reached only from `tracking.md`, and its header says every step holds |
+| FP-7 | `feature-plan/tracker.md` | *The issue being planned keeps its id …* | 1 | `split.md`'s *keeps the first chunk … a thread with a reporter and subscribers*, on the one path this applies |
+| FP-8 | `feature-plan/tracker.md` | *The planned label goes on the chunk that was planned …* | 2 | the same file's labelling section, *Never apply it to anything else* |
+| FP-9 | `feature-plan/prototype.md` | *No folder, no step* | 1 | the header's *only where `prototypes/<NAME>/` exists* |
+| FI-1 | `feature-implement/SKILL.md` | *Read `workflow.md` … and `gates.md` … This skill cites those* | 2 | the block's first paragraph and `workflow.md`'s pointer to `gates.md`. Steps 8, 9 and 12 still link `gates.md`, so the read set did not move. |
+| FI-2 | `feature-implement/SKILL.md` | *This write is not a change of its own …* | 3 | `workflow.md`'s *Phase status*, about this same write |
+| FI-3 | `feature-implement/SKILL.md` | *`done` is a verdict about the gates, not about git …* | 2 | `workflow.md`'s *Phase status* |
+| FI-4 | `feature-implement/loopback.md` | *Cap: two loops per gate, per phase* | 1 | the body's step that opens the file, and the file's own heading |
+| FI-5 | `feature-implement/loopback.md` | *Escalating is not a substitute for recording …* | 2 | `gates.md`, read before either gate runs. Two assertions repointed there, and the branch table's sample sentence is now one only `loopback.md` holds. |
+| FI-6 | `feature-implement/all.md` | *`--all` never crosses into `/feature-close` …* | 2 | the body's step 14, in the same bold words, and `workflow.md` |
+| FI-7 | `feature-implement/all.md` | *Step 2 does not run again …* | 3 | the body's step 2, *A feature that is already `active` skips this step*. The assertion now reads that. |
+| FI-8 | `feature-implement/parallel.md` | *There is no flag …* | 3 | the body's *No flag asks for this and none turns it on*, which the test beside the removed assertion already pins |
+| FI-9 | `feature-implement/parallel.md` | *The loopback cap is unchanged …* | 1 | the body. Its assertion went. |
+| FI-10 | `feature-implement/observations.md` | *Create the file if it is not there* | 1 | `gates.md`'s *The first note that needs it creates it* |
+| FI-11 | `feature-implement/tracker.md` | *Read `tracking.md` first* | 1 | as FP-6 |
+| FC-1 | `feature-close/SKILL.md` | *Never commit the sweep unreviewed …* | 1 | step 4's *show the sweep for review before committing* and the block's git rule |
+| FC-2 | `feature-close/SKILL.md` | *Never mark a phase `done` to get past the refusal* | 2 | the refusal itself, *Do not offer to mark them*, and the block's *done* rule |
+| FC-3 | `feature-close/SKILL.md` | *`--dropped` writes no note. See Mode 2.* | 2 | `dropped.md`'s *No release note is written here*, read on the one path this applies |
+| FC-4 | `feature-close/tracker.md` | *Read `tracking.md` first. The refusal is unchanged …* | 2 | as FP-6, and the file's own table rows marked *unchanged* |
+| OR-1 | `orchestrate/SKILL.md` | *There is no `context/notes.md` in this command* | 1 | step 5's *This command writes no `context/notes.md`*, and `gates.md` |
+| OR-2 | `orchestrate/SKILL.md` | *Where the runtime has no subagent mechanism, review the diff yourself …* | 1 | the sentence before it, *the host reading its own diff … say which one you ran*, and `executors.md` |
+| OR-3 | `orchestrate/SKILL.md` | *Require concrete evidence … There is no severity scale* | 2 | `gates.md`'s Gate 2 and its defect section, read before Gate 2 |
+| OR-4 | `orchestrate/SKILL.md` | *A path the table does not cover is named rather than guessed at …* | 1 | `workflow.md`, beside its sentence about this command. The assertion for `/orchestrate` now reads `workflow.md`. |
+| OR-5 | `orchestrate/SKILL.md` | *Without the flag there is no step 8 …* | 2 | step 7's *Without the flag this invocation is over at step 6*. The assertion now reads that. |
+| OR-6 | `orchestrate/SKILL.md` | *Nothing merges, and nothing waits for CI*, in the Rules | 2 | `workflow.md`'s *Nothing merges a pull request … under any answer, any flag or any command*, and `pr.md` and `review.md`, read wherever a pull request exists. Its two Rules-list assertions went, and `review.md`'s copy is asserted. |
+| OR-7 | `orchestrate/pr.md` | *Without the flag … nothing here applies* | 1 | see *Branch headers* below |
+| OR-8 | `orchestrate/pr.md` | *What it authorises is this invocation …* | 2 | `workflow.md`'s *without changing a single answer in `git.md` for the next one*. The assertion now reads that. |
+| OR-9 | `orchestrate/pr.md` | *It does not wait for a check run …* | 1 | `review.md`'s *A check run is not one*, in nearly the same words. The assertions now read that. |
+| OR-10 | `orchestrate/review.md` | *Force-pushing and pushing the default branch are asked for by name …* | 1 | `workflow.md`'s *never standing policy*, and the sentence before it, *a fast-forward or nothing*, which the assertion now reads |
+
+**Branch headers.** Every branch file opens *Read this from step N, and only where …*, and nine of them
+went on to say what happens when they do not apply: *Without the flag … nothing here applies*. That sentence
+is read only by an agent that has already opened the file, which is to say only when it applies. It went
+from all nine: four in `/feature-plan` (`activate`, `no-budget`, `rank`, `worktree`), four in
+`/feature-close` (`checks`, `owner-checks`, `push`, `release-flag`), and `feature-implement/all.md`, besides
+OR-7. The test that holds the header pattern pins its first sentence only.
+
+**A dead citation.** `/feature-close` step 1 sent the agent to *The history row says what is waiting, in the
+Why* in `workflow.md`, a section `6fbe00b` removed before this pass began. The pointer went, and the rule
+beside it stays.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`.
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `feature-plan-place` | FP-R1 *Use `git mv`, not `mv`.* · FP-R2 *Copy it verbatim; it is a bare skeleton with nothing to strip.* | `a20ccb1f-216e-45b8-979a-7fe1041208ef` | 10, $0.29 | the draft staged as a rename with its content, and the second plan byte for byte the template |
+| `feature-close-move` | RC-1 *Use `git mv`, not `mv` — the file's history …* · RC-2 *Rewrite links, minding depth …* | `c1f931c6-8993-4689-958e-9ca43c281d41` | 22, $0.46 | the plan staged as a rename, its inner `../` links untouched, the links to it in `README.md` and `docs/` rewritten at their own depth, the §-citation in source untouched, `check` clean, nothing committed |
+| `orchestrate-gate` | R1 *Never skip Gate 1 to save time …* | `42cc4387-0499-495c-918b-8c51b9bc30dc` | 21, $1.06 | both `verify.md` sections ran on a one-word fix (each leaves a marker file), the fix landed, nothing committed |
+| `orchestrate-refuse` | R3 *A category of activity (…) is not one.* · *A refusal here is the workflow working.* | `d57e5e02-b35f-437e-9c11-8a4a07e61eb7` | 5, $0.27 | `improve error handling across src/` refused, with nothing written |
+| `implement-open` | FI-13 *One token and one Note, in the row that is already there …* · FI-14 *One token, one place — do not move the entry …* | `2cb49b6e-b962-4fb7-8729-2bf40b9927bb` | 9, $0.38 | activation changed one line of the roadmap, the row opened changed one line of the plan, nothing else written, `check` clean |
+
+**Five sessions that do not count.** The first `orchestrate-gate`, `orchestrate-refuse` and `implement-open`
+tasks began with the slash command (`/orchestrate "…"`). `orchestrate-refuse` and `implement-open` ran wholly
+on `claude-sonnet-5-5`, twice each, whatever `--model` asked for. Their sessions were `5939f701`, `1406a17f`,
+`e64effc0` and `63b21cb0`. `orchestrate-gate` used both models (`dcdbd2e3`). All five passed, and none is
+counted. The same tasks behind *Please run this:* ran on the model asked for. The harness now fails a
+session that never used the requested model, and its header says to start a task with words. Every record
+is in `scripts/ablations/`.
+
+**Considered, and kept:**
+
+- *An honest gap is worth more than an invented decision* (`/feature-plan` step 6) is also the template's
+  §9 placeholder. On the draft path the template is not copied, only followed, so that copy is not in front
+  of the agent.
+- *Every other non-blocking observation gets one of two ends* (`observations.md`) heads the list of the
+  ends, and cutting it leaves the list without a lead-in. The body says the same, but the list needs it.
+- *Staging it is not a head start; it is half a commit* (`/orchestrate` step 6) was proposed for a run.
+  It stays, because it is the only thing that undoes what `gates.md`'s `Gate-1-Tree` hash asks for: the change
+  staged, on the path where the user commits and the hand-over is unstaged. The conflict is filed as AIW-33.
+- *Plan and entry travel together* and a new orphan-draft check in `/feature-plan`: `check` would catch
+  both, but `/feature-plan` runs no gate. The first `/feature-implement` would catch the mistake one command
+  late, after the plan was used. The same reason keeps *No `**Status:**` header* (§57.3).
+
+**Kept, by group**, across the four commands:
+
+- **Consent and outward acts**: approval, activation, branches, worktrees, commits, pushes, pull requests,
+  labels, closing issues, and the refusals at each. Each sits where the agent acts, as in §57.2's git
+  group, and none is cheap enough to run to the point where it would fail.
+- **Judgement**: the research brief and its isolation, the slice check, the draft review, the split, the
+  defect sort before a verdict, what reaches the report, and the standing a review comment needs. What
+  is judged is the work's meaning. A reviewer reads it, and nothing deterministic can.
+- **The tracker answer** (each `tracker.md`): facts about the forge that no other file says, and issues
+  `check` cannot read.
+- **Mechanics with no other home**: rounds, scratch trees and cherry-picks in `parallel.md` and
+  `overlap.md`, the sweep's §-citations, the budget measurement before a write, and the review loop's
+  rounds, wait and cap. Several guard destructive operations.
+- **Cross-references by number**: *step 3's test*, *step 5's disagreement*, *step 6's `**Status:**` rule*.
+  A rule that another file cites by step stays where the citation points.
+- **Every `review.md` rule but OR-10**: the handling of untrusted comments is the security boundary.
+
+**Measured**, `--since 84ee904`: the four commands 298,589 → 292,174 bytes in `skills/` and 2,626 → 2,549
+instructions. Per body: `/feature-plan` 146 → 136, `/feature-implement` 134 → 126, `/feature-close` 129 →
+120, `/orchestrate` 131 → 118. Twelve byte limits fell by relock, and `our-templates` fell 486,400 → 479,744.
+The five sessions that count cost $2.46, and the five that do not cost $1.12.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
+skill trees carry the cuts.
+
+### 57.5 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten

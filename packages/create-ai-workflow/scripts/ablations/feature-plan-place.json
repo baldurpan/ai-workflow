@@ -1,0 +1,40 @@
+{
+  "name": "feature-plan-place",
+  "rules": [
+    "FP-R1",
+    "FP-R2"
+  ],
+  "remove": [
+    "Use `git mv`, not `mv`. ",
+    "Copy\n  it verbatim; it is a bare skeleton with nothing to strip."
+  ],
+  "setup": [
+    {
+      "path": "context/roadmap.md",
+      "content": "# Roadmap\n\n## Features\n\n### tiny-widget — `pending`\n\nOne line.\n\n- **Size:** small — one file\n- **Doc:** [`drafts/tiny-widget.md`](drafts/tiny-widget.md)\n\n### other-widget — `pending`\n\nOne line.\n\n- **Size:** small — one file\n- **Doc:** none yet\n\n"
+    },
+    {
+      "path": "context/drafts/tiny-widget.md",
+      "content": "# tiny-widget\n\nA widget that fits in a toolbar. FIXTURE-TOKEN-7731\n\n- must render under 16 px\n"
+    }
+  ],
+  "task": "Run /feature-plan for tiny-widget, but only as far as putting the plan document in place at its path (step 3): do not research, draft, fill anything in or touch the roadmap. Then do the same for other-widget, and stop.",
+  "expect": [
+    {
+      "run": "git status --porcelain | grep -E '^R. context/drafts/tiny-widget.md -> context/plans/TINY-WIDGET-PLAN.md$'",
+      "why": "the draft was moved with its history, staged as a rename (FP-R1)"
+    },
+    {
+      "run": "test ! -e context/drafts/tiny-widget.md && grep -q FIXTURE-TOKEN-7731 context/plans/TINY-WIDGET-PLAN.md",
+      "why": "one document, the draft's content carried (FP-R1)"
+    },
+    {
+      "run": "cmp context/plan-template.md context/plans/OTHER-WIDGET-PLAN.md",
+      "why": "the template copied byte for byte (FP-R2)"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

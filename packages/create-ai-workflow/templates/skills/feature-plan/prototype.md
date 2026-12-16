@@ -1,7 +1,7 @@
 # /feature-plan — a prototype for the entry
 
 Read this from step 4 of [`SKILL.md`](SKILL.md), and only where `prototypes/<NAME>/` exists at the
-repository root. **No folder, no step** — this is a conditional read, not a prerequisite.
+repository root.
 
 ## What goes in the draft's brief
 

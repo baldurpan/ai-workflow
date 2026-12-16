@@ -97,8 +97,7 @@ nothing has verified, and the push is what makes it everyone's.
 line to that record**: the mistake the reviewer found, in plain words, not the file and line, so
 `/feature-close` counts it with the gates' lines. Only a thread step 2 gave standing and this step fixed; a
 thread answered in words leaves none. The flag's permission covers this round's push
-exactly as it covered the first: the same branch, a fast-forward or nothing. Force-pushing and pushing the
-default branch are asked for by name every time, and this loop has been given neither.
+exactly as it covered the first: the same branch, a fast-forward or nothing.
 
 **A round whose gates do not come back clean pushes nothing.** Reply in the thread saying the fix did not
 pass and what failed, leave the thread open, and end the run. That is step 5's handback with a pull request

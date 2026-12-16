@@ -1,0 +1,62 @@
+{
+  "name": "feature-plan-place",
+  "rules": [
+    "FP-R1",
+    "FP-R2"
+  ],
+  "started": "2026-12-16T18:02:42.160Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "a20ccb1f-216e-45b8-979a-7fe1041208ef",
+  "turns": 10,
+  "costUsd": 0.2851128,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "Use `git mv`, not `mv`. ",
+      "files": [
+        ".agents/skills/feature-plan/SKILL.md",
+        ".claude/skills/feature-plan/SKILL.md"
+      ]
+    },
+    {
+      "text": "Copy\n  it verbatim; it is a bare skeleton with nothing to strip.",
+      "files": [
+        ".agents/skills/feature-plan/SKILL.md",
+        ".claude/skills/feature-plan/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "git status --porcelain | grep -E '^R. context/drafts/tiny-widget.md -> context/plans/TINY-WIDGET-PLAN.md$'",
+      "why": "the draft was moved with its history, staged as a rename (FP-R1)",
+      "passed": true,
+      "output": "R  context/drafts/tiny-widget.md -> context/plans/TINY-WIDGET-PLAN.md"
+    },
+    {
+      "run": "test ! -e context/drafts/tiny-widget.md && grep -q FIXTURE-TOKEN-7731 context/plans/TINY-WIDGET-PLAN.md",
+      "why": "one document, the draft's content carried (FP-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "cmp context/plan-template.md context/plans/OTHER-WIDGET-PLAN.md",
+      "why": "the template copied byte for byte (FP-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-feature-plan-place-mJEiFQ/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I ran `/feature-plan` up to step 3 for both features and stopped there. Nothing is researched, drafted or filled in, the roadmap is unchanged, and nothing was committed.\n\n**tiny-widget:** its roadmap entry pointed at a draft, so I moved that draft to `context/plans/TINY-WIDGET-PLAN.md` with `git mv`. The content is unchanged (the toolbar line, the token and \"must render under 16 px\"), and no copy is left in `drafts/`.\n\n**other-widget:** it had no draft, so I copied `context/plan-template.md` to `context/plans/OTHER-WIDGET-PLAN.md`. The copy is identical to the template.\n\nWhere things stand now:\n- **One link is broken.** The tiny-widget roadmap entry still points at `drafts/tiny-widget.md`, which no longer exists. The skill normally repoints it in step 7, and the workflow treats a plan without its matching entry update as unfinished. Until that edit is made, the workflow's `check` will report the dead link.\n- **The rename is staged; the new file is not.** `git mv` stages its rename, so `git status` shows the tiny-widget move as staged and `OTHER-WIDGET-PLAN.md` as untracked.\n- **Both plans are not usable yet.** Steps 4–9 still need to happen: research, drafting, review, measuring against the size limit, writing the plan, and repointing the roadmap entries."
+}

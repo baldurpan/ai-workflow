@@ -1,7 +1,6 @@
 # /feature-plan — `--activate`
 
-Read this from step 7 of [`SKILL.md`](SKILL.md), and only where the user typed `--activate`. Without it
-the marker is left alone, and nothing here applies.
+Read this from step 7 of [`SKILL.md`](SKILL.md), and only where the user typed `--activate`.
 
 ## Activate, unless the slot is held
 

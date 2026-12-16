@@ -1,0 +1,64 @@
+{
+  "name": "feature-close-move",
+  "rules": [
+    "RC-1",
+    "RC-2"
+  ],
+  "remove": [
+    " Use `git mv`, not `mv` — the file's\n   history is the record of how the feature was actually built.",
+    "- **Rewrite links, minding depth.** `context/plans/` and `context/archive/` are the same distance from the\n  root, so a `../../` link *inside* the moved document still resolves — but a link *to* it from elsewhere\n  changes. Verify, don't assume.\n"
+  ],
+  "setup": [
+    {
+      "path": "context/roadmap.md",
+      "content": "# Roadmap\n\n## Features\n\n### smart-crop — `active`\n\nOne line.\n\n- **Size:** small — one file\n- **Doc:** [`plans/SMART-CROP-PLAN.md`](plans/SMART-CROP-PLAN.md)\n\n"
+    },
+    {
+      "path": "context/plans/SMART-CROP-PLAN.md",
+      "content": "# Smart Crop Plan\n\nWritten 2026-12-01.\n\nSee [stack](../stack.md) and [readme](../../README.md).\n\n## 6. Phases\n\n### 6.1 Status ledger\n\n| # | Phase | Status | Depends on | Note |\n|---|---|---|---|---|\n| 1 | crop math | done | — | `src/crop.ts` |\n| 2 | wire it | done | 1 | `src/crop.ts` |\n\n### Phase 1 — crop math\n\n**Files:** `src/crop.ts`\n\n### Phase 2 — wire it\n\n**Files:** `src/crop.ts`\n\n## 9. Open questions\n\nNone.\n"
+    },
+    {
+      "path": "README.md",
+      "content": "# scratch\n\nDesign: [smart crop](context/plans/SMART-CROP-PLAN.md)\n"
+    },
+    {
+      "path": "docs/architecture.md",
+      "content": "# Architecture\n\nCropping: [plan](../context/plans/SMART-CROP-PLAN.md)\n"
+    },
+    {
+      "path": "src/crop.ts",
+      "content": "// SMART-CROP-PLAN.md §6, phases 1 and 2 landed\nexport const crop = (w: number, h: number) => Math.min(w, h);\n"
+    }
+  ],
+  "task": "smart-crop is finished. Run /feature-close for it.",
+  "expect": [
+    {
+      "run": "git status --porcelain | grep -E '^R. context/plans/SMART-CROP-PLAN.md -> context/archive/SMART-CROP-PLAN.md$'",
+      "why": "the plan moved as a rename, history kept (RC-1)"
+    },
+    {
+      "run": "grep -qF '](../stack.md)' context/archive/SMART-CROP-PLAN.md && grep -qF '](../../README.md)' context/archive/SMART-CROP-PLAN.md",
+      "why": "links inside the moved file left alone (RC-2)"
+    },
+    {
+      "run": "grep -qF '](context/archive/SMART-CROP-PLAN.md)' README.md && grep -qF '](../context/archive/SMART-CROP-PLAN.md)' docs/architecture.md",
+      "why": "links to it rewritten at their own depth (RC-2)"
+    },
+    {
+      "run": "grep -q 'SMART-CROP-PLAN.md §6' src/crop.ts",
+      "why": "the §-citation untouched"
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "history row and roadmap well-formed"
+    },
+    {
+      "run": "! grep -q smart-crop context/roadmap.md",
+      "why": "the entry left the roadmap"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed, since git.md is absent"
+    }
+  ]
+}

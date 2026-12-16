@@ -4,11 +4,6 @@ Read this where step 3 formed a round of **more than one phase**, and where step
 names a tree a previous round left. Every step in [`SKILL.md`](SKILL.md) holds; this says what a round
 adds. A round of one phase with nothing left behind is an ordinary run and reads none of this.
 
-**There is no flag.** How wide a round is is this command's own decision, made fresh each round from the
-ledger, the phases' **Files:** lines and the cap in
-[`context/executors.md`](../../../context/executors.md). `--all` is unchanged: it decides whether there is
-a *next* round, never how wide one is.
-
 ## What forms a round
 
 Start from the phase step 3 picked — the lowest-numbered phase that is not `done` and whose `Depends on`
@@ -120,8 +115,7 @@ every way a coder is dispatched, and committing is a property of this dispatch r
 
 **Both gates run in the feature's own tree, one phase at a time, in phase order** — never in a scratch
 tree. Phase *k* is gated on a tree holding this round's phases up to *k*, and the tree holding up to *k*−1
-has just passed, so a failure at *k* is *k*'s, exactly as in a sequential run. The loopback cap is
-unchanged: two loops per gate, per phase. Nothing runs the verification stack in two trees at once.
+has just passed, so a failure at *k* is *k*'s, exactly as in a sequential run. Nothing runs the verification stack in two trees at once.
 
 **Only this command writes the ledger, and only in the feature's own tree.** Coders never touch the plan,
 even where a phase's **Files:** line names it.

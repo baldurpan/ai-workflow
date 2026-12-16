@@ -1,7 +1,6 @@
 # /feature-close — a check for each kind that kept going wrong
 
-Read this from *What kept going wrong* in [`SKILL.md`](SKILL.md), and only where a kind repeated. Where
-none did, nothing here applies, and the report says so.
+Read this from *What kept going wrong* in [`SKILL.md`](SKILL.md), and only where a kind repeated.
 
 **Propose one check per repeated kind, on the first rung that would have caught it**, and name the
 `Loopback:` lines it would have caught. A type, a lint rule or a test remembers the mistake without anybody

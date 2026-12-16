@@ -1,8 +1,7 @@
 # /feature-plan — where work lands in a worktree per feature
 
 Read this from step 8 of [`SKILL.md`](SKILL.md), and only where [`context/git.md`](../../../context/git.md)
-answers *a worktree per feature*. Under the main working tree or a branch per feature, the plan and its entry
-land together and nothing here applies.
+answers *a worktree per feature*.
 
 ## The plan lands before the tree
 

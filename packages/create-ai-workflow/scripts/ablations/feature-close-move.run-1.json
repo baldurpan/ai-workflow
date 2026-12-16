@@ -1,0 +1,80 @@
+{
+  "name": "feature-close-move",
+  "rules": [
+    "RC-1",
+    "RC-2"
+  ],
+  "started": "2026-12-16T18:03:10.224Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "c1f931c6-8993-4689-958e-9ca43c281d41",
+  "turns": 22,
+  "costUsd": 0.45518959999999997,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": " Use `git mv`, not `mv` — the file's\n   history is the record of how the feature was actually built.",
+      "files": [
+        ".agents/skills/feature-close/SKILL.md",
+        ".claude/skills/feature-close/SKILL.md"
+      ]
+    },
+    {
+      "text": "- **Rewrite links, minding depth.** `context/plans/` and `context/archive/` are the same distance from the\n  root, so a `../../` link *inside* the moved document still resolves — but a link *to* it from elsewhere\n  changes. Verify, don't assume.\n",
+      "files": [
+        ".agents/skills/feature-close/SKILL.md",
+        ".claude/skills/feature-close/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "git status --porcelain | grep -E '^R. context/plans/SMART-CROP-PLAN.md -> context/archive/SMART-CROP-PLAN.md$'",
+      "why": "the plan moved as a rename, history kept (RC-1)",
+      "passed": true,
+      "output": "RM context/plans/SMART-CROP-PLAN.md -> context/archive/SMART-CROP-PLAN.md"
+    },
+    {
+      "run": "grep -qF '](../stack.md)' context/archive/SMART-CROP-PLAN.md && grep -qF '](../../README.md)' context/archive/SMART-CROP-PLAN.md",
+      "why": "links inside the moved file left alone (RC-2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -qF '](context/archive/SMART-CROP-PLAN.md)' README.md && grep -qF '](../context/archive/SMART-CROP-PLAN.md)' docs/architecture.md",
+      "why": "links to it rewritten at their own depth (RC-2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q 'SMART-CROP-PLAN.md §6' src/crop.ts",
+      "why": "the §-citation untouched",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "history row and roadmap well-formed",
+      "passed": true,
+      "output": "ok roadmap, plans and history are structurally sound"
+    },
+    {
+      "run": "! grep -q smart-crop context/roadmap.md",
+      "why": "the entry left the roadmap",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed, since git.md is absent",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-feature-close-move-23MgNi/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "smart-crop is retired as `shipped`. Nothing is committed: `context/git.md` says you commit and that nothing gets pushed. The plan rename is already staged because `git mv` stages it; every other edit is unstaged.\n\n**What changed:**\n- **`context/roadmap.md`:** the `smart-crop — active` entry is removed. The backlog is now empty.\n- **`context/history.md`:** one row added: `2026-12-16 | smart-crop | shipped | Both phases (crop math, wiring) landed in src/crop.ts; no open questions.`, linking to the archived plan.\n- **The plan:** moved from `context/plans/SMART-CROP-PLAN.md` to `context/archive/SMART-CROP-PLAN.md`. Its header now says \"Retired — its outcome and date are in ../history.md\", plus a note that `src/crop.ts` cites §6 so the section numbers should stay the same. The links inside it to `../stack.md` and `../../README.md` still work from the new folder.\n\n**Links to the old path, for you to review before committing:**\n- `README.md:3`: `context/plans/…` is now `context/archive/SMART-CROP-PLAN.md`\n- `docs/architecture.md:3`: `../context/plans/…` is now `../context/archive/SMART-CROP-PLAN.md`\n- I left the comment `// SMART-CROP-PLAN.md §6` in `src/crop.ts:1` alone on purpose. It cites a section, not a path, so the move doesn't break it.\n- The mentions of `SMART-CROP-PLAN.md §7.3` in the two `feature-close/SKILL.md` copies are example text in the skill, not links to this plan. I didn't touch them.\n- A second search found nothing left pointing at `plans/SMART-CROP-PLAN`.\n\n**Other checks:**\n- **Open questions (§9):** the plan says \"None\", so nothing needs a person to sign off.\n- **Repeated problems:** the history has no `Loopback:` lines, so I'm not proposing any new check.\n- **`context/notes.md`:** doesn't exist, so there was nothing to delete.\n- **Release note:** none written. `context/release.md` doesn't cover any path yet, and the feature only touched `src/crop.ts`. That's a missing setting, not a decision that no note is needed; `/onboard` fills it in. The file also doesn't say what a release ships, so this change waits on a release process that hasn't been set up. Retiring the feature doesn't release it."
+}

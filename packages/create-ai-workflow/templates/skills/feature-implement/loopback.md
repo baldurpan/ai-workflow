@@ -5,8 +5,6 @@ Gate 2 `FAIL`. A phase whose gates both passed never reads it.
 
 ## Two loops per gate, per phase
 
-Cap: **two loops per gate, per phase.**
-
 Under the cap: re-brief with the prior implementation and the validator's feedback **verbatim — do not
 summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
 that passes, and expand no scope. Then re-run the same gate. **Each loop is a `Loopback:` line**, per
@@ -27,6 +25,3 @@ wrong is not test-only. If the confirmation does not pass, the cap stands.
 When the cap stands: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
 A phase whose verification cannot pass is blocked by definition. Then hand back to the user with the
 current state and the last feedback verbatim.
-
-**Escalating is not a substitute for recording.** The conversation ends and the ledger does not, so a run
-that escalates without writing the row has left the next session nothing to read.
