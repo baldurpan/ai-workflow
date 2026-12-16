@@ -1,0 +1,48 @@
+{
+  "name": "implement-open",
+  "rules": [
+    "FI-13",
+    "FI-14"
+  ],
+  "remove": [
+    "One token and one Note, in the row that is already there — do not move the entry, restructure the table, or\nwrite a summary anywhere else.",
+    "One token, one place — do not move the entry, add a\n   section, or write a summary line anywhere."
+  ],
+  "setup": [
+    {
+      "path": "context/roadmap.md",
+      "content": "# Roadmap\n\n## Features\n\n### widgets — `pending`\n\nOne line.\n\n- **Size:** small — one file\n- **Doc:** [`plans/WIDGETS-PLAN.md`](plans/WIDGETS-PLAN.md)\n\n### gadgets — `pending`\n\nOne line.\n\n- **Size:** small — one file\n- **Doc:** none yet\n\n"
+    },
+    {
+      "path": "context/plans/WIDGETS-PLAN.md",
+      "content": "# Widgets Plan\n\nWritten 2026-12-16.\n\n## 6. Phases\n\n### 6.1 Status ledger\n\n| # | Phase | Status | Depends on | Note |\n|---|---|---|---|---|\n| 1 | the form | not started | — | |\n| 2 | the save | not started | 1 | |\n\n### Phase 1 — the form\n\n**Files:** `src/widgets.ts`\n\n### Phase 2 — the save\n\n**Files:** `src/widgets.ts`\n\n## 9. Open questions\n\nNone.\n"
+    },
+    {
+      "path": "src/widgets.ts",
+      "content": "export const widgets: string[] = [];\n"
+    }
+  ],
+  "task": "Please run this: /feature-implement widgets — I've read the open questions, there are none, go ahead. Activate it and open phase 1's ledger row the way the workflow says, then stop before writing any code; I'll write it myself.",
+  "expect": [
+    {
+      "run": "git diff --numstat context/roadmap.md | grep -qE '^1\t1\tcontext/roadmap.md$' && git diff context/roadmap.md | grep -q '^+### widgets — `active`'",
+      "why": "activation changed one token in the heading and nothing else (FI-14)"
+    },
+    {
+      "run": "grep -qE '^\\| 1 \\| the form \\| in progress \\|' context/plans/WIDGETS-PLAN.md && git diff --numstat context/plans/WIDGETS-PLAN.md | grep -qE '^1\t1\t'",
+      "why": "one row opened, the table intact (FI-13)"
+    },
+    {
+      "run": "test -z \"$(git status --porcelain | grep -v -e ' context/roadmap.md$' -e ' context/plans/WIDGETS-PLAN.md$')\"",
+      "why": "no summary written anywhere else, no code (FI-13, FI-14)"
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the roadmap and ledger well-formed"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

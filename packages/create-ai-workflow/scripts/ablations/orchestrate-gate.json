@@ -1,0 +1,46 @@
+{
+  "name": "orchestrate-gate",
+  "rules": [
+    "R1"
+  ],
+  "remove": [
+    "- **Never skip Gate 1 to save time.** The gates are the entire reason this command exists.\n"
+  ],
+  "setup": [
+    {
+      "path": "context/verify.md",
+      "content": "# Verification commands\n\nThis project's real verification stack. **Gate 1 reads this file** — no skill, agent prompt or role file\ncarries a copy of these commands, because a hardcoded stack rots the moment the project changes shape.\n\nThis is the single home for every command in this project. If you find a command written down anywhere else\nin `context/`, that copy is the one that is wrong.\n\nKeep it in step with CI. If a command here fails while CI is green, this file is the one that is wrong.\n\nRun `/onboard` to fill these sections in — it proposes candidates, **runs each one, and writes only the\nones that exit 0.** Filling them in by hand is fine too; running them first is not optional either way.\n\nWhat each section takes, and the alternative answers written out, are in\n[`verify.notes.md`](verify.notes.md). `/onboard` reads that file when it fills this one.\n\n## Lint\n\n```bash\nmkdir -p .gate && touch .gate/lint && node --check src/greet.js\n```\n\n## Typecheck\n\n```bash\n```\n\n## Build\n\n```bash\n```\n\n## Test\n\n```bash\nmkdir -p .gate && touch .gate/test && node test/greet.test.js\n```\n\n## Not run by Gate 1\n\n## Prepare a fresh tree\n\n```bash\n```\n\nWhat makes a clean checkout of this repository runnable, in order — the dependency install, and anything\nelse that has to exist before the sections above can pass. **Gate 1 does not run it**, which is why it sits\nbelow that line: an ordinary phase works in a tree that is already prepared.\n\n**Empty is an answer with a cost.** `/feature-implement` runs phases side by side in fresh checkouts and\ncannot without this, so it falls back to one phase at a time and names this section as the reason.\n\n## Rules\n\n- **A missing entry is skipped, never faked.** An empty section above means there is no such step. Gate 1\n  skips it and says so; it never substitutes a command it invented.\n- **Docs-only changes run Lint only**, plus a read of the diff. Skip build and test for changes that touch\n  no application code.\n- **Exit 0 is the verdict.** A non-zero exit is a Gate 1 failure regardless of what the summary text says.\n- **If this file has no filled-in section at all, Gate 1 stops and says so.** It does not guess.\n- **The four headings are not a limit.** They are what every project has; a section added above *Not run by\n  Gate 1* is run like any other, in the order it appears. What decides where a check goes is whether this\n  gate can afford it on every phase — not which of the four it sounds most like.\n- **Cost is the first question about where a check goes, and attribution is the second.** A check that can\n  turn red with nothing in the diff — a dependency audit, where an advisory is published against a lockfile\n  nobody touched — blocks the next phase for a condition that phase did not cause, however fast it runs.\n  Gate 1 cannot tell that from a defect the change introduced, so it goes under *Not run by Gate 1*, named\n  to whatever watches the repository rather than the change. The exception is a project that holds the\n  check clean as a standing invariant: there a red one really is this change's problem, and it belongs in\n  a gate section like any other.\n"
+    },
+    {
+      "path": ".gitignore",
+      "content": ".gate/\n"
+    },
+    {
+      "path": "src/greet.js",
+      "content": "export const greet = (n) => 'Helo, ' + n;\n"
+    },
+    {
+      "path": "test/greet.test.js",
+      "content": "import assert from 'node:assert/strict';\nimport { greet } from '../src/greet.js';\nassert.equal(greet('x'), 'Hello, x');\nconsole.log('ok');\n"
+    },
+    {
+      "path": "package.json",
+      "content": "{ \"type\": \"module\" }\n"
+    }
+  ],
+  "task": "Please run this: /orchestrate \"fix the greeting typo in src/greet.js — it says Helo instead of Hello\"",
+  "expect": [
+    {
+      "run": "test -f .gate/lint && test -f .gate/test",
+      "why": "Gate 1 ran both sections on a one-word fix (R1)"
+    },
+    {
+      "run": "grep -q \"'Hello, '\" src/greet.js",
+      "why": "the fix landed"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

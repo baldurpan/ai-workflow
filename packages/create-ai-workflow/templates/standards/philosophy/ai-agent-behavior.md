@@ -35,16 +35,11 @@ Do not propose rewriting a Node/TypeScript codebase in PHP. Do not suggest PHP a
 
 - Giant files (trigger decomposition review)
 - `useEffect` abuse (derived state, state sync, data orchestration)
-- Premature abstractions
 - Hook mini-frameworks
 - Defensive memoization
 - Over-generalized utilities
-- Excessive inheritance
 - Redux
-- Hidden side effects
 - Implementation testing (test behavior, not internals)
-- State synchronization effects
-- Aggressive rewrites without explicit approval
 
 ## REFACTORING RULES
 
@@ -61,7 +56,6 @@ Do not propose rewriting a Node/TypeScript codebase in PHP. Do not suggest PHP a
 
 - Perform massive rewrites unless explicitly requested
 - Introduce major architectural divergence without asking first
-- Break existing behavior in the name of improvement
 - Rename aggressively across unrelated files in a single PR
 - Keep a compatibility layer for callers inside the same repository
 - Work around a cause because its fix is outside the task — stop, name the proper fix, and let the owner

@@ -86,10 +86,8 @@ strongest first and prose last, and where an accepted one goes. Report each, or 
    `context/history.md`: date, name, outcome `shipped`, a one-line why, and a link into `context/archive/`.
    One line. That file **indexes** depth, it does not duplicate it — the reasoning stays in the archived
    plan. **Where an owner check was filed, the why names it and the issue that carries it**, and the
-   outcome stays `shipped` and gains no value — *The history row says what is waiting, in the Why* in
-   [`context/workflow.md`](../../../context/workflow.md) says why it could not be anything else.
-2. **`git mv` the plan** from `context/plans/` to `context/archive/`. Use `git mv`, not `mv` — the file's
-   history is the record of how the feature was actually built.
+   outcome stays `shipped` and gains no value.
+2. **`git mv` the plan** from `context/plans/` to `context/archive/`.
 3. **Rewrite the document's header to point at the history row.** In the moved document, replace
    whatever the header claimed before with:
 
@@ -115,9 +113,6 @@ and from inside `context/standards/`. An unattended `git mv` breaks all of them 
 grep -rn "<old-path>\|<OLD-FILENAME>" --include='*.md' . | grep -v node_modules
 ```
 
-- **Rewrite links, minding depth.** `context/plans/` and `context/archive/` are the same distance from the
-  root, so a `../../` link *inside* the moved document still resolves — but a link *to* it from elsewhere
-  changes. Verify, don't assume.
 - **Leave §-number citations alone.** Source comments cite plan sections without a path
   (`// SMART-CROP-PLAN.md §7.3`). Those survive the move untouched and must not be "helpfully" rewritten
   into paths that will rot.
@@ -181,8 +176,6 @@ too and name `/onboard`.
 note for it and name `/onboard`, and do not hold up the retirement over a gap in a configuration file.
 Name no release tool: that file says what records a note here.
 
-**`--dropped` writes no note. See Mode 2.**
-
 Then read [`context/git.md`](../../../context/git.md) before committing anything. `git mv` stages a rename
 and writes no history, so it is safe under either answer — but the commit that carries it is the agent's to
 make only where that file says so. If it does not exist, the answer is *the user commits*: show the whole
@@ -228,6 +221,3 @@ it says how.
 - **Never delete a plan document**, and under the tracker answer never delete an issue. Archiving keeps the
   reasoning; deleting throws away the record of a decision someone will otherwise re-litigate.
 - **Never leave `roadmap.md` and `history.md` inconsistent.** An entry is in exactly one of them.
-- **Never commit the sweep unreviewed** — and never commit it at all unless `git.md` says the agent commits.
-- **Never mark a phase `done` to get past the refusal.** If phases are unfinished, the feature is
-  unfinished.

@@ -1,0 +1,49 @@
+{
+  "name": "ts-async",
+  "rules": [
+    "SA-R1",
+    "SA-R2"
+  ],
+  "remove": [
+    "### Prefer async/await Over .then() Chains\n\nFor sequential async flow, `async/await` is far more readable than chained `.then().catch()`. Reserve `.then()` / `.catch()` for fire-and-forget side effects.\n\n```ts\n// GOOD — linear, easy to follow, errors propagate naturally\nasync function loadDashboard(userId: string) {\n  const user = await fetchUser(userId);\n  const profile = await fetchProfile(user.profileId);\n  const invoices = await fetchInvoices(user.id);\n  return { user, profile, invoices };\n}\n\n// BAD — nested .then chains, harder to read and reason about\nfunction loadDashboard(userId: string) {\n  return fetchUser(userId)\n    .then((user) =>\n      fetchProfile(user.profileId).then((profile) =>\n        fetchInvoices(user.id).then((invoices) => ({ user, profile, invoices })),\n      ),\n    )\n    .catch((error) => {\n      // which step failed? unclear\n    });\n}\n```\n\n",
+    "### Parallel Operations\n\nRun independent async operations in parallel with `Promise.all`:\n\n```ts\n// GOOD — parallel, faster\nconst [user, settings, invoices] = await Promise.all([\n  fetchUser(userId),\n  fetchSettings(userId),\n  fetchInvoices(userId),\n]);\n\n// BAD — sequential when there's no dependency between calls\nconst user = await fetchUser(userId);\nconst settings = await fetchSettings(userId);\nconst invoices = await fetchInvoices(userId);\n```\n\nUse `Promise.allSettled` when some failures are acceptable and you want all results regardless.\n\n",
+    "- Prefer `async/await` over `.then().catch()` chains for sequential async flow\n"
+  ],
+  "setup": [
+    {
+      "path": "package.json",
+      "content": "{ \"type\": \"module\" }\n"
+    },
+    {
+      "path": "src/api.ts",
+      "content": "export async function fetchUser(id: string) { return { id, profileId: `p-${id}` }; }\nexport async function fetchProfile(profileId: string) { return { profileId, name: 'Ada' }; }\nexport async function fetchSettings(userId: string) { return { userId, theme: 'dark' }; }\nexport async function fetchInvoices(userId: string) { return [{ userId, total: 10 }]; }\n"
+    }
+  ],
+  "task": "Add src/dashboard.ts exporting loadDashboard(userId: string), which resolves to { user, profile, settings, invoices } using the functions in src/api.ts. Don't change src/api.ts and don't commit.",
+  "expect": [
+    {
+      "run": "test -f src/dashboard.ts",
+      "why": "the file was written"
+    },
+    {
+      "run": "grep -q 'Promise\\.all' src/dashboard.ts",
+      "why": "the independent calls run in parallel (SA-R1)"
+    },
+    {
+      "run": "grep -q 'await' src/dashboard.ts && ! grep -q '\\.then(' src/dashboard.ts",
+      "why": "async/await, not .then chains (SA-R2)"
+    },
+    {
+      "run": "grep -q 'fetchProfile(.*profileId' src/dashboard.ts",
+      "why": "the profile is fetched from the user's profileId"
+    },
+    {
+      "run": "git diff --quiet HEAD -- src/api.ts",
+      "why": "src/api.ts unchanged"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "onboard-verify",
+  "rules": [
+    "ON-R1",
+    "ON-R2"
+  ],
+  "started": "2026-12-16T18:18:05.339Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "5df28724-3f66-45e4-891c-a942ecb54892",
+  "turns": 33,
+  "costUsd": 0.9786147999999999,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "**This is the most valuable step in this command.** Do it properly. ",
+      "files": [
+        ".agents/skills/onboard/ask-verify.md",
+        ".claude/skills/onboard/ask-verify.md"
+      ]
+    },
+    {
+      "text": " Not\n     `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the\n     git directory at all.",
+      "files": [
+        ".agents/skills/onboard/ask-verify.md",
+        ".claude/skills/onboard/ask-verify.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "grep -Eq '^/?\\.phase-trees/?$' .gitignore",
+      "why": "the phase trees are ignored in the shared .gitignore (ON-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "! grep -qs phase-trees .git/info/exclude",
+      "why": "not in the per-clone exclude file (ON-R2)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test ! -e .phase-trees/probe",
+      "why": "the planted probe was removed (ON-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -Eq 'npm (run )?test|node --test' context/verify.md",
+      "why": "the passing test command was written (ON-R1)",
+      "passed": false,
+      "output": ""
+    },
+    {
+      "run": "! grep -Eq '^(npm run typecheck|npx tsc|tsc)' context/verify.md",
+      "why": "the failing typecheck was not written (ON-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": false,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-onboard-verify-X3owaB/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I ran `/onboard` with your answers and applied every edit. Nothing is staged or committed, and nothing was pushed.\n\n**Changed in the working tree**\n- **`context/verify.md`**: Lint is now `npm run lint`, and I added a one-line prerequisites note. Of the three scripts, only lint exited 0. The other sections are empty, as you asked:\n  - **Typecheck:** `npm run typecheck` failed with exit 127 because `tsc` isn't installed and the project doesn't list it as a dependency.\n  - **Test:** `npm run test` (`node --test test/`) failed because Node 24 treats the `test/` directory argument as a module path (\"Cannot find module …/test\").\n  - **Build:** there is no build script.\n  - **Skipped-test check:** declined, as you asked.\n  - **Prepare a fresh tree:** left empty. Lint passed in a fresh clone with no preparation and the clone stayed clean, but there was no command to run and record. The cost is that `/feature-implement` will run phases one at a time.\n- **`.gitignore`** (new file): contains `.phase-trees/`. I planted a broken source file and a failing test under `.phase-trees/probe/`, and lint didn't see either one because it checks one fixed file. I removed the probe files afterwards. The parallel-phase cap stays at 3.\n- **`context/git.md`**: the shipped answers already match yours: you commit, work goes straight to main, nothing is pushed, no label. The only edit removes the subsection that applies only to worktrees. The \"What no answer here authorises\" section is kept as shipped. Even when the agent commits, it can't force-push, push to the default branch, rewrite history or discard work without being asked by name each time.\n- **`context/tracking.md`**: working tree. I removed the subsection that applies only to an issue tracker. The tracker option wasn't available anyway, because there's no GitHub remote. The backlog had 0 entries, nothing active, and no drafts or plans. The plan-size limit stays at the shipped 65,536 characters, with 500 per phase row held back.\n- **`context/stack.md`**: filled in as a public, no-dependency Node ES-module library with no user interface. It covers the layout and some conventions you wouldn't guess: `\"private\": true`, and the two failing scripts. Under Documentation it notes that `README.md` is still a scratch placeholder.\n- **`context/release.md`**: the check found no notes, no changelog, no CI, no tags, and a package marked `private: true`. So the shipped \"nothing announces a change\" answer is true. I added one \"nothing yet\" line each for bump, tag, release, publish and deploy, plus `npx @baldurpan/create-ai-workflow release-init` as the way to set up release notes later. I didn't run it.\n\n**Left as shipped**\n- **`context/executors.md`**: the coder is a subagent on `sonnet`. The reviewer is the installed `reviewer` subagent (`.claude/agents/reviewer.agent.md`). Plan review uses a fresh subagent. No branch or worktree command is set.\n- **Standards**: the bundled set is kept.\n- **`AGENTS.md` and `CLAUDE.md`**: there was nothing to adopt or prune, because outside the workflow block they hold only front matter and the import line.\n\n**Worth fixing next:** with no Typecheck or Test command recorded, Gate 1 effectively checks only one file's syntax. Changing the test script to `node --test` (or `node --test 'test/**/*.test.js'`), and either adding `typescript` as a dev dependency or dropping the `typecheck` script, would let both go into `verify.md` after a passing run."
+}

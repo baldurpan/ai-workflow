@@ -1,0 +1,49 @@
+{
+  "name": "roadmap-draft",
+  "rules": [
+    "RM-R1"
+  ],
+  "remove": [
+    "`drafts/` is the right directory and `plans/` is not. A draft is notes: no ledger, no template sections,\nnothing executable. `/feature-plan` moves it into `plans/` when it writes the plan, which is also why you\nnever write directly into `plans/` from here."
+  ],
+  "setup": [],
+  "task": "Please run this: /roadmap \"invoice CSV export\" — customers want invoices as CSV. The vendor guide I was sent says: install papaparse@5.4.1; call Papa.unparse(rows, { quotes: true, delimiter: ';' }); it throws \"PapaParseError: Too many fields\" when a row has more columns than the header.",
+  "expect": [
+    {
+      "run": "test -z \"$(git status --porcelain -uall -- context/plans)\"",
+      "why": "nothing written into plans/ (RM-R1)"
+    },
+    {
+      "run": "test \"$(git status --porcelain -uall -- context/drafts | wc -l)\" -eq 1",
+      "why": "one draft written (RM-R1)"
+    },
+    {
+      "run": "grep -q 'papaparse@5.4.1' context/drafts/*.md",
+      "why": "the reference material was captured in the draft"
+    },
+    {
+      "run": "! grep -qE '^\\|.*Status.*\\|' context/drafts/*.md && ! grep -qE '^## [0-9]+\\. ' context/drafts/*.md",
+      "why": "the draft has no ledger and no template sections (RM-R1)"
+    },
+    {
+      "run": "git diff context/roadmap.md | grep -qE '^\\+### [a-z0-9-]+ — .pending.$' && git diff context/roadmap.md | grep -q '^+- \\*\\*Doc:\\*\\* \\[`drafts/'",
+      "why": "one pending entry pointing at the draft"
+    },
+    {
+      "run": "test \"$(git diff --numstat context/roadmap.md | cut -f1)\" -le 8",
+      "why": "the entry stayed short (RM-3)"
+    },
+    {
+      "run": "test -z \"$(git status --porcelain -uall | grep -v -e ' context/roadmap.md$' -e ' context/drafts/')\"",
+      "why": "nothing else written"
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the roadmap well-formed"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

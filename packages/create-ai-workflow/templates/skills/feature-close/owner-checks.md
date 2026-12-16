@@ -1,8 +1,7 @@
 # /feature-close — the items that still need a person
 
 Read this from *Go through the plan's open questions* in [`SKILL.md`](SKILL.md), and only where an item
-there still needs a person. Where nothing in §9 or the ledger's Notes does, nothing here applies, and the
-report says *none*.
+there still needs a person.
 
 **Run what you can before you ask.** Browser device emulation, keyboard and focus, contrast, the
 accessibility tree, a PDF rendered to images, a read of new wording, an eval it has keys for: run

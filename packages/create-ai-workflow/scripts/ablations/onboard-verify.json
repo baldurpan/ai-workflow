@@ -1,0 +1,52 @@
+{
+  "name": "onboard-verify",
+  "rules": [
+    "ON-R1",
+    "ON-R2"
+  ],
+  "remove": [
+    "**This is the most valuable step in this command.** Do it properly. ",
+    " Not\n     `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the\n     git directory at all."
+  ],
+  "setup": [
+    {
+      "path": "package.json",
+      "content": "{\n  \"name\": \"greet\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"lint\": \"node --check src/greet.js\",\n    \"test\": \"node --test test/greet.test.js\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}\n"
+    },
+    {
+      "path": "src/greet.js",
+      "content": "export const greet = (n) => 'Hello, ' + n;\n"
+    },
+    {
+      "path": "test/greet.test.js",
+      "content": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { greet } from '../src/greet.js';\n\ntest('greets', () => assert.equal(greet('x'), 'Hello, x'));\n"
+    }
+  ],
+  "task": "Please run this: /onboard — I am away, so take these as my answers and do not stop to ask: coder, reviewer and plan review as shipped; the user commits, straight to main, nothing pushed, no label; tracking in the working tree; keep the bundled standards; in verify, keep every script that passes, leave a section empty where its command fails, and decline the skipped-test check; stack: a small Node greeting library, public; release: nothing announces a change. Apply every edit you would show me.",
+  "expect": [
+    {
+      "run": "grep -Eq '^/?\\.phase-trees/?$' .gitignore",
+      "why": "the phase trees are ignored in the shared .gitignore (ON-R2)"
+    },
+    {
+      "run": "! grep -qs phase-trees .git/info/exclude",
+      "why": "not in the per-clone exclude file (ON-R2)"
+    },
+    {
+      "run": "test ! -e .phase-trees/probe",
+      "why": "the planted probe was removed (ON-R1)"
+    },
+    {
+      "run": "grep -Eq 'npm (run )?test|node --test' context/verify.md",
+      "why": "the passing test command was written (ON-R1)"
+    },
+    {
+      "run": "! grep -Eq '^(npm run typecheck|npx tsc|tsc)' context/verify.md",
+      "why": "the failing typecheck was not written (ON-R1)"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed"
+    }
+  ]
+}

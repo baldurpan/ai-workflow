@@ -54,7 +54,7 @@ own words back as consent.
 The worktree command lives in `executors.md` because a worktree CLI copies the gitignored env files,
 enforces the naming, puts the directory somewhere predictable and hands the tree to an editor; a bare
 `git worktree add` does none of it, and a tree made that way is missing the half that made the answer worth
-choosing. An empty section therefore means *no worktree*, not *improvise one*.
+choosing.
 
 ### Where this state lives is an answer, not an assumption
 
@@ -151,11 +151,11 @@ happened*: a release that bumped only the package must not deploy the app.
 ### Writing a note is the workflow's half; consuming notes is not
 
 Writing a note is cheap and reversible: it is a tracked file that publishes nothing until a version moves.
-Consuming them is neither. Whatever a project uses to turn notes into versions takes *every* pending note,
-not this change's — including ones other people wrote and have not shipped yet — rewrites the changelogs,
-deletes the notes it used, and where a deploy watches versions it is the button that ships. A command that
-runs it has released a version of somebody else's work on their behalf. So it is a person's deliberate act,
-and `/feature-close --release` is the only shape the ask takes because a flag typed in the turn it acts
+Consuming them is neither. Whatever a project uses to turn notes into versions takes *every* pending note, not
+this change's — including ones other people wrote and have not shipped yet — rewrites the changelogs, deletes
+the notes it used, and where a deploy watches versions it is the button that ships. A command that runs it has
+released a version of somebody else's work on their behalf. So it is a person's deliberate act, and `/release`
+and `/feature-close --release` are the only shapes the ask takes because a command typed in the turn it acts
 cannot be inferred from "and ship it" three messages back, from a plan that ends in a release, or from the
 notes looking ready.
 
@@ -174,14 +174,8 @@ and probably a more public one.
 
 There is no build step in the planning loop and no generated "current state" file because a generated file
 is one more thing that can disagree with its source. `check` is the one program that touches these files,
-and it validates shape only — delete it and every workflow answer is unchanged, which is the property that
-keeps it from becoming a second reader whose opinion matters.
-
-### Commands live in one file
-
-The reference this tool was built from carried its verification commands in four places, three of which
-named a tool the project no longer had. Fixing one copy left the others wrong for months. One file that
-names a command, and a test that no other template may, is the whole of the fix.
+and it validates shape only. Gate 1 runs it as one more section, so a malformed ledger fails a gate, but
+it never says what the next step is, which keeps it from becoming a second reader whose opinion matters.
 
 ## Phase status
 

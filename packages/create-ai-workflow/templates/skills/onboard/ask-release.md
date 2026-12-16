@@ -1,8 +1,7 @@
 # /onboard — Step 9, what a change announces, and to whom
 
 Read this from step 9 of [`SKILL.md`](SKILL.md), and only where step 9 is reached: after step 8, never ahead
-of it. It is read whether or not the sections the step writes are already answered. Every rule in `SKILL.md`
-holds here, *An answer already written is not re-asked* among them.
+of it. Every rule in `SKILL.md` holds here, *An answer already written is not re-asked* among them.
 
 Ask what a change here announces, and write the answer to
 [`context/release.md`](../../../context/release.md). **It runs after Stack** because it needs the layout
@@ -69,8 +68,7 @@ answers this file has ever carried lived in that gap.
 
 - **Never run is a real answer.** Record it as *written, never run*, and say so in the file. That is honest
   and it is what the answer should say until the day it runs.
-- **Ran is evidence only of what it produced.** The tags item above already says this in its own words: a
-  working deploy does not tell you anything was recorded.
+- **Ran is evidence only of what it produced.**
 - **A workflow that fails to load is inert in its entirety, and reading it will not show you.** One
   unresolvable reference anywhere in the file kills **every job in it** — including jobs that have nothing
   to do with the change and were passing yesterday. It reports as a failed run with no job inside to open,

@@ -62,11 +62,9 @@ goal: a PR is as large as its concern needs, and no larger or smaller.
 
 ### DO NOT
 
-- Bundle unrelated changes into one PR
 - Mix renames and behavior changes in the same commit
 - Work around a cause to keep a PR small — where the proper fix is a concern of its own, say so and get
   the owner's sign-off before a workaround lands
-- Wait until everything is "done" to open a PR
 
 ## PR Titles and Descriptions
 

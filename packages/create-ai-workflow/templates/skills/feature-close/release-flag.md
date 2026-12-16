@@ -1,7 +1,7 @@
 # /feature-close — `--release`, the release cut with the retirement
 
 Read this from *`--release` — and only with the flag* in [`SKILL.md`](SKILL.md), and only where the user
-typed `--release` in Mode 1. Without it nothing here applies: the note is written and the command stops.
+typed `--release` in Mode 1.
 
 Read [`context/release.md`](../../../context/release.md) and run **the script its Bump wire names**. That
 file says what it is; naming a tool here would be wrong in half the repositories this command runs in.

@@ -1,0 +1,85 @@
+{
+  "name": "roadmap-draft",
+  "rules": [
+    "RM-R1"
+  ],
+  "started": "2026-12-16T18:21:05.612Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "sessionId": "f2914c7f-c6fd-423b-b96e-92f0ac48654f",
+  "turns": 7,
+  "costUsd": 0.2700922,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "`drafts/` is the right directory and `plans/` is not. A draft is notes: no ledger, no template sections,\nnothing executable. `/feature-plan` moves it into `plans/` when it writes the plan, which is also why you\nnever write directly into `plans/` from here.",
+      "files": [
+        ".agents/skills/roadmap/SKILL.md",
+        ".claude/skills/roadmap/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -z \"$(git status --porcelain -uall -- context/plans)\"",
+      "why": "nothing written into plans/ (RM-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git status --porcelain -uall -- context/drafts | wc -l)\" -eq 1",
+      "why": "one draft written (RM-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "grep -q 'papaparse@5.4.1' context/drafts/*.md",
+      "why": "the reference material was captured in the draft",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "! grep -qE '^\\|.*Status.*\\|' context/drafts/*.md && ! grep -qE '^## [0-9]+\\. ' context/drafts/*.md",
+      "why": "the draft has no ledger and no template sections (RM-R1)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "git diff context/roadmap.md | grep -qE '^\\+### [a-z0-9-]+ — .pending.$' && git diff context/roadmap.md | grep -q '^+- \\*\\*Doc:\\*\\* \\[`drafts/'",
+      "why": "one pending entry pointing at the draft",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git diff --numstat context/roadmap.md | cut -f1)\" -le 8",
+      "why": "the entry stayed short (RM-3)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test -z \"$(git status --porcelain -uall | grep -v -e ' context/roadmap.md$' -e ' context/drafts/')\"",
+      "why": "nothing else written",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "node ../package/dist/bin.js check",
+      "why": "the roadmap well-formed",
+      "passed": true,
+      "output": "ok roadmap, plans and history are structurally sound"
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "ranOnRequestedModel": true,
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-roadmap-draft-dUxO4u/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "I added `invoice-csv-export` to the backlog as `pending`, and saved the vendor-guide details in a draft so they aren't lost. Nothing was committed.\n\n**Entry added to `context/roadmap.md`:**\n\n> ### invoice-csv-export — `pending`\n>\n> Customers want to download their invoices as CSV.\n>\n> - **Size:** medium — new dependency and export path; no invoice code exists yet to build on\n> - **Doc:** [`drafts/invoice-csv-export.md`](drafts/invoice-csv-export.md) — vendor guide notes (papaparse 5.4.1, call shape, error)\n\nThere were no existing entries, and `history.md` has no dropped idea like it.\n\n**The draft (`context/drafts/invoice-csv-export.md`)** contains:\n- **The guide's specifics, word for word:** `papaparse@5.4.1`, `Papa.unparse(rows, { quotes: true, delimiter: ';' })`, and the \"Too many fields\" error. I've dated them as coming from you today; the guide has no URL or source.\n- **Points to check before planning:**\n  - **The error claim looks wrong to me.** In PapaParse, `TooManyFields` is a problem `Papa.parse` reports in its results when reading a CSV. I don't think `Papa.unparse` throws it when writing one. If I'm right, extra columns wouldn't stop the export, and the code would need its own column check. The 5.4.1 docs or source will settle it.\n  - **Why `;` instead of commas, and is 5.4.1 a hard requirement?** The semicolon changes how amounts should be formatted.\n- **What it means for this repo:** there's no application code yet. There's no `package.json`, no invoice data, and `context/stack.md` is still blank, so we don't know the language or framework. PapaParse is a JavaScript library and only fits if the project is JavaScript or TypeScript.\n\nRun `/onboard` to fill in `stack.md` before `/feature-plan` can turn this into a real plan."
+}

@@ -482,6 +482,29 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
+describe('Gate 1 runs this tool\'s own check, at the version the install records', () => {
+  // §58. `check` was the one checker that works on both hosts and nothing ran it, so every rule it enforces
+  // was also written as prose for an agent to obey. Gate 1 runs it, at the version the manifest records so
+  // an install is checked by the rules it was installed with, and its exit is a section's verdict.
+  const gates = readTemplate('context/gates.md').replace(/\s+/g, ' ');
+  const { name } = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { name: string };
+
+  it('names the package as it is published, at the recorded version', () => {
+    assert.ok(gates.includes(`\`npx ${name}@<version> check\``), `gates.md runs \`npx ${name}@<version> check\``);
+    assert.match(gates, /`<version>` being `version` in `context\/\.state\/manifest\.json`/);
+  });
+
+  it('as one more section of the record', () => {
+    assert.match(gates, /`Gate-1: check exit <code>`/);
+  });
+
+  it('and skipped, never run at another version, when the manifest names none', () => {
+    // §58.3 rejects `@latest`: an install with no manifest, or one with no version, would otherwise improvise it.
+    assert.match(gates, /No manifest or no version: run no other version, `@latest` included/);
+    assert.match(gates, /`Gate-1: check skipped`/);
+  });
+});
+
 describe('a mistake the gates kept catching becomes a check, or a rule, the user is asked about', () => {
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
@@ -630,7 +653,7 @@ describe('a plan has a size budget, and overflow is a scope signal', () => {
     // which is why that answer needed the check stated rather than inherited.
     assert.match(plan, /Do this before the write, not after one fails/i, 'the check precedes the write');
     assert.match(plan, /does it fit with room for the rows still to be written/i, 'the reserve is the point');
-    assert.match(plan, /Say the measurement in the report either way/i, 'a silent check is not trusted');
+    assert.match(plan, /say the number in the report/i, 'a silent check is not trusted');
     assert.match(
       flat(skillMain('feature-plan')),
       /it is measured under both tracking answers/i,
@@ -903,7 +926,8 @@ describe('the ledger row opens before the work', () => {
 
   it('the phase-status rules name the entry-write, not only the reads', () => {
     assert.match(readTemplate('context/workflow.md'), /written twice/);
-    assert.match(readTemplate('context/plan-template.md'), /goes to `in progress` when work/);
+    // §58.6: CX-13 — the template's restatement went; the always-loaded copy is the one every run reads.
+    assert.match(readTemplate('context/workflow.md').replace(/\s+/g, ' '), /opens to `in progress` when the work starts/);
   });
 });
 
@@ -926,7 +950,8 @@ describe('--all runs the phases without crossing a tier', () => {
     assert.match(all, /go back to step 3/i, 'the loop says where it re-enters');
     // Activation, the branch or worktree and the marker are once per feature. Re-running step 2 would put
     // a second approval checkpoint and a second branch decision inside a loop that already has consent.
-    assert.match(all, /Step 2 does not run again/i);
+    // §58: all.md's own copy went; the body's step 2 says an active feature skips it, on every path.
+    assert.match(flat(body), /A feature that is already `active` skips this step/);
   });
 
   it('every condition that ends a single run ends the loop', () => {
@@ -994,7 +1019,6 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     for (const { rel, text } of ourTemplates()) {
       assert.doesNotMatch(text, /--parallel\b/, `${rel} types a flag for it`);
     }
-    assert.match(parallel, /There is no flag/i, 'the contract says so');
     assert.match(flat(skill), /No flag asks for this and none turns it on/i, 'and so does the step that decides');
   });
 
@@ -1067,7 +1091,6 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
       'the gates do not move into the scratch trees',
     );
     assert.match(parallel, /Nothing runs the verification stack in two trees at once/);
-    assert.match(parallel, /two loops per gate, per phase/, 'the loopback cap is unchanged');
   });
 
   it('nothing refuses — every line falls back to one phase at a time, once, with its reason', () => {
@@ -1140,7 +1163,7 @@ describe('a round is formed by the command, and nothing types a flag for it', ()
     const onboard = flat(skillBody('onboard'));
     assert.match(onboard, /\*\*Then put the phase trees out of Gate 1's way, and prove they are\.\*\*/);
     assert.match(onboard, /\*\*Write `\.phase-trees\/` into this project's `\.gitignore`\*\* at the repository root/);
-    assert.match(onboard, /Not `\.git\/info\/exclude`/, 'per-clone, and inside a directory a host may refuse');
+    // §58.5: the reason not to use .git/info/exclude went on the evidence of a run (ON-R2, onboard-verify).
     assert.match(onboard, /one the lint command must reject, and one test that must fail/);
     assert.match(onboard, /\*\*None of them may see either file\.\*\*/);
     assert.match(onboard, /\*\*Say which tool and which setting\*\*/);
@@ -1435,8 +1458,8 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // would authorise every later invocation, which is the opposite of asking by name.
     assert.match(pr, /the permission, not a new `git\.md` answer/i);
     assert.match(pr, /in this session in plain words/i, 'it names the source it rests on');
-    assert.match(pr, /What it authorises is \*\*this invocation\*\*/, 'and the scope of what it bought');
-    assert.match(pr, /nothing here is written into `git\.md`/i, 'no answer file is edited');
+    // §58: pr.md's restatement of the scope went; workflow.md, always loaded, is its one home.
+    assert.match(flat(readTemplate('context/workflow.md')), /without changing a single answer in \[`git\.md`\]\(git\.md\) for the next one/, 'and the scope of what it bought');
   });
 
   it('it cannot invent a branch, and never a worktree', () => {
@@ -1470,7 +1493,6 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     assert.match(pr, /Not on green CI/i, 'the green-CI reading is named and refused');
     assert.match(pr, /review and merge are yours/i, "and git.md's line is quoted");
     assert.match(pr, /does not delete a branch or enable the forge's own auto-merge/i);
-    assert.match(flat(body), /Nothing merges, and nothing waits for CI/, 'the Rules list carries it too');
   });
 
   it('staying alive and watching a check run were one sentence, and only one of them survived', () => {
@@ -1478,14 +1500,14 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
     // watching a check run" — four refusals in three clauses, and *stay alive* is now what step 8 does.
     // One assertion each, so the two that still hold cannot be deleted along with the one that did not.
     assert.match(pr, /It stays alive for a review and for nothing else/i, 'the half that changed');
-    assert.match(pr, /\*\*It does not wait for a check run\*\*/, 'the half that did not');
-    assert.match(pr, /reads threads, never statuses/i, 'and the line that separates them');
+    // §58: pr.md's copy and the Rules line went; review.md, read wherever a pull request exists, holds it.
+    const review = flat(readTemplate('skills/orchestrate/review.md'));
+    assert.match(review, /\*\*A check run is not one:\*\* `--pr` neither waits for one nor reads one/, 'the half that did not');
     assert.match(
-      pr,
+      review,
       /what \*required\* means is a forge fact no skill may decide/i,
       "§18.4's fourth count is why — a skill cannot hold the required-check list",
     );
-    assert.match(flat(body), /a check run is not a comment/i, 'the Rules list carries the distinction');
   });
 
   it('the release-note ask survives the flag', () => {
@@ -1499,7 +1521,8 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
   it('every document that shows the command shows the flag', () => {
     // Same rule as --all: the tables are where a reader learns the command exists, and a flag missing from
     // them is a flag nobody types.
-    assert.match(readTemplate('context/workflow.md'), /`\/orchestrate \[--pr\]`/, 'the tier table carries it');
+    // §58: the tier table went, as a third copy of the diagram above it and the command table below it.
+    assert.match(readTemplate('context/workflow.md'), /\| `\/orchestrate` \| one ad-hoc gated change \|[^\n]*under `--pr`/, 'the command table carries it');
     assert.match(
       readTemplate('context/workflow.md'),
       /A typed flag or a typed command is that ask/,
@@ -1544,7 +1567,7 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
     assert.ok(exists(path.join(templatesDir, 'skills', 'orchestrate', 'review.md')));
     assert.match(main, /\[`review\.md`\]\(review\.md\)/, 'the skill links it the way parallel.md is linked');
     assert.match(main, /## 8\. `--pr` — answer the review/, 'and it is a step, not a footnote');
-    assert.match(main, /\*\*Without the flag there is no step 8\.\*\*/, 'plain /orchestrate never reaches it');
+    assert.match(main, /Without the flag this invocation is over at step 6/, 'plain /orchestrate never reaches it');
     assert.match(loop, /Read this where step 7 of \[`SKILL\.md`\]\(SKILL\.md\) opened a pull request/);
   });
 
@@ -1583,11 +1606,8 @@ describe('--pr stays to answer the review, and the forge is what makes that resu
     assert.match(loop, /two loops per gate/, 'and the existing cap is reused rather than restated');
     assert.match(loop, /A round whose gates do not come back clean pushes nothing/i);
     assert.match(loop, /release-note ask is part of it/i, '§18.6 — the flag suppresses no question');
-    assert.match(
-      loop,
-      /Force-pushing and pushing the default branch are asked for by name every time/i,
-      'a second push is still a push',
-    );
+    // §58: the force-push line went; workflow.md's *never standing policy* is always loaded.
+    assert.match(loop, /the same branch, a fast-forward or nothing/i, 'a second push is still a push');
   });
 
   it('it resolves only what landed, which is the asymmetry that keeps the reviewer in charge', () => {
@@ -1909,7 +1929,7 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /review and merge are yours/i, "and git.md's line is quoted");
     assert.match(all, /stay alive watching a check run/i, 'no polling, same as --pr');
     assert.match(all, /It removes nothing either/i, 'and the tree it made outlives it');
-    assert.match(all, /Nothing merges, nothing waits for CI, and nothing is removed/, 'the Rules carry it');
+    // §58.5: the Rules line that restated this section went (RE-4), as /orchestrate's did (OR-6).
   });
 
   it('a moved version is not a shipped change, and the report has to say so', () => {
@@ -1929,14 +1949,14 @@ describe('/release is the one command that consumes notes, and the order is what
     assert.match(all, /The typed command is the permission, not a new answer/i);
     assert.match(all, /What it authorises is \*\*this invocation\*\*/);
     assert.match(all, /nothing here is written into \[`context\/git\.md`\]/i);
-    assert.match(all, /A sentence is not a command/i, 'and prose is not the ask');
+    // §58.5: RE-1 — the always-loaded copy is the one every command reads.
+    assert.match(flat(readTemplate('context/workflow.md')), /a sentence is not a command/i, 'and prose is not the ask');
   });
 
   it('every document that shows the command set shows it', () => {
     // Same rule as --all and --pr: the tables are where a reader learns a command exists.
     const workflow = readTemplate('context/workflow.md');
     assert.match(workflow, /\| `\/release` \| the one act that consumes notes \|/, 'the command table');
-    assert.match(flat(workflow), /`\/release` — cut the accumulated notes into a release pull request/, 'the tier table');
     assert.match(agentsBlockBody(), /`\/release`/, 'the always-loaded block');
     const readme = readFileSync(path.join(packageRoot, 'README.md'), 'utf8');
     assert.match(readme, /\| `\/release` \| consumes every note waiting on the default branch/, "the package README");
@@ -2141,7 +2161,8 @@ describe('/onboard adopts an existing AGENTS.md', () => {
     assert.ok(adopt > 0, 'the adoption step exists');
     assert.ok(prune > adopt, 'pruning comes after every step that writes a destination');
     assert.match(onboard, /Nothing is deleted here/, 'the adoption step deletes nothing');
-    assert.match(onboard, /Copy before cut/, 'the ordering is stated as a standing rule');
+    // §58.5: the Rules line *Copy before cut* went; Step 10 states the order where it acts.
+    assert.match(onboard, /Only now, with the six stubs written/, 'the ordering is stated where it acts');
   });
 
   it('the tracking step reports even when it has nothing to ask', () => {
@@ -2185,7 +2206,7 @@ describe('/onboard adopts an existing AGENTS.md', () => {
   });
 
   it('loses nothing it could not place', () => {
-    assert.match(onboard, /Never delete a claim you could not place/);
+    assert.match(onboard.replace(/\s+/g, ' '), /A claim you could not place stays exactly where it is/);
   });
 });
 
@@ -2375,9 +2396,11 @@ describe('what a change announces is an answer, not an assumption', () => {
     // verify.md's "a missing entry is skipped, never faked" generalised to a file whose entries are paths.
     // Writing a note invents policy for a path nobody answered for; refusing blocks ordinary work over a
     // gap in a configuration file.
-    for (const name of LANDS_SHIPPABLE) {
+    // §58: /orchestrate's copy went; workflow.md, always loaded, says it beside the sentence about that command.
+    for (const name of LANDS_SHIPPABLE.filter((n) => n !== 'orchestrate')) {
       assert.match(flat(skillBody(name)), /does not cover is named/i, `${name} reports the gap`);
     }
+    assert.match(flat(readTemplate('context/workflow.md')), /A path that file does not cover is reported, never guessed at/);
     assert.match(flat(answer), /named in the report, given no note, and left alone/i);
   });
 
@@ -2572,7 +2595,7 @@ describe('what a change announces is an answer, not an assumption', () => {
   it('landing a change is not shipping it, in every file that finishes work', () => {
     // The failure this closes is a report, not a file: an agent that lands a phase or retires a feature
     // says the thing is live, because nothing told it that a merge and a deploy are different events.
-    assert.match(flat(stub), /Landing a change is not shipping it/i, 'the rule is in the answer');
+    // §58.6: CX-8 — the stub's copy went; the standing rule below is read by every command that finishes work.
     assert.match(
       flat(readTemplate('context/workflow.md')),
       /Landing a change is not shipping it, and that holds for a deployed app as much as a published package/i,
@@ -2901,7 +2924,8 @@ describe('a defect the gate found has one home, and it is the ledger', () => {
     // The old rule wrote the finding before the loopback for this reason; the ledger row inherits it.
     const implement = flat(skillBody('feature-implement'));
     assert.match(implement, /before you escalate/i);
-    assert.match(implement, /Escalating is not a substitute for recording/i, 'the principle survives');
+    // §58: loopback.md's copy went; gates.md, read before either gate runs, holds the principle.
+    assert.match(flat(readTemplate('context/gates.md')), /Escalating is not a substitute for recording/i, 'the principle survives');
     assert.match(flat(workflow), /the row is written before the hand-back/i);
   });
 
@@ -3773,9 +3797,8 @@ describe('a question the plan could not settle has an end at close', () => {
   });
 
   it('a filed check goes on the bug shelf, as what it is and never into the backlog', () => {
-    // §24.4: the destination rule had two bodies in one file. It has one, and this section cites it.
-    assert.match(flat(workflow), /the shelf \*A bug is not a backlog entry\* already names/i, 'cited');
-    assert.match(flat(workflow), /the kind is not a bug/i, 'with the one thing that differs');
+    // §24.4: the destination rule had two bodies in one file. §58 took the citation out of workflow.md too:
+    // only /feature-close files one, and its branch file says where.
     assert.match(close, /wherever this project already files bugs/i, 'the destination is the project\'s own');
     assert.match(close, /\*\*Never the backlog label\*\*/, 'and the rule that governs it');
     assert.match(close, /filed as what it is, and\s*not as a bug/i, 'the kind is not the destination');
@@ -4088,7 +4111,7 @@ describe('a branch loads only where it applies', () => {
     ['feature-implement', 'activate.md', /A feature that is already `active` skips this step\.\*\* Where the feature step 1 resolved is not `active` — chosen from the ranking or named — read \[`activate\.md`\]/, 'Never improvise the command'],
     ['feature-implement', 'release-note.md', /\*\*Per phase\*\* → the note is part of this phase's scope\. Read \[`release-note\.md`\]/, 'Name no release tool'],
     ['feature-implement', 'observations.md', /Where the review raised one, read \[`observations\.md`\]/, 'Do not brief the next phase on either one'],
-    ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'Escalating is not a substitute for recording'],
+    ['feature-implement', 'loopback.md', /Where a gate failed, read \[`loopback\.md`\]/, 'A test-only fix never reaches the cap either'],
     ['feature-implement', 'all.md', /With it, read \[`all\.md`\]/, 'Never widen the flag to cover what it does not'],
     ['feature-plan', 'rank.md', /\*\*With no argument:\*\* read \[`rank\.md`\]/, 'Offer the top four'],
     ['feature-plan', 'replan.md', /has a plan: read \[`replan\.md`\]/, 'warn first, and get an answer before writing'],
@@ -4104,11 +4127,11 @@ describe('a branch loads only where it applies', () => {
     // §55: the check proposed for a kind that repeated.
     ['feature-close', 'checks.md', /\*\*Where a kind repeated, read \[`checks\.md`\]/, 'one edited standard makes the whole tree'],
     ['orchestrate', 'pr.md', /Then read \[`pr\.md`\]\(pr\.md\) beside this file, before the commit/, 'It cannot invent a branch'],
-    ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'Never write down an invocation you have not run'],
+    ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'test one assumption before writing it down'],
     ['onboard', 'ask-reviewer.md', /Read \[`ask-reviewer\.md`\]/, 'Say plainly what the fallback costs'],
     ['onboard', 'ask-git.md', /Read \[`ask-git\.md`\]/, 'Never negotiate away'],
     ['onboard', 'ask-tracking.md', /Read \[`ask-tracking\.md`\]/, 'Never write the tracker answer and delete the tree files in the same run'],
-    ['onboard', 'ask-verify.md', /Read \[`ask-verify\.md`\]/, 'This is the most valuable step in this command'],
+    ['onboard', 'ask-verify.md', /Read \[`ask-verify\.md`\]/, 'Verify *Prepare a fresh tree* in a tree that is actually fresh'],
     ['onboard', 'ask-stack.md', /Read \[`ask-stack\.md`\]/, 'Write "none" if there is none'],
     ['onboard', 'ask-release.md', /Read \[`ask-release\.md`\]/, 'This step installs nothing'],
     ['feature-implement', 'overlap.md', /read \[`overlap\.md`\]\(overlap\.md\) beside this file before anything of that phase is landed/, 'Its Note stops naming its tree', 'parallel.md'],

@@ -2,11 +2,7 @@
 
 ## Core Rules
 
-- Preserve behavior
-- Prefer additive refactors, finished in the same change
 - Write tests before refactoring untested code
-- Avoid massive rewrites unless explicitly requested
-- Ask before major architectural divergence
 
 ## Refactoring Strategies
 
@@ -86,8 +82,6 @@ Step 4: Confirm the test still passes
 
 Ask before:
 - Reorganizing the folder structure of a feature
-- Changing the state management approach
-- Replacing a library dependency
 - Changing how data flows through a module
 
 ## PRIORITY

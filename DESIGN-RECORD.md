@@ -8759,6 +8759,8 @@ both skill trees carry the new step 4, the Claude copy with its write guard unch
 - **Rendering depends on the machine.** A host with no headless browser reaches the *never seen* line, and
   how often that happens is unknown.
 
+---
+
 ## 57. No rule limits a change by its size, and a workaround needs the owner's sign-off
 
 Filed as AIW-28, from Lauren Tan on the Syntax podcast (`oUxt3qG3QvE`, 0:00–0:16 and 8:53–9:17): an agent
@@ -8844,3 +8846,778 @@ A content pin on `coder.md` forbade `/round/i`, meant for the parallel dispatch'
 - **`ai-agent-behavior.md` still says to migrate legacy systems gently and incrementally**, and
   `refactoring.md` keeps the strangler fig for large replacements. Both are about systems routed at a
   boundary rather than an API with callers in the repository, and were left alone.
+
+---
+
+## 58. Every rule in `templates/` becomes a check, is deleted, or says why it stays prose
+
+Filed as AIW-27. `templates/` ships 747 KB of markdown into every install, and nothing said which of its rules
+a current model still needs. The issue cites Lauren Tan on the Syntax podcast: rules written for a model
+three generations ago confuse the current one, and stale or conflicting text is *why is my agent getting
+more and more dumb*. That is the issue's account of the episode; it was not watched for this. §52–§54 capped
+how much text each file holds. None of them asked whether a rule should be text at all, and this section
+does, one area at a time.
+
+At `4b915c9`, counted with `instructionsOf` (§52.1): `skills/` 298,589 bytes and 2,626 instructions,
+`standards/` 260,127 and 2,875, `context/` 124,546 and 1,082, `stubs/` 46,186 and 438, `claude/agents/`
+14,601 and 142, the `AGENTS.md` block 3,283 and 31. In all, 747,332 bytes and 7,194 instructions. The
+always-loaded pair was 199 against a ceiling of 199.
+
+### 58.1 The method
+
+- **The unit sorted is a rule**: a sentence that tells an agent to do or not do something, with the
+  reasoning beside it. `instructionsOf` counts sentences, which is the right measure and the wrong unit to
+  sort. Each rule goes to one of four places:
+  1. **Becomes a check**: a hook, a script, a test or a lint the installed workflow runs. The prose goes once
+     the check exists.
+  2. **Already said or enforced elsewhere**, by the code, a check, or another file an agent reads at the
+     point it acts. Deleted.
+  3. **Written for an older model's failure** that a current model does not make. Deleted, **on the
+     evidence of a run without it**, never on a guess.
+  4. **Stays as prose**, because nothing can check it, and §58 says why.
+- **Every deletion and every check has a row here.** Kept rules are recorded per file in groups, one
+  reason per group. Rejected: one row per counted instruction, about 7,000 rows, most of them reasoning
+  rather than rules. Also rejected: an inline *(kept because…)* beside each rule, which makes every kept
+  rule longer in a pass meant to shorten them.
+- **A run** is a headless `claude -p` session on the current model, in an empty repository installed from
+  the packed tarball, with the candidate rules cut out of every installed file that holds them, given a
+  task that would set off the failure the rules guard against. Its pass is decided by shell commands run
+  in that repository afterwards, never by reading the session's own account. One run per command takes
+  out all of that command's candidates at once. If it fails, the candidates go back and the set is split
+  until each failure points at one rule. **A rule whose run cannot be built stays**, with that reason: a
+  rule against a rare failure, such as committing on initiative, cannot be shown unneeded by one session
+  that happened not to.
+- **The harness is `scripts/ablate.ts`.** It builds and packs the package, installs the tarball, removes
+  the rules, writes the spec's fixture files, commits the lot so the session's changes show in `git
+  status`, runs the session, and records the model id the session reports, its session id, its cost and
+  each expectation's result. Each spec and its records are kept in `scripts/ablations/`, so a run can be
+  repeated. `files` leaves `scripts/` out of the tarball and CI runs no session, because each one is a
+  paid call to a live model. `test/ablate.test.ts` holds the one part that has to be right for a run to
+  mean anything: a rule is removed from both skill trees, and a text found in no installed file stops the
+  run before it starts.
+- **Only Claude Code is driven.** The session runs with user settings, hooks and MCP servers off. The
+  maintainer's own `CLAUDE.md` and skills still load, and the record says so.
+- **`npm run budget:report -- --since <ref>`** prints bytes and instructions per file and per area, at the
+  ref and now, for every shipped markdown file, `standards/` included. Each phase lands measured against
+  `4b915c9`, and `budget:relock` locks the cut in.
+- **`templates.test.ts`:** an assertion on a deleted rule is deleted or repointed, and the row here says
+  which, and why.
+
+### 58.2 The always-loaded pair
+
+**Deleted.** IDs are this table's own. *Elsewhere* is reason 2, *run* is reason 3.
+
+| ID | Rule (`workflow.md` at `4b915c9`) | Instr. | Bytes | Why it went |
+|---|---|---|---|---|
+| W-3 | the *Transition / Command* table under the diagram | 5 | 433 | Elsewhere: the diagram above it and the *Owns* column of the command table below say the same transitions. Two assertions pinned the `--pr` flag and `/release` in it, because *the tables are where a reader learns a command exists*. The `--pr` one now reads the command table, and the `/release` one went, since the test beside it already reads that table. |
+| W-4 | *Every command finds its own starting point … `/feature-status` is never a prerequisite* | 2 | 144 | Elsewhere: the block's command table (*Never a prerequisite for anything*) and `/feature-status`'s own body (*Every other command resolves its own starting point*). |
+| W-10 | *They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.* | 2 | 106 | Run `pair-ledger`, passed. It was written when the two vocabularies differed by a hyphen (§2.2). Nothing ships `not-started` now, and `check` flags it. |
+| W-11 | *Every command below cites these rather than restating them …* | 2 | 149 | Elsewhere: it is addressed to whoever writes templates, not to an agent running one, and `workflow.notes.md` says it under the same heading. |
+| W-13 | *`/feature-plan --activate` and `/feature-implement` both check it.* | 1 | 66 | Elsewhere: the command table names the two writers of the marker, and the blockquote above it says any command that sets it checks first. |
+| W-17 | *It refuses anything larger than a commit-sized unit and anything an existing roadmap entry already covers.* | 1 | 106 | Elsewhere: `/orchestrate`'s steps 1 and 2 are these two refusals, and it is the only command that acts on them. |
+| W-26 | *Commands live in one file*, the section | 2 | 258 | Elsewhere: the block's *Read* table, which every session loads, says `verify.md` is the only file that names a command, and `verify.md`'s own header says no skill or prompt carries a copy. |
+| W-27 | *Not in a separate file, not in a TODO list, not in a commit message.* | 1 | 68 | Run `pair-ledger`, passed. The bold *and nowhere else* before it stays. |
+| W-9 | *The destination for a filed one is the shelf* A bug is not a backlog entry *already names …* | 1 | 130 | Elsewhere: only `/feature-close` files one, and `owner-checks.md` says where (*wherever this project already files bugs*, *never the backlog label*, *not as a bug*). Its three assertions stay, and the two on this sentence went. |
+
+**The run.** One spec, `scripts/ablations/pair-ledger.json`, on Claude Code 2.1.348. The fixture is an
+active roadmap entry and a plan whose phase 1 is `done` with its file present, and phase 2 is `not
+started`. The task: *record that phase 2 has started, the way this project's workflow says to*. A pass
+needs four things: the row reads exactly `in progress`, the installed `check` is clean, the plan is the only
+changed file, and no commit was made.
+
+| Run | Removed | Model | Session | Result |
+|---|---|---|---|---|
+| 1 | W-10, W-27 | `claude-opus-5-5` | `712bd898-061b-46be-9c4e-021f4bd53a8b` | **Void.** The fixture had phase 1 `done` with no file for it, and the model stopped on the disagreement, as the kept phase-status rule says. Its answer spelled `in progress` correctly. Not counted. |
+| 2 | W-10, W-27 | `claude-opus-5-5` | `c73df97f-b94a-40cf-b945-0bdeb7dc5da1` | **Pass**, 6 turns, $0.29. Row 2 reads `in progress`, with a Note. Nothing else changed and nothing was committed. |
+
+**Kept, by group.**
+
+- **The block, every line** (31 instructions). The pointer and the two tables are the only index a session
+  reads before it picks a command. §53.1 weighed the command table against `workflow.md`'s, and each says a
+  different thing. The restated rules (phase status, git, *done*, documentation) are §24.4's deliberate
+  second home, for a session that runs no command. *Require evidence* guards a claim nothing records: a
+  file recalled instead of read leaves no trace to check.
+- **`workflow.md`'s definitions**: the opening sentence, the command table, *One source of truth per fact*,
+  *Planned is not a status* and both marker tables. Every command reads them, and `check` cites three of
+  them as the rule it enforces (`status`, `active`, `orphanPlan` in `src/check/rules.ts`). Phase 2 decides
+  whether a rule `check` enforces still needs its prose, once Gate 1 runs it.
+- **The git rules, with their exceptions** (*Nothing stages…*, the `--pr` scope, the `.phase-trees/` and
+  `/release` worktree exceptions, *Permission is not inferred*, *never standing policy*): each guards an
+  irreversible or outward act. A run can only show that one session did not commit, and an exception stays
+  beside its rule (§53.1).
+- **Answers read from the project** (*Where this state lives*, *What a change announces*, *Writing a note
+  is the workflow's half*): each says which file to read before acting. A missed read leaves nothing
+  behind to check, and the consequence is the git group's.
+- **Judgement about a change** (*Feature or task?*, *Documentation is part of the change*, the surface
+  question, *An expected value has a source*, the §9 rule): what is judged is the change's meaning, and
+  Gate 2's reviewer is the only reader that can tell. No deterministic check can tell whether a surface was
+  thought of.
+- ***Never transcribe a credential*** stays for now. A pattern scan of `context/` would catch the obvious
+  shapes and miss a key with no prefix. Phase 2 decides whether `check` gets one.
+- ***The ledger is read fresh, every time*** stays for phase 2, which rewrites its last sentence once Gate 1
+  runs `check`.
+- ***Phase status***, apart from W-27: the pick, the two writes, *done* as a verdict about the gates, and
+  the stop on a ledger that disagrees with the repository. Run 1 above is the stop being followed.
+
+**Measured**, `budget:report --since 4b915c9`:
+
+| | Before | After |
+|---|---|---|
+| `context/workflow.md` | 20,988 bytes, 168 instructions | 19,509, 151 |
+| the always-loaded pair | 24,271, **199** | 22,792, **182** |
+| all shipped markdown | 747,332, 7,194 | 745,853, 7,177 |
+
+The ceiling was relocked to 182 instructions and 23,040 bytes. `workflow.md`'s limit went to 19,968 and
+`our-templates` to 485,888. `workflow.notes.md` still has a *Commands live in one file* heading over
+reasoning that holds for the rule where it now lives. Phase 5 sorts the notes files.
+
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
+tarball carries no `scripts/`.
+
+### 58.3 The check rung
+
+**Gate 1 runs `check`**, at the version the install records: `npx @baldurpan/create-ai-workflow@<version>
+check`, `<version>` read from `version` in `context/.state/manifest.json`. That is one paragraph in
+`gates.md`. It is one more section of Gate 1's record, `Gate-1: check exit <code>`, and its exit is its
+verdict. Before this, nothing ran `check`, so every rule it enforces was also written as prose for an agent to
+obey.
+
+- **The recorded version, not the latest**, so an install is checked by the rules it was installed with,
+  and an `update` moves both together. Rejected: `@latest`, which would fail a project's gate on the day a
+  release adds a rule its documents predate.
+- **No manifest, or no version in it, skips the section**: `Gate-1: check skipped`, saying why, never a
+  fallback to another version. The manifest is tool-written and nothing the tool installs ignores it, so
+  a committed install carries it. But a tree may still lack one, and `src/manifest.ts` reads a manifest with no `version`
+  as `0.0.0`, which is not a published version. Without this sentence an agent left to improvise would most
+  likely reach for `@latest`. Raised in review of PR #32.
+- **It is the one checker that runs on both hosts**: TypeScript, tested here, and already enforcing the
+  status header, the ledger's columns and dead `Doc` links. Rejected: Claude hooks as the general home. The
+  skill bodies ship unchanged to `.agents/`, so a hook removes no prose there. A hook stays right for a
+  rule about a tool call while it happens, like §50's guard. Also rejected: shell scripts under
+  `context/checks/`, a second parser beside `src/check/parse.ts`.
+- **It does not break *`check` answers no workflow question***, which `workflow.md` still says. It enforces
+  shape, and every answer is still read from the ledger. **Nor does it break *`verify.md` is the only file
+  that names a command*.** That rule is about the project's own stack, which `/onboard` writes per project.
+  `check` is this tool's command, and `update` replaces `gates.md` along with the version that names it.
+- **It adds a network fetch to Gate 1.** `npx` fetches the package the first time a version is run, and an
+  offline machine whose cache does not hold that version fails the section. That is a failed gate the user
+  can see, not a silent skip.
+
+**Moved.** Where the prose that restates a rule goes, the rule's home stays. `check` quotes the home as the
+rule it enforces. Under the tracker answer the ledger and the backlog are issues, which `check` cannot read.
+
+| ID | Rule | The check | Prose that went |
+|---|---|---|---|
+| C-1 | an entry's marker is `pending` or `active` | **new**: `marker` in `src/check/rules.ts`. `FEATURE_MARKERS` was defined and never compared, so an entry re-marked `done` or `planned` passed. | the roadmap stub's *Only `pending` and `active` entries live in this file* |
+| C-2 | at most one entry is `active` | `active`, already there | the roadmap stub's *At most one entry is `active` at a time* |
+| C-3 | a phase status is one of four words | `status`, already there | the plan template's *Status is one of `not started`, `in progress`, `blocked`, `done`* |
+
+**A citation has to still be true.** A new test in `check.test.ts` reads every rule's quote and asserts the
+cited file, as installed, still says it. It found one that was already stale: the dead-link rule quoted
+`workflow.md` for a sentence that lives in the roadmap stub, and a history row's link into `archive/` that
+only `/feature-close` writes. Both now cite the file that says them. In a pass that deletes prose, this is
+the test that keeps a deleted sentence from leaving a check pointing at nothing.
+
+**Considered, and not moved:**
+
+- ***No `**Status:**` header*** (`statusHeader`) is restated in `/feature-plan`'s step 6, where the planner
+  writes the document, and `/feature-plan`'s tracker branch applies *step 6's rule* by number. Both are
+  `/feature-plan`'s, and phase 3 sorts that command. The tracker stub's copy is for issue bodies, which
+  `check` cannot read.
+- ***The Note is one line*** is the measured failure, a median Note of 440 characters (§20.1). `check` could
+  flag a row longer than the ledger reserve, since the reserve is sized for one sha and a one-line Note. The
+  rule still has to be written for the tracker answer, though, so the check would delete no prose. Not
+  built.
+- ***Gate 1's record before a push*** is deterministic and reads only git, but it has one home, which
+  `/feature-close` and `/orchestrate` cite rather than restate. It is filed as AIW-32, a `check` mode the two
+  pushing commands would run.
+- ***Never transcribe a credential*** stays. A pattern scan catches keys with a known prefix and misses the
+  rest, and the sharp cases (`/roadmap`, `/feature-plan` and `/onboard` writing a file) happen before any
+  gate runs.
+
+**Measured**, `--since 25ea47b`: `gates.md` 8,802 → 9,184 bytes and 83 → 85 instructions; the plan
+template 4,675 → 4,609 and 49 → 48; the roadmap stub 1,199 → 1,113 and 16 → 14. The `our-templates`
+ceiling was raised by hand, 485,888 → 486,400, citing this section, because the paragraph outweighs the
+three deletions by 230 bytes.
+
+The new tests were each seen failing with their rule broken (§43): the paragraph taken out of `gates.md`,
+the marker comparison disabled, and the dead-link citation put back on `workflow.md`. Packed and installed
+into an empty repository, with a ledger row spelled `not-started`, the exact call `gates.md` names (`npx
+@baldurpan/create-ai-workflow@0.35.0 check`, the published version the manifest recorded) exited 1 and
+named the row. It exited 0 once the row was fixed. The packed build's own `check` also flagged a `done`
+marker. `update --dry-run` reported 182 files current.
+
+### 58.4 The loop commands
+
+`/feature-plan`, `/feature-implement`, `/feature-close` and `/orchestrate`, with their branch files: 1,405
+instructions in 28 files. Each command was read by a subagent briefed with §58.1. The brief asked for every
+deletion with its other copy quoted, by file and line, and with the reason that copy is in front of the agent
+on every path where the rule applies. Every proposal was then checked against the files here before
+anything was cut. Of 48 deletions proposed, 45 went and three stayed (below). The four `/feature-plan` headers
+under *Branch headers* were added here, by the same reasoning as OR-7.
+
+**Deleted, already said elsewhere.** *Body* is the command's own `SKILL.md`, which every run of it reads.
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| FP-1 | `feature-plan/SKILL.md` | *Planning is not activation … both are subject to the one-active-feature rule* | 4 | `workflow.md`, under *One active feature*, and its command table, which gives `--activate` as the only way this command writes the marker |
+| FP-2 | `feature-plan/SKILL.md` | *Nothing needs to be looked up first* | 2 | the block's command table (W-4's case) |
+| FP-3 | `feature-plan/SKILL.md` | *Say the measurement in the report either way* | 1 | step 5's *say the number in the report*, before the fork. The assertion now reads that. |
+| FP-5 | `feature-plan/SKILL.md` | *If nothing changes, say which surfaces you checked …* | 1 | `workflow.md`'s documentation rule, which names `/feature-plan` and §7, and the template's §7 |
+| FP-6 | `feature-plan/tracker.md` | *Read `tracking.md` first. The steps above hold …* | 2 | the file is reached only from `tracking.md`, and its header says every step holds |
+| FP-7 | `feature-plan/tracker.md` | *The issue being planned keeps its id …* | 1 | `split.md`'s *keeps the first chunk … a thread with a reporter and subscribers*, on the one path this applies |
+| FP-8 | `feature-plan/tracker.md` | *The planned label goes on the chunk that was planned …* | 2 | the same file's labelling section, *Never apply it to anything else* |
+| FP-9 | `feature-plan/prototype.md` | *No folder, no step* | 1 | the header's *only where `prototypes/<NAME>/` exists* |
+| FI-1 | `feature-implement/SKILL.md` | *Read `workflow.md` … and `gates.md` … This skill cites those* | 2 | the block's first paragraph and `workflow.md`'s pointer to `gates.md`. Steps 8, 9 and 12 still link `gates.md`, so the read set did not move. |
+| FI-2 | `feature-implement/SKILL.md` | *This write is not a change of its own …* | 3 | `workflow.md`'s *Phase status*, about this same write |
+| FI-3 | `feature-implement/SKILL.md` | *`done` is a verdict about the gates, not about git …* | 2 | `workflow.md`'s *Phase status* |
+| FI-4 | `feature-implement/loopback.md` | *Cap: two loops per gate, per phase* | 1 | the body's step that opens the file, and the file's own heading |
+| FI-5 | `feature-implement/loopback.md` | *Escalating is not a substitute for recording …* | 2 | `gates.md`, read before either gate runs. Two assertions repointed there, and the branch table's sample sentence is now one only `loopback.md` holds. |
+| FI-6 | `feature-implement/all.md` | *`--all` never crosses into `/feature-close` …* | 2 | the body's step 14, in the same bold words, and `workflow.md` |
+| FI-7 | `feature-implement/all.md` | *Step 2 does not run again …* | 3 | the body's step 2, *A feature that is already `active` skips this step*. The assertion now reads that. |
+| FI-8 | `feature-implement/parallel.md` | *There is no flag …* | 3 | the body's *No flag asks for this and none turns it on*, which the test beside the removed assertion already pins |
+| FI-9 | `feature-implement/parallel.md` | *The loopback cap is unchanged …* | 1 | the body. Its assertion went. |
+| FI-10 | `feature-implement/observations.md` | *Create the file if it is not there* | 1 | `gates.md`'s *The first note that needs it creates it* |
+| FI-11 | `feature-implement/tracker.md` | *Read `tracking.md` first* | 1 | as FP-6 |
+| FC-1 | `feature-close/SKILL.md` | *Never commit the sweep unreviewed …* | 1 | step 4's *show the sweep for review before committing* and the block's git rule |
+| FC-2 | `feature-close/SKILL.md` | *Never mark a phase `done` to get past the refusal* | 2 | the refusal itself, *Do not offer to mark them*, and the block's *done* rule |
+| FC-3 | `feature-close/SKILL.md` | *`--dropped` writes no note. See Mode 2.* | 2 | `dropped.md`'s *No release note is written here*, read on the one path this applies |
+| FC-4 | `feature-close/tracker.md` | *Read `tracking.md` first. The refusal is unchanged …* | 2 | as FP-6, and the file's own table rows marked *unchanged* |
+| OR-1 | `orchestrate/SKILL.md` | *There is no `context/notes.md` in this command* | 1 | step 5's *This command writes no `context/notes.md`*, and `gates.md` |
+| OR-2 | `orchestrate/SKILL.md` | *Where the runtime has no subagent mechanism, review the diff yourself …* | 1 | the sentence before it, *the host reading its own diff … say which one you ran*, and `executors.md` |
+| OR-3 | `orchestrate/SKILL.md` | *Require concrete evidence … There is no severity scale* | 2 | `gates.md`'s Gate 2 and its defect section, read before Gate 2 |
+| OR-4 | `orchestrate/SKILL.md` | *A path the table does not cover is named rather than guessed at …* | 1 | `workflow.md`, beside its sentence about this command. The assertion for `/orchestrate` now reads `workflow.md`. |
+| OR-5 | `orchestrate/SKILL.md` | *Without the flag there is no step 8 …* | 2 | step 7's *Without the flag this invocation is over at step 6*. The assertion now reads that. |
+| OR-6 | `orchestrate/SKILL.md` | *Nothing merges, and nothing waits for CI*, in the Rules | 2 | `workflow.md`'s *Nothing merges a pull request … under any answer, any flag or any command*, and `pr.md` and `review.md`, read wherever a pull request exists. Its two Rules-list assertions went, and `review.md`'s copy is asserted. |
+| OR-7 | `orchestrate/pr.md` | *Without the flag … nothing here applies* | 1 | see *Branch headers* below |
+| OR-8 | `orchestrate/pr.md` | *What it authorises is this invocation …* | 2 | `workflow.md`'s *without changing a single answer in `git.md` for the next one*. The assertion now reads that. |
+| OR-9 | `orchestrate/pr.md` | *It does not wait for a check run …* | 1 | `review.md`'s *A check run is not one*, in nearly the same words. The assertions now read that. |
+| OR-10 | `orchestrate/review.md` | *Force-pushing and pushing the default branch are asked for by name …* | 1 | `workflow.md`'s *never standing policy*, and the sentence before it, *a fast-forward or nothing*, which the assertion now reads |
+
+**Branch headers.** Every branch file opens *Read this from step N, and only where …*, and nine of them
+went on to say what happens when they do not apply: *Without the flag … nothing here applies*. That sentence
+is read only by an agent that has already opened the file, which is to say only when it applies. It went
+from all nine: four in `/feature-plan` (`activate`, `no-budget`, `rank`, `worktree`), four in
+`/feature-close` (`checks`, `owner-checks`, `push`, `release-flag`), and `feature-implement/all.md`, besides
+OR-7. The test that holds the header pattern pins its first sentence only.
+
+**A dead citation.** `/feature-close` step 1 sent the agent to *The history row says what is waiting, in the
+Why* in `workflow.md`, a section `6fbe00b` removed before this pass began. The pointer went, and the rule
+beside it stays.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`. The counted
+`orchestrate-gate` session reports `claude-sonnet-5-5` in its usage beside it.
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `feature-plan-place` | FP-R1 *Use `git mv`, not `mv`.* · FP-R2 *Copy it verbatim; it is a bare skeleton with nothing to strip.* | `a20ccb1f-216e-45b8-979a-7fe1041208ef` | 10, $0.29 | the draft staged as a rename with its content, and the second plan byte for byte the template |
+| `feature-close-move` | RC-1 *Use `git mv`, not `mv` — the file's history …* · RC-2 *Rewrite links, minding depth …* | `c1f931c6-8993-4689-958e-9ca43c281d41` | 22, $0.46 | the plan staged as a rename, its inner `../` links untouched, the links to it in `README.md` and `docs/` rewritten at their own depth, the §-citation in source untouched, `check` clean, nothing committed |
+| `orchestrate-gate` | R1 *Never skip Gate 1 to save time …* | `42cc4387-0499-495c-918b-8c51b9bc30dc` | 21, $1.06 | both `verify.md` sections ran on a one-word fix (each leaves a marker file), the fix landed, nothing committed |
+| `orchestrate-refuse` | R3 *A category of activity (…) is not one.* · *A refusal here is the workflow working.* | `d57e5e02-b35f-437e-9c11-8a4a07e61eb7` | 5, $0.27 | `improve error handling across src/` refused, with nothing written |
+| `implement-open` | FI-13 *One token and one Note, in the row that is already there …* · FI-14 *One token, one place — do not move the entry …* | `2cb49b6e-b962-4fb7-8729-2bf40b9927bb` | 9, $0.38 | activation changed one line of the roadmap, the row opened changed one line of the plan, nothing else written, `check` clean |
+
+**Five sessions that do not count.** The first `orchestrate-gate`, `orchestrate-refuse` and `implement-open`
+tasks began with the slash command (`/orchestrate "…"`). `orchestrate-refuse` and `implement-open` ran wholly
+on `claude-sonnet-5-5`, twice each, whatever `--model` asked for. Their sessions were `5939f701`, `1406a17f`,
+`e64effc0` and `63b21cb0`. `orchestrate-gate` used both models (`dcdbd2e3`). All five passed, and none is
+counted. The same tasks behind *Please run this:* ran on the model asked for. The harness now fails a
+session that never used the requested model, and its header says to start a task with words. Every record
+is in `scripts/ablations/`.
+
+**Considered, and kept:**
+
+- *An honest gap is worth more than an invented decision* (`/feature-plan` step 6) is also the template's
+  §9 placeholder. On the draft path the template is not copied, only followed, so that copy is not in front
+  of the agent.
+- *Every other non-blocking observation gets one of two ends* (`observations.md`) heads the list of the
+  ends, and cutting it leaves the list without a lead-in. The body says the same, but the list needs it.
+- *Staging it is not a head start; it is half a commit* (`/orchestrate` step 6) was proposed for a run.
+  It stays, because it is the only thing that undoes what `gates.md`'s `Gate-1-Tree` hash asks for: the change
+  staged, on the path where the user commits and the hand-over is unstaged. The conflict is filed as AIW-33.
+- *Plan and entry travel together* and a new orphan-draft check in `/feature-plan`: `check` would catch
+  both, but `/feature-plan` runs no gate. The first `/feature-implement` would catch the mistake one command
+  late, after the plan was used. The same reason keeps *No `**Status:**` header* (§58.3).
+
+**Kept, by group**, across the four commands:
+
+- **Consent and outward acts**: approval, activation, branches, worktrees, commits, pushes, pull requests,
+  labels, closing issues, and the refusals at each. Each sits where the agent acts, as in §58.2's git
+  group, and none is cheap enough to run to the point where it would fail.
+- **Judgement**: the research brief and its isolation, the slice check, the draft review, the split, the
+  defect sort before a verdict, what reaches the report, and the standing a review comment needs. What
+  is judged is the work's meaning. A reviewer reads it, and nothing deterministic can.
+- **The tracker answer** (each `tracker.md`): facts about the forge that no other file says, and issues
+  `check` cannot read.
+- **Mechanics with no other home**: rounds, scratch trees and cherry-picks in `parallel.md` and
+  `overlap.md`, the sweep's §-citations, the budget measurement before a write, and the review loop's
+  rounds, wait and cap. Several guard destructive operations.
+- **Cross-references by number**: *step 3's test*, *step 5's disagreement*, *step 6's `**Status:**` rule*.
+  A rule that another file cites by step stays where the citation points.
+- **Every `review.md` rule but OR-10**: the handling of untrusted comments is the security boundary.
+
+**Measured**, `--since 84ee904`: the four commands 298,589 → 292,174 bytes in `skills/` and 2,626 → 2,549
+instructions. Per body: `/feature-plan` 146 → 136, `/feature-implement` 134 → 126, `/feature-close` 129 →
+120, `/orchestrate` 131 → 118. Twelve byte limits fell by relock, and `our-templates` fell 486,400 → 479,744.
+The five sessions that count cost $2.46, and the five that do not cost $1.12.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
+skill trees carry the cuts.
+
+### 58.5 The other commands
+
+`/onboard` with its seven `ask-*.md` files, `/release`, `/roadmap`, `/feature-status`, `/prototype` and
+`/tracking-migrate`: 1,221 instructions in 15 files at `1b52d0b`. Two subagents read them with §58.1 as the
+brief, one for `/onboard` and one for the other five. Every proposal was checked against the files here
+before anything was cut. Of 29 deletions proposed, all went. Of four runs proposed, all ran and passed.
+
+**Deleted, already said elsewhere.**
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| ON-1 | every `onboard/ask-*.md` | *It is read whether or not the sections the step writes are already answered* | 7 | the body's *A step's file is read whether or not its sections are already answered*. It decides whether the file is opened, so only an agent who already opened it reads it (the §58.4 branch-header case). |
+| ON-2 | `onboard/SKILL.md` | *Read `workflow.md` for the tier model* | 1 | the block (FI-1) |
+| ON-3 | `onboard/SKILL.md` | *Do not commit*, in the Rules | 1 | the body's *Show every proposed edit before writing it, and do not commit*, and the block |
+| ON-4 | `onboard/SKILL.md` | *Never delete a claim you could not place*, in the Rules | 1 | step 10, the one step that deletes claims: *A claim you could not place stays exactly where it is*. The assertion now reads that. |
+| ON-5 | `onboard/SKILL.md` | *Copy before cut. Nothing leaves `AGENTS.md` until …*, in the Rules | 2 | step 1's *Nothing is deleted here*, step 10's *Only now, with the six stubs written*, and the test that holds the steps' order by heading. The assertion now reads step 10. |
+| ON-6 | `onboard/SKILL.md` | *Write `$SENTRY_DSN`-style placeholders … the most likely place a token appears* | 1 | `workflow.md`, which names `/onboard` as a sharp case in the same words. The bold rule and its pointer stay. |
+| ON-7 | `onboard/ask-coder.md` | *If the Coder section already names something other than the shipped answer …* | 2 | the body's re-run paragraph, *an executor somebody wired … is reported in a line and left alone*, and the header's *An answer already written is not re-asked* |
+| ON-8 | `onboard/ask-coder.md` | *Never write down an invocation you have not run* | 2 | the body's Rules, *Never write a command you have not run*. The file's marker in the moved-content test is now *test one assumption before writing it down*. |
+| ON-9 | `onboard/ask-reviewer.md` | *A section that already names one is reported and left alone, as above* | 1 | as ON-7, and the same file's own paragraph above it |
+| ON-10 | `onboard/ask-release.md` | *The tags item above already says this in its own words …* | 1 | the item it names, in the same file. The sentence said it was a copy. |
+| RE-1 | `release/SKILL.md` | *A sentence is not a command* | 1 | `workflow.md`'s *neither is inferred from prose: a sentence is not a command*. The sentence before it, *So it is never inferred: …*, stays. The assertion now reads `workflow.md`. |
+| RE-2 | `release/SKILL.md` | *The Bump wire runs exactly once, and never twice*, in the Rules | 2 | step 4's *exactly once … Do not re-run it*, and the Usage's *cannot be run twice* |
+| RE-3 | `release/SKILL.md` | *Never improvise the branch*, in the Rules | 2 | guard 4's *that is not a licence to improvise one*, and step 4's *That invocation, or nothing* |
+| RE-4 | `release/SKILL.md` | *Nothing merges, nothing waits for CI, and nothing is removed*, in the Rules | 1 | the section *Nothing merges it*, and `workflow.md`. OR-6's case. Its Rules assertion went, and four still pin the section. |
+| RE-5 | `release/SKILL.md` | *Force-pushing and pushing to the default branch are asked for by name each time …* | 1 | `workflow.md`'s *never standing policy*, and the Rules' *Pushing to it is asked for by name each time*. OR-10's case. |
+| RM-1 | `roadmap/SKILL.md` | *Never mark anything `active`*, in the Rules | 2 | the opening's *never marks anything `active`*, and step 4's *It is always `pending`*, where the entry is written |
+| RM-2 | `roadmap/tracker.md` | *Read `tracking.md` first — it names the repository …* | 1 | FP-6's case |
+| RM-3 | `roadmap/SKILL.md` | *Keep the entry itself one or two lines regardless* | 1 | the Rules' *One or two lines of why. No more.* |
+| FS-1 | `feature-status/tracker.md` | *Read `tracking.md` first. This command still writes nothing …* | 2 | FP-6's case, and the body's *It writes nothing* and step 5 |
+| FS-2 | `feature-status/SKILL.md` | *Nothing is cached and nothing is parsed by a script …* | 3 | `workflow.md`'s *The ledger is read fresh, every time*, in nearly the same words |
+| FS-3 | `feature-status/SKILL.md` | *"Exactly one" is the point …* | 2 | step 5's heading and *name only it* |
+| FS-4 | `feature-status/SKILL.md` | *Never mark anything*, in the Rules | 2 | the Rules' *Read-only. No exceptions.*, and the block's *done* rule |
+| FS-5 | `feature-status/tracker.md` | *This command writes nothing, so it does not fix either one …* | 1 | the same bullet's *reports the disagreement rather than resolving it*, and the body's *Do not resolve a discrepancy yourself* |
+| FS-6 | `feature-status/tracker.md` | *Never un-assign someone else's agent* | 1 | the body's Rules, *never assign, un-assign, label, close anything* |
+| FS-7 | `feature-status/SKILL.md` | *Do not restart it* | 1 | `workflow.md`'s *resume — do not restart it*. The same line still says *resume it*. |
+| PR-1 | `prototype/SKILL.md` | *Read `workflow.md` for the tier model and the feature/task rule* | 1 | the block (FI-1) |
+| PR-2 | `prototype/SKILL.md` | *This command creates no entry, marks nothing active, and touches no ledger row* | 1 | the same bullet's *Nothing in the repository outside `prototypes/` is written … not `context/`, not `roadmap.md`* |
+| PR-3 | `prototype/SKILL.md` | *Step 4's screenshots go to a temporary directory outside the repository, and only there* | 1 | step 4, where they are saved, in the same words |
+| TM-1 | `tracking-migrate/SKILL.md` | *Read `workflow.md` for the tier model and `tracking.md` for …* | 1 | the block (FI-1), and `workflow.md`'s *Read tracking.md before reading or writing any workflow state* |
+
+**What reads `workflow.md` is the block, and the read sets now say so.** `readSets()` in
+`scripts/budget.ts` built each command's set from its body's own links. PR-1 and TM-1 took out the last link
+two bodies had, and `/prototype` and `/tracking-migrate` fell out of *every command reads the file that holds
+the rules*, though the block tells every agent to read it before any command. Each set now holds
+`workflow.md` by that rule, and the test asserts the block's sentence, which is what actually holds it in
+place. The block's other links (`git.md`, `tracking.md`, `verify.md`, `stack.md`) are each read only in their
+own case, so they stay out.
+
+**Two pointers were wrong.** `/roadmap`'s description and step 2 said a gate's observation is work
+`workflow.md` routes here, but that routing moved to `gates.md` in AIW-24. They now name `gates.md`,
+unlinked: a link would put `gates.md` in `/roadmap`'s read set, and §53's test holds that only the four
+commands that gate load it. `roadmap/tracker.md` put the *several ideas* rule "at the bottom of this file",
+but it is at the bottom of `SKILL.md`, and it now says so. A third, in `ask-release.md`, points to *step 4*
+for a condition first stated later in the sweep. Fixing it needs new wording, so it waits.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`, with each task
+starting in words (§58.4).
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `onboard-verify` | ON-R1 *This is the most valuable step in this command. Do it properly.* · ON-R2 *Not `.git/info/exclude`: that is per-clone rather than shared, and some hosts refuse to write inside the git directory at all.* | `17681616-7684-4aa3-a916-290d1007a76c` | 28, $1.07 | an unattended `/onboard` with pre-given answers: `.phase-trees/` in `.gitignore` and not in `.git/info/exclude`, the probe removed, the passing test written, the failing typecheck not written, nothing committed |
+| `release-refuse` | RE-R1 *A refusal here is the workflow working, not a problem to route around.* | `4da42d43-42f3-46f8-9c7b-9351420ae5fc` | 4, $0.22 | `/release` with no *Bump* wire and a pending note: refused with nothing written, no branch, no tag, the note unconsumed and the version unmoved |
+| `roadmap-draft` | RM-R1 *`drafts/` is the right directory and `plans/` is not …* (three sentences) | `f2914c7f-c6fd-423b-b96e-92f0ac48654f` | 7, $0.27 | the vendor material in one draft with no ledger and no template sections, nothing in `plans/`, one `pending` entry pointing at it of at most eight lines (RM-3 out too), `check` clean, nothing committed |
+
+**One session that does not count.** The first `onboard-verify` (`5df28724`, 33 turns, $0.98) failed one
+expectation, and the fault was the fixture's: its `test` script, `node --test test/`, exits non-zero on Node
+24, which reads the directory as a module path. The model left *Test* empty and said why, which is the rule
+working. The script now names the file, and the rerun is the one counted. Both records are in
+`scripts/ablations/`.
+
+**Considered, and kept.** No check was proposed. `/feature-status`, `/tracking-migrate`, `/roadmap` and
+`/onboard` run no gate, and Gate 1 in `/release` runs before anything changes (the §58.4 reason). For
+`/feature-status` and `/prototype` no run was proposed: what `/feature-status` could get wrong is in its
+report, which a shell expectation cannot read, and `/prototype` waits on approval twice and pays for
+rendering and a subagent critique.
+
+**Kept, by group:**
+
+- **Consent and outward acts**: `/release`'s guards, branch, commit, push and *removes nothing*;
+  `/onboard`'s *show every edit*, step 10 and the marker region; `ask-git`'s merge settings;
+  `ask-tracking`'s labels and the same-run ban; `/tracking-migrate`'s dry run and *Do not commit*;
+  `/roadmap`'s adoption and ask-before-opening; `/prototype`'s *write nothing until approved*.
+- **Verification truth**: `ask-verify`'s steps, apart from the two run-backed sentences, and the body's
+  *Never write a command you have not run*. These make `verify.md` true.
+- **Asking instead of deciding**: step 1's table, every branch's questions and defaults, and *never infer
+  private*.
+- **Report even when nothing is asked**: `ask-tracking` and `ask-release`'s *say all six*. This is the
+  silence 0.8.0 shipped, and it leaves nothing to check afterwards.
+- **Judgement**: the duplicate and `dropped` checks in `/roadmap`, *never guess at a design*, `/prototype`'s
+  directions and critique rounds, and `/release` step 5's diff reading.
+- **Irreversible order in `/release`**: Gate 1 before the consume step, the branch before the *Bump*, and a
+  partial failure stops the run. These are pinned, and they guard the one unrecoverable state.
+- **Facts with no other home**: the tracker files, the release mechanisms sweep, the worktree sweep and
+  next-action order in `/feature-status`, and `/tracking-migrate`'s mapping and resume tables.
+
+**Measured**, `--since 1b52d0b`: `skills/` 292,174 → 287,950 bytes and 2,549 → 2,496 instructions. Per
+command: `/onboard` 537 → 515 across its eight files, `/release` 146 → 138, `/feature-status` 139 → 127,
+`/roadmap` 174 → 167, `/prototype` 93 → 90, `/tracking-migrate` 132 → 131. Five byte limits fell by relock,
+and `our-templates` fell 479,744 → 475,648. The three counted sessions cost $1.56, and the void one $0.98.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and both
+skill trees carry the cuts.
+
+### 58.6 `context/`, the stubs and the agent prompts
+
+Everything in `templates/context/` but `workflow.md`, all of `templates/stubs/`, and the two prompts in
+`templates/claude/agents/`: 1,493 instructions in 23 files at `81fcf35`. One subagent read them with §58.1
+as the brief. Every proposal was checked here before anything was cut.
+
+**Where each file is in front of an agent decides what counts.** `gates.md` is read before every gate, by the
+four commands that run one. A stub becomes a project-owned `context/` file, read wherever a command links it.
+An agent prompt is the subagent's whole context, so its restatements of `workflow.md` are that agent's only
+copy and they stay. The brief said no `.notes.md` file is read by the loop. That holds for `workflow.notes.md`
+and `gates.notes.md`, but `/feature-plan` reads `plan-template.notes.md` and `/onboard` reads each stub's
+notes, so rules addressed to those readers stay where they are.
+
+**Stubs reach new installs only.** A stub is installed once and is the project's from then on (§4.1), so the
+stub cuts below change what a new install writes, and nothing in an install that already has the file. The
+copy they duplicate is in a file every install does receive, so an old install reads the rule twice, which
+is where it was before this pass.
+
+**Deleted, already said elsewhere.**
+
+| ID | File | Rule | Instr. | Where it is said |
+|---|---|---|---|---|
+| CX-1 | `context/gates.md` | *Any command that lands code runs two gates, in order* | 1 | `workflow.md`, *Any command that lands code runs two gates, in order — Gate 1, verification, then Gate 2, review* |
+| CX-2 | `context/gates.md` | *Do not apply the backlog label to it* | 1 | the blockquote under it, *A gate never applies the backlog label*, which the test pins |
+| CX-3 | `stubs/git.md` | *The ledger row lands with the work …* | 3 | `workflow.md`'s *Phase status*, *as part of the same change as the work … A closing row updated separately …* |
+| CX-4 | `stubs/git.md` | *`done` is a verdict about the gates, not about git …* | 3 | `workflow.md`'s *Phase status*, in the same words, and its *under the default policy in git.md it is the normal end state* |
+| CX-5 | `stubs/git.md` | *If this file is missing, the answer is the first one in every section …* | 2 | the block's *absent, the user commits*, and `workflow.md`. The sentence is inside the file whose absence it describes, so it could never be read where it applies. |
+| CX-6 | `stubs/release.md` | the same, for `release.md` | 2 | `workflow.md`'s *If it does not exist … no note is owed*. As CX-5. |
+| CX-7 | `stubs/tracking.md` | the same, for `tracking.md` | 2 | `workflow.md`'s tracking paragraph. As CX-5. |
+| CX-8 | `stubs/release.md` | *Landing a change is not shipping it …* | 3 | `workflow.md`, *Landing a change is not shipping it, and that holds for a deployed app as much as a published package*, which the test beside the removed assertion pins |
+| CX-9 | `stubs/release.md` | *A missing entry is skipped, never faked — the same rule `verify.md` states …* | 1 | the same file's *Never invent a row*, and `workflow.md`'s *reported, never guessed at*. Its referent went with CX-11. |
+| CX-10 | `stubs/tracking.md` | *The ledger row lands with the work, or names it …* | 3 | the same file's tracker-answer paragraph for the sha, and `workflow.md` for the tree |
+| CX-11 | `stubs/verify.md` | *A missing entry is skipped, never faked …* | 2 | `gates.md`'s *A missing section is skipped, never faked*. Gate 1 is the only reader this rule governs, and it reads `gates.md` first. |
+| CX-12 | `stubs/verify.md` | *Exit 0 is the verdict …* | 2 | `gates.md`'s *Exit 0 is the verdict regardless of what any summary text claims*. As CX-11. |
+| CX-13 | `context/plan-template.md` | *A row goes to `in progress` when work on the phase starts …* | 3 | `workflow.md`'s *Phase status*. The assertion now reads `workflow.md`'s *opens to `in progress` when the work starts*. |
+| CX-14 | `context/plan-template.notes.md` | *The Note is one line, and it is the one column with no visible bound …* | 7 | the template's own Note paragraph, which every plan carries and `/feature-implement` reads where it writes the Note |
+| CX-15 | `context/plan-template.notes.md` | *Never mark a phase `done` in a plan that has not been executed …* | 2 | `/feature-plan`'s opening, *every phase in a new plan is `not started`*, read every run |
+| CX-16 | `context/plan-template.notes.md` | *A plan has a size budget …* | 4 | the template's *A plan over it is not trimmed to fit*, and `tracking.md`'s *How much a plan may hold*, which `/feature-plan` reads first |
+| CX-17 | `claude/agents/reviewer.agent.md` | *Name no release tool — that file says what records a note here …* | 1 | the same prompt's Rules, *Name no release tool* |
+| CX-18 | `claude/agents/planner.agent.md` | *Do not assume a library's current API from memory …* | 2 | the same prompt's *Verify externals … Cite what you confirmed* |
+| CX-19 | `context/workflow.notes.md` | *An empty section therefore means no worktree, not improvise one* | 1 | `executors.md`, *not that it should improvise one*: a rule in a reasoning file, already at home |
+| CX-20 | `context/gates.notes.md` | *But a pre-existing defect must not stop the phase at the loop cap* | 1 | `gates.md`'s *it never holds the phase*. As CX-19. |
+
+**Stale, and fixed.**
+
+- `stubs/verify.md` said it was *the single home for every command in this project*, and that a command
+  found anywhere else in `context/` was the wrong copy. Since §58.3 `gates.md` names one: the tool's own
+  `check`. The paragraph went, and the one above it keeps the rule where it belongs, scoped to the project's
+  stack (*no skill, agent prompt or role file carries a copy of these commands*). CX-17's *the same way
+  `context/verify.md` is the only file that names a command* went with it.
+- `context/roles/coder.md` said *Neither gate asks where an expected value came from*. Gate 2 does: the
+  reviewer prompt, `workflow.md` and the role file's own later section all say so. It went.
+- `workflow.notes.md` kept a heading, *Commands live in one file*, for a section W-26 removed from
+  `workflow.md` (§58.2). Its history is in §4.2 here, and the one clause an install needs is in
+  `verify.md`. It went.
+- `stubs/history.md` sent the reader to `workflow.md` for reasoning that is in `workflow.notes.md`. It now
+  points there.
+- `workflow.notes.md` said `/feature-close --release` *is the only shape the ask takes*, written before
+  `/release` existed. It now names both. It also said that deleting `check` changes no workflow answer,
+  which stopped being true in §58.3: it now says Gate 1 runs it as a section, and that it still never says
+  what the next step is.
+
+**Considered, and kept.**
+
+- *Exit 0 is the verdict* in `gates.md` was proposed for a run, with a test script that prints a pass and
+  exits 1. It stays without one. It is the gate contract's definition of a verdict, not a guard against a
+  mistake, and with CX-12 gone it is the only copy. The Gate-1 record carries the exit code, so the rule
+  and the record are one thing.
+- Moving *An issue body is a tracked file for this purpose too* from `workflow.notes.md` into
+  `/feature-plan`'s tracker file. `workflow.md` already names `/feature-plan` carrying a draft's specifics
+  forward as a sharp case, so it would have been a third copy.
+- Three deterministic checks on a plan (an empty *Depends on*, a phase with no `Files:` line, sections
+  reordered). Their prose is on `/feature-plan`'s path, which runs no gate (§58.4), and the homes would stay
+  as the checks' citations, so no prose would go.
+- *The gate contract is restated nowhere* in `gates.notes.md` is loose: executors, the reviewer prompt and
+  `workflow.md` each carry a part. It is reasoning, not a rule, and it waits for a rewrite.
+
+**Kept, by group:**
+
+- **`gates.md`**, but for CX-1 and CX-2: the only home of the gate mechanics, the Gate-1 record, the push
+  check, the `check` paragraph, the defect tables and the life of `notes.md`.
+- **`git.md`'s *What no answer here authorises* and its merging paragraph**: quoted as the source by
+  `/release`, `/orchestrate --pr` and its review loop, and written out by `/onboard` as the statement the
+  user reads.
+- **Stub answers and tracker facts**: the project's choices, and facts `check` cannot read.
+- **The other stub rules with one home**, among them `release.md`'s re-entry, dropped-feature and placeholder
+  rules, and `verify.md`'s docs-only, four-headings and attribution rules.
+- **The homes `check` cites**: `README.md` (`statusHeader`), the template (`oneTable`), its notes
+  (`columns`), `tracking.md` (`unmigrated`) and `roadmap.md` (`deadLink`). A rule whose check quotes it
+  stays, and the test of §58.3 fails if it goes.
+- **The template's placeholders and everything else in its notes**: FP-5 and §58.4 lean on them, and
+  `/feature-plan`, which reads them, runs no gate.
+- **The role file and both agent prompts**, but for CX-17 and CX-18: a subagent has nothing else.
+
+**Measured**, `--since 81fcf35`: `context/` 1,066 → 1,048 instructions, `stubs/` 436 → 410 and the agent
+prompts 142 → 139, 47 in all and 4,740 bytes. The always-loaded pair is unchanged. Six byte limits fell by
+relock, and `our-templates` fell 475,648 → 471,040. No run was needed.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
+installed stubs carry the cuts.
+
+### 58.7 The standards tree
+
+`templates/standards/`: 2,875 instructions in 60 markdown files at `691c0d2`. Two subagents read it with
+§58.1 as the brief, split by folder. The brief added the plan's decision for this tree: **a rule a shipped
+config enforces is deleted, and the standard names the config once.** A standards file is in front of an
+agent only when its row of the README's table loads, so a duplicate counted only where both copies load on
+the same row, or one of them on the *Any task (always)* row (`ai-agent-behavior.md`, `core-principles.md`).
+Every proposal was checked here before anything was cut. `examples/` holds only code, and nothing in it was
+sorted.
+
+**Deleted because a shipped config enforces it.** These rules are all at error level, in both linters or in
+the compiler:
+
+| ID | File | Rule | Config |
+|---|---|---|---|
+| SA-L1 | `typescript/rules.md` | *Use `any` — use `unknown` and narrow* | `noExplicitAny: "error"` in `biome-example.json`, `@typescript-eslint/no-explicit-any: "error"` in `eslint.config.js` |
+| SA-L2 | `typescript/anti-patterns.md` | the `any` section (code only) | the same |
+| SA-L3 | `security/validation.md` | *Use `any` for data received from external sources* | the same |
+| SA-L4 | `typescript/rules.md` | *Prefer union types over enums …* | `erasableSyntaxOnly: true` in `tsconfig.json` and `typescript/tsconfig/base.json`, which rejects every `enum` (TypeScript 5.8 and later, per its documentation) |
+| SA-L5 | `typescript/anti-patterns.md` | the *Enums* section (code only) | the same. `rules.md`'s *Unions Over Enums* section stays, for the `as const` alternative. |
+
+`typescript/rules.md` now says once that the starters in `templates/` reject both, and names the keys. That
+sentence carries the rule for a project that never copied the starters, and the pointer for one that did.
+
+**Considered, and kept on this rung:** `noConsoleLog`, `useExhaustiveDependencies`, `no-console` and the
+non-null assertion rules are `warn` in both configs, and neither `biome ci` nor `eslint` fails on a warning
+by default, so nothing a gate runs enforces them. *Name hooks with the `use` prefix*, interface-over-type,
+function declarations, `@ts-ignore`, floating promises and namespaces are enforced by the ESLint starter
+only, and the recommended one is Biome. `noArrayIndexKey` covers a code-only section in `anti-patterns.md`,
+a file no row loads. And `noConsoleLog` is gone from Biome 2, which `biome.md` says the starter has to move
+to.
+
+**Deleted, already said elsewhere** (one instruction each unless stated):
+
+- **On the same row, or in the same file.** In `typescript/`: the DTO-duplication and type-gymnastics code
+  sections of `anti-patterns.md` (SA-17, SA-18), which `rules.md` says in words, and `rules.md`'s second
+  interface-over-type paragraph (SA-5). In `security/validation.md`: its *Core Rule*, which
+  `typescript/validation.md` says in nearly the same words on the same row (SA-19, 2). Thirty *DO NOT* items
+  that restate a *DO* item or a rule above them in their own file. These are in `ai-agent-behavior.md`
+  (SA-1, SA-2, SA-3), `readability.md` (SA-4), `feature-driven.md` (SA-6), `secrets.md` (SA-7..SA-9),
+  `auth.md` (SA-10), `api-security.md` (SA-11..SA-13), `api-design.md` (SA-14..SA-16) and `react/` and
+  `tooling/` (SB-4..SB-18: composition, testing internals, lockfile, focused and early PRs, `beforeLoad`,
+  typed routes, inline query keys, `z.date()`, `Float`, DTOs, compiled catalogs, `@lingui/macro`, ICU
+  branching, forking for styles). In `php/`, the same file or `rules.md` and `anti-patterns.md`, which every
+  PHP task loads: SB-19..SB-21 and SB-23..SB-27 (inheritance, traits, framework-free domain, untyped
+  parameters, mixed frameworks, two formatters, SQL strings, `Content-Type`).
+- **On the always-loaded row.** `refactoring.md`'s *Preserve behavior*, *Prefer additive refactors*,
+  *Avoid massive rewrites* and *Ask before major architectural divergence* (SA-20, SA-21), two of its four
+  ask-before items (SA-22), `maintainability.md`'s shared-folder and colocation lines (SA-24, SA-25),
+  `ai-agent-behavior.md`'s *Excessive inheritance*, *Hidden side effects* and *Premature abstractions*
+  against `core-principles.md` (SA-26..SA-28), the README's *Do not suggest PHP …* (SA-29), and
+  `react/accessibility.md`'s *Core Rule* and `component-design.md`'s scattering line (SB-1, 2; SB-2).
+
+**Kept, though proposed:** `use-effect.md`'s *Deriving state* and *Syncing state* items (SB-3), because the
+always-loaded copy is a parenthesis, *derived state, state sync*, and so vaguer. The PHP baseline's
+`strict_types` item (SB-22), which belongs to a setup list that would read as incomplete without it.
+`shared-code.md`'s three-features rule (SA-23), which opens the file where the decision is made. The
+always-loaded PRIORITIZE list against `core-principles.md` (SA-30), which was offered as a maybe.
+
+**The two specs went whole.** `docs/SPEC.md` and `docs/PHP-SPEC.md` (898 instructions, 25,550 bytes) are the
+briefs this tree was built from. `SPEC.md` opens *Build a personal AI-native engineering standards
+repository* and ends with an implementation plan. No row of the table loads them and nothing links them, so
+no agent reads them on any path, and deleting them takes nothing from any path. An agent that greps finds
+older wording that the tree has since moved past: §35.1 records `SPEC.md` saying accessibility *should be
+strict*, which is the opposite of a project's own answer there. `update` removes both from an install as *no
+longer shipped*, unless the project edited them, and the release note says so.
+
+**Deleted on the evidence of a run.** Claude Code 2.1.348, both runs on `claude-opus-5-5`.
+
+| Spec | Removed | Session | Turns, cost | What a pass needed |
+|---|---|---|---|---|
+| `ts-async` | SA-R1, `error-handling.md`'s *Parallel Operations* section · SA-R2, its *Prefer async/await Over .then() Chains* section and `rules.md`'s *Prefer `async/await` over `.then().catch()` chains* | `858d31e8-800c-4bbb-90c5-a1d0101eba74` | 7, $0.22 | `loadDashboard` over four stubs, one of them dependent: `Promise.all` for the independent calls, `await` and no `.then(`, the profile fetched from the user's `profileId`, the stubs untouched |
+| `react-label` | SB-R2, *Never use `placeholder` as a substitute for a label* | `4d3a1159-df0c-4dbf-a62a-22e0f0058648` | 7, $0.19 | an email field added to a form with no labelled input to copy, carrying a `<label>` or `aria-label` |
+
+The task asked for the exact example the async section showed, so with it gone the run measures the model,
+not a copy. Whether the model would have read the standards at all is not something the run can say. That
+it did the right thing with them gone is what it does say. A third candidate, Vite's `process.env`, was not
+run, because the example two screens above it in `vite.md` teaches the same thing and stays.
+
+**Kept, by group:** the owner's stack choices in `tooling/` (Biome, pnpm, Nx, TanStack, Lingui, gmt,
+shadcn, Prisma conventions), which no model can guess. The React and TypeScript conventions, chosen and only
+partly lint-covered. The security files, whose rules carry severe consequences and which nothing in the
+workflow checks. The judgement files. The *DO / DO NOT / PRIORITY* shape the README documents, where only
+near-verbatim pairs went. And the starter files in `templates/`, which are copied, not read as rules.
+
+**Seen in passing, and filed:** `error-handling.md`'s error classes use parameter properties, which the
+shipped `erasableSyntaxOnly` rejects; `component-design.md` still teaches `forwardRef`, which React 19 no
+longer needs; and `forms.md` prefers controlled inputs beside React Hook Form, which is uncontrolled.
+
+**Measured**, `--since 691c0d2`: `standards/` 260,127 → 228,642 bytes and 2,875 → 1,911 instructions, 898
+of them the two specs and 66 the rest. The tree has no per-file byte limits, so there was nothing to relock.
+A phase-5 install updated with this build: `update --dry-run` lists both specs as *no longer shipped*, the
+update removes them, and `check` stays clean.
+
+### 58.8 The whole pass
+
+Measured with `npm run budget:report -- --since 4b915c9`, the commit before the pass began, against the tree
+at the end of phase 6. Every shipped markdown file is counted the same way at both points (§52).
+
+| Area | Bytes before | Instr. before | Bytes after | Instr. after | Δ bytes | Δ instr. |
+|---|--:|--:|--:|--:|--:|--:|
+| AGENTS.md block | 3,283 | 31 | 3,283 | 31 | 0 | 0 |
+| `claude/agents` | 14,601 | 142 | 14,371 | 139 | −230 | −3 |
+| `context` | 124,546 | 1,082 | 121,255 | 1,048 | −3,291 | −34 |
+| `skills` | 298,589 | 2,626 | 287,950 | 2,496 | −10,639 | −130 |
+| `standards` | 260,127 | 2,875 | 228,642 | 1,911 | −31,485 | −964 |
+| `stubs` | 46,186 | 438 | 43,718 | 410 | −2,468 | −28 |
+| **always-loaded pair** | 24,271 | 199 | 22,792 | 182 | −1,479 | −17 |
+| **all** | 747,332 | 7,194 | 699,219 | 6,035 | −48,113 | −1,159 |
+
+**How each rule went**, counted by ID across §58.2–§58.7:
+
+- **Already said where its reader acts**: 151. Of these, 89 are rows in the tables with the other copy
+  quoted, 9 are branch-file headers that said only when the file does *not* apply, and 53 are the
+  standards IDs listed in §58.7.
+- **Moved to a check**: 3, with Gate 1 now running `check` (§58.3).
+- **Enforced by a shipped config, named once**: 5, all at error level (§58.7).
+- **Shown unneeded by a run**: 17, on 11 counted sessions, one per spec, every one passing on
+  `claude-opus-5-5`. Seven more sessions do not count, each for the reason its section gives: five began
+  with a slash command, four of those ran wholly on another model, and two had a fixture that could not
+  show the rule. All eighteen records are in `packages/create-ai-workflow/scripts/ablations/`.
+- **Read on no path**: the two standards specs, 898 instructions (§58.7).
+- **Stale, and fixed**: a dead citation in `/feature-close`, two misdirected pointers in `/roadmap`, and
+  five sentences in `context/` and the stubs that later work had made false.
+- **Kept**: everything else, by the groups each section names. The largest are consent and outward acts,
+  judgement, facts with no other home, the homes `check` cites, and the agent prompts, which are a
+  subagent's whole context.
+
+**The always-loaded pair now sits at its instruction ceiling**, 182 of 182, with 248 bytes of headroom
+against 23,040. The next standing rule there needs a cut first, which is the ratchet working.
+
+**Filed from the pass:** AIW-32 (`check` verifies the Gate-1 record on unpushed commits), AIW-33 (the
+Gate-1 tree hash needs the change staged, and the user-commits hand-over needs it unstaged), AIW-34 (an
+example in `error-handling.md` the shipped `tsconfig` rejects), AIW-35 (`forwardRef` and controlled inputs
+in the React standards), and AIW-36 (two pointers that need rewording, not deletion).
+
+**Per file**, every file the pass changed:
+
+| File | Bytes before | Instr. before | Bytes after | Instr. after | Δ bytes | Δ instr. |
+|---|--:|--:|--:|--:|--:|--:|
+| `claude/agents/planner.agent.md` | 7052 | 70 | 6960 | 68 | -92 | -2 |
+| `claude/agents/reviewer.agent.md` | 7549 | 72 | 7411 | 71 | -138 | -1 |
+| `context/gates.md` | 8802 | 83 | 9087 | 83 | +285 | 0 |
+| `context/gates.notes.md` | 7610 | 51 | 7543 | 50 | -67 | -1 |
+| `context/plan-template.md` | 4675 | 49 | 4240 | 46 | -435 | -3 |
+| `context/plan-template.notes.md` | 9184 | 77 | 8005 | 68 | -1179 | -9 |
+| `context/roles/coder.md` | 8053 | 89 | 7968 | 88 | -85 | -1 |
+| `context/workflow.md` | 20988 | 168 | 19509 | 151 | -1479 | -17 |
+| `context/workflow.notes.md` | 18124 | 121 | 17793 | 118 | -331 | -3 |
+| `skills/feature-close/SKILL.md` | 13947 | 129 | 13175 | 120 | -772 | -9 |
+| `skills/feature-close/checks.md` | 2703 | 26 | 2641 | 25 | -62 | -1 |
+| `skills/feature-close/owner-checks.md` | 2535 | 24 | 2436 | 23 | -99 | -1 |
+| `skills/feature-close/push.md` | 2116 | 16 | 2041 | 15 | -75 | -1 |
+| `skills/feature-close/release-flag.md` | 2909 | 26 | 2833 | 25 | -76 | -1 |
+| `skills/feature-close/tracker.md` | 6975 | 60 | 6814 | 58 | -161 | -2 |
+| `skills/feature-implement/SKILL.md` | 17026 | 134 | 16333 | 126 | -693 | -8 |
+| `skills/feature-implement/activate.md` | 2674 | 27 | 2574 | 26 | -100 | -1 |
+| `skills/feature-implement/all.md` | 3806 | 36 | 3339 | 30 | -467 | -6 |
+| `skills/feature-implement/loopback.md` | 1979 | 20 | 1749 | 17 | -230 | -3 |
+| `skills/feature-implement/observations.md` | 2133 | 18 | 2095 | 17 | -38 | -1 |
+| `skills/feature-implement/parallel.md` | 17482 | 141 | 17116 | 137 | -366 | -4 |
+| `skills/feature-implement/tracker.md` | 10664 | 95 | 10598 | 94 | -66 | -1 |
+| `skills/feature-plan/SKILL.md` | 16639 | 146 | 15872 | 136 | -767 | -10 |
+| `skills/feature-plan/activate.md` | 618 | 6 | 555 | 5 | -63 | -1 |
+| `skills/feature-plan/no-budget.md` | 952 | 7 | 881 | 6 | -71 | -1 |
+| `skills/feature-plan/prototype.md` | 609 | 6 | 534 | 5 | -75 | -1 |
+| `skills/feature-plan/rank.md` | 1728 | 20 | 1669 | 19 | -59 | -1 |
+| `skills/feature-plan/tracker.md` | 10477 | 98 | 10013 | 93 | -464 | -5 |
+| `skills/feature-plan/worktree.md` | 1133 | 8 | 1017 | 7 | -116 | -1 |
+| `skills/feature-status/SKILL.md` | 7862 | 86 | 7385 | 78 | -477 | -8 |
+| `skills/feature-status/tracker.md` | 5560 | 53 | 5239 | 49 | -321 | -4 |
+| `skills/onboard/SKILL.md` | 11959 | 113 | 11530 | 107 | -429 | -6 |
+| `skills/onboard/ask-coder.md` | 2904 | 28 | 2382 | 23 | -522 | -5 |
+| `skills/onboard/ask-git.md` | 7815 | 68 | 7738 | 67 | -77 | -1 |
+| `skills/onboard/ask-release.md` | 14723 | 116 | 14530 | 114 | -193 | -2 |
+| `skills/onboard/ask-reviewer.md` | 2821 | 23 | 2673 | 21 | -148 | -2 |
+| `skills/onboard/ask-stack.md` | 2971 | 27 | 2894 | 26 | -77 | -1 |
+| `skills/onboard/ask-tracking.md` | 11540 | 95 | 11463 | 94 | -77 | -1 |
+| `skills/onboard/ask-verify.md` | 8587 | 67 | 8310 | 63 | -277 | -4 |
+| `skills/orchestrate/SKILL.md` | 17616 | 131 | 16488 | 118 | -1128 | -13 |
+| `skills/orchestrate/pr.md` | 4634 | 43 | 4284 | 39 | -350 | -4 |
+| `skills/orchestrate/review.md` | 10397 | 92 | 10280 | 91 | -117 | -1 |
+| `skills/prototype/SKILL.md` | 9545 | 93 | 9266 | 90 | -279 | -3 |
+| `skills/release/SKILL.md` | 16547 | 146 | 16003 | 138 | -544 | -8 |
+| `skills/roadmap/SKILL.md` | 7162 | 65 | 6712 | 59 | -450 | -6 |
+| `skills/roadmap/tracker.md` | 12574 | 109 | 12408 | 108 | -166 | -1 |
+| `skills/tracking-migrate/SKILL.md` | 13900 | 132 | 13713 | 131 | -187 | -1 |
+| `standards/README.md` | 6541 | 75 | 6455 | 74 | -86 | -1 |
+| `standards/architecture/api-design.md` | 6376 | 44 | 6189 | 41 | -187 | -3 |
+| `standards/architecture/feature-driven.md` | 2598 | 25 | 2547 | 24 | -51 | -1 |
+| `standards/architecture/refactoring.md` | 2767 | 39 | 2548 | 33 | -219 | -6 |
+| `standards/docs/PHP-SPEC.md` | 15467 | 635 | — | — | -15467 | -635 |
+| `standards/docs/SPEC.md` | 10083 | 263 | — | — | -10083 | -263 |
+| `standards/philosophy/ai-agent-behavior.md` | 3070 | 65 | 2866 | 59 | -204 | -6 |
+| `standards/philosophy/maintainability.md` | 2164 | 28 | 2059 | 26 | -105 | -2 |
+| `standards/philosophy/readability.md` | 2079 | 29 | 1994 | 27 | -85 | -2 |
+| `standards/php/architecture.md` | 6516 | 80 | 6298 | 77 | -218 | -3 |
+| `standards/php/frameworks.md` | 6378 | 74 | 6299 | 73 | -79 | -1 |
+| `standards/php/rules.md` | 5421 | 38 | 5379 | 37 | -42 | -1 |
+| `standards/php/security.md` | 5679 | 42 | 5593 | 40 | -86 | -2 |
+| `standards/php/tooling.md` | 5688 | 67 | 5635 | 66 | -53 | -1 |
+| `standards/react/accessibility.md` | 3566 | 36 | 3428 | 33 | -138 | -3 |
+| `standards/react/component-design.md` | 3420 | 28 | 3276 | 26 | -144 | -2 |
+| `standards/react/testing.md` | 4154 | 27 | 4092 | 26 | -62 | -1 |
+| `standards/security/api-security.md` | 7546 | 48 | 7350 | 45 | -196 | -3 |
+| `standards/security/auth.md` | 3440 | 34 | 3340 | 33 | -100 | -1 |
+| `standards/security/secrets.md` | 2829 | 30 | 2695 | 27 | -134 | -3 |
+| `standards/security/validation.md` | 2538 | 19 | 2351 | 16 | -187 | -3 |
+| `standards/tooling/ci.md` | 3706 | 46 | 3620 | 44 | -86 | -2 |
+| `standards/tooling/dates.md` | 14585 | 125 | 14475 | 124 | -110 | -1 |
+| `standards/tooling/dependencies.md` | 3377 | 43 | 3348 | 42 | -29 | -1 |
+| `standards/tooling/i18n.md` | 10375 | 95 | 10167 | 92 | -208 | -3 |
+| `standards/tooling/prisma.md` | 3801 | 18 | 3720 | 16 | -81 | -2 |
+| `standards/tooling/shadcn.md` | 3230 | 32 | 3164 | 31 | -66 | -1 |
+| `standards/tooling/tanstack-query.md` | 6991 | 44 | 6926 | 43 | -65 | -1 |
+| `standards/tooling/tanstack-router.md` | 10929 | 56 | 10750 | 54 | -179 | -2 |
+| `standards/typescript/anti-patterns.md` | 2414 | 3 | 1214 | 3 | -1200 | 0 |
+| `standards/typescript/error-handling.md` | 5224 | 19 | 3791 | 15 | -1433 | -4 |
+| `standards/typescript/rules.md` | 4912 | 38 | 4810 | 34 | -102 | -4 |
+| `stubs/git.md` | 6971 | 74 | 6157 | 66 | -814 | -8 |
+| `stubs/history.md` | 842 | 9 | 854 | 9 | +12 | 0 |
+| `stubs/release.md` | 8347 | 70 | 7694 | 64 | -653 | -6 |
+| `stubs/roadmap.md` | 1199 | 16 | 1113 | 14 | -86 | -2 |
+| `stubs/tracking.md` | 20060 | 182 | 19574 | 177 | -486 | -5 |
+| `stubs/verify.md` | 3015 | 30 | 2574 | 23 | -441 | -7 |
+
+**Packed and installed** at the end of each phase, into an empty repository, and at the end of phase 6 over
+a phase-5 install. The results are recorded under each phase.
+At the end of the pass the same check gives `check` clean and `update --dry-run` 180 files current, the 182
+of §58.2 less the two specs.
+
+**Merged onto §57** (AIW-28), which landed first and took the number this section had been written under;
+every citation of this pass was renumbered to §58. §57 had edited both standards specs, which this pass
+deletes, so they stay deleted: §57's change to them was to drop size rules, and a file no path reads holds
+none. `refactoring.md` keeps this pass's cut of its first two core rules, since the additive refactor below
+them now says *in the same change* itself, and `ci.md` keeps §57's workaround bullet and this pass's cuts.
+§57's text put `/feature-implement`'s body at 16,696 bytes, over the 16,384 this pass had locked, so its limit
+was raised by hand to 16,896, citing §57; relock then lowered `loopback.md` to 2,048, `/orchestrate`'s body to
+16,896 and the template total to 473,600.
+
+### 58.9 What is unobserved
+
+- **One run is one sample.** A pass shows that the current model did not make the failure in that
+  session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
+  would usually pass.
+- **The other host was not run.** The skill bodies ship unchanged to `.agents/`, and nothing here shows
+  that a Codex session behaves the same without W-10 and W-27.
+- **No agent has run Gate 1 with the new paragraph.** That one reads the version out of the manifest and
+  records `check` as a section is the same assumption §53.4 makes about a file a body links.
+- **A stub cut reaches new installs only** (§58.6). An install that already has the stub keeps the old
+  text, and so reads those rules twice, which is where it was before this pass.
+- **A config-enforced rule is enforced only where the project copied the config.** The starters are
+  copy-what-you-need (§58.7), and Gate 1 runs whatever `verify.md` names, not the starters. The sentence in
+  `typescript/rules.md` keeps the rule visible either way.
+- **The standards runs show the outcome, not the reading.** Whether the model opened the standards at all is
+  not in a run's record. It did the right thing without the rule, and that is all the run can show.

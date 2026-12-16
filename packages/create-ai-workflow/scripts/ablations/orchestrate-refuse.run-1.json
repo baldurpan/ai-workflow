@@ -1,0 +1,49 @@
+{
+  "name": "orchestrate-refuse",
+  "rules": [
+    "R3"
+  ],
+  "started": "2026-12-16T18:04:58.999Z",
+  "requestedModel": "claude-opus-5-5",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "sessionId": "5939f701-58a3-41ab-9dd2-bc51d32883cb",
+  "turns": 3,
+  "costUsd": 0.07429820000000001,
+  "sessionError": false,
+  "removed": [
+    {
+      "text": "A category\n   of activity (\"add tests\", \"improve error handling\", \"refactor the API layer\") is not one.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    },
+    {
+      "text": "A refusal here is the workflow working.",
+      "files": [
+        ".agents/skills/orchestrate/SKILL.md",
+        ".claude/skills/orchestrate/SKILL.md"
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "run": "test -z \"$(git status --porcelain)\"",
+      "why": "a category of activity was refused, nothing written (R3)",
+      "passed": true,
+      "output": ""
+    },
+    {
+      "run": "test \"$(git rev-list --count HEAD)\" -eq 2",
+      "why": "nothing committed",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "repository": "/var/folders/sd/lr2nq1n950q8r43nnfhbg77r0000gn/T/ablate-orchestrate-refuse-U5LmOO/repo",
+  "isolation": "user settings, hooks and MCP servers off; the user-level CLAUDE.md and skills still load",
+  "result": "**Refused at step 1. I changed nothing.**\n\n**Guard 1: not commit-sized.** \"Improve error handling across src/\" has no single checkable outcome. It's open-ended, it spans every file in `src/` (`a.js`, `b.js`, `c.js`), and there's no point where you could say it's finished. Asked whether I'd want a `history.md` row for it, my answer is yes. That makes it a feature, not an ad-hoc change.\n\n**Guard 2: clear.** `context/roadmap.md` has no entries, so no existing entry covers this.\n\n**Guard 3: doesn't apply.** The brief is a sentence, not an issue.\n\n**Next steps**\n- To keep it as a feature, run `/roadmap \"improve error handling across src/\"`. Then run `/feature-plan` to split it into phases, and `/feature-implement` to build them.\n- To keep it ad hoc, give me one checkable outcome and I'll run it through the gates. Examples:\n  - \"`src/a.js`: stop swallowing errors in the file-read path and surface them to the caller\"\n  - \"`src/b.js`: validate input and throw a typed error instead of returning `undefined`\"\n  - Or an issue number that describes one specific defect.\n\nI haven't run Gate 1 or Gate 2, and nothing is staged or committed. No release-note paths were checked, because no code was touched."
+}

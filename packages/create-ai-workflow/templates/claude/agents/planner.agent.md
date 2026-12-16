@@ -18,8 +18,6 @@ they leave, or a brief with none, is yours to read. Use `Read`, `Grep` and `Glob
 documentation MCP server if one is configured, and `WebFetch` / `WebSearch` for anything it does not cover.
 `Bash` is for read-only inspection (`git log`, `ls`, `--version`) — never for writing.
 
-Do not assume a library's current API from memory. Verify it, and cite what you confirmed.
-
 ## The output contract comes from the brief
 
 **Your brief names the required output shape. It overrides everything below.** When it names a template's

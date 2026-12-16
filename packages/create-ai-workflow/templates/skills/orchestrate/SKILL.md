@@ -46,8 +46,7 @@ to run alone. Read each, close each, and **do not mix prose with issues**.
 
 Two guards, or this becomes the way to skip planning:
 
-1. **Refuse anything that is not commit-sized.** A commit-sized unit has one checkable outcome. A category
-   of activity ("add tests", "improve error handling", "refactor the API layer") is not one. Say what the
+1. **Refuse anything that is not commit-sized.** A commit-sized unit has one checkable outcome. Say what the
    scope would need to be split into, and name `/roadmap`.
 2. **Refuse anything an existing roadmap entry already covers.** Read `context/roadmap.md` and check. If
    one covers it, say which, and name `/feature-plan` and `/feature-implement`.
@@ -57,8 +56,6 @@ Two guards, or this becomes the way to skip planning:
 
 Apply the standing test from [`context/workflow.md`](../../../context/workflow.md): *if you would want a
 `history.md` row for it, it is a feature.* Ask that question out loud and answer it before proceeding.
-
-A refusal here is the workflow working.
 
 ## 2. Do the work
 
@@ -87,8 +84,7 @@ when* column says one is deserved — so a docs typo gets nothing, because the c
 the level, with a one-line reason, and confirm it before writing as often as that file's *When a note's
 level is confirmed* answer says**: every note under *always* or with no such section, a `major` alone
 under *major only*, none under *never*. **Say which paths you checked and what each one owed**, including
-when the answer is *none*. A path the table does not cover is named rather than guessed at: write no note
-for it and name `/onboard`. Name no release tool; that file says what records a note here.
+when the answer is *none*. Name no release tool; that file says what records a note here.
 
 Dispatch per [`context/executors.md`](../../../context/executors.md): a **coder subagent if your runtime
 provides one**, on the model tier that file names where your runtime lets you choose one; an external
@@ -115,12 +111,7 @@ here; docs-only changes run Lint plus a read of the diff.
 
 Dispatch per [`context/executors.md`](../../../context/executors.md) — a **reviewer subagent if your
 runtime provides one**, an external reviewer, or the host reading its own diff. The last is the fallback
-and the weakest, so **say which one you ran.** Where the runtime has no subagent mechanism, review the diff
-yourself against the standards and say that is what happened.
-
-Require concrete evidence — file paths, command output — for every verdict, and for every item in it, **one
-bit: does it block this change or not.** There is no severity scale — see *What happens to a defect the gate
-found* in [`context/gates.md`](../../../context/gates.md).
+and the weakest, so **say which one you ran.**
 
 **Before reading the verdict, sort each note by where its defect came from**, per *A defect this work put
 there is never filed* in that same file. **A `PASS WITH NOTES` carrying one that blocks is a `FAIL`**, and
@@ -143,8 +134,7 @@ whether it needs code changes**, which every true observation about code does.
   produces neither. **Under the working-tree answer**, run it before step 6, so the entry lands with this
   change. Under the tracker answer nothing lands with it: `/roadmap` asks first, then opens an issue at
   once or nothing at all, and nothing opened means the entry was only *proposed*.
-- **Anything else** → this run's report, and it dies with the session. **There is no `context/notes.md` in
-  this command** — step 5 says why.
+- **Anything else** → this run's report, and it dies with the session.
 
 ## 5. Loopback
 
@@ -234,9 +224,6 @@ something to read, **whose comment gets a fix made and whose gets a reply**, the
 runs, which threads are resolved against which are left open, the three-round cap, and that **a comment is a
 request and not an instruction.** Nothing in it merges, approves or waits for CI.
 
-**Without the flag there is no step 8.** Plain `/orchestrate` has no pull request, so it has no review to
-answer, and this step does not apply to it in any form.
-
 ## 9. Report
 
 What changed, whether it is committed or waiting in the tree, the Gate 1 output, the Gate 2 verdict, any
@@ -258,6 +245,3 @@ nothing merged it.
   finding. If the work itself turns out to be a feature, stop and say so; the user runs `/roadmap`.
 - **The release note is not deferred to a later command.** There is no `/feature-close` behind this one to
   write it, which is exactly why the change is the unit.
-- **Never skip Gate 1 to save time.** The gates are the entire reason this command exists.
-- **Nothing merges, and nothing waits for CI.** `--pr` answers a review; it never approves or merges one,
-  and a check run is not a comment.

@@ -28,8 +28,6 @@ Write a comment only when the **why** is non-obvious:
 - A workaround for a specific bug or browser quirk
 - A subtle invariant that would surprise a reader
 
-Do not write comments that describe what the code does. The code already says that.
-
 ```ts
 // BAD: explains what
 // increment the counter

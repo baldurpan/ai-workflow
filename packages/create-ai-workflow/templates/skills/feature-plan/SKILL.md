@@ -8,11 +8,6 @@ description: "Promote one item from the Tier-1 backlog into a Tier-2 plan with a
 Turns one roadmap entry into a plan document, then **stops**. It never implements anything and never marks
 a phase `done` — every phase in a new plan is `not started`.
 
-**Planning is not activation.** Several features may hold plans at once; there is no "a feature is already
-active" refusal here. That is what makes planning ahead possible. Activation is `--activate` or
-`/feature-implement`, and both are subject to the one-active-feature rule in
-[`context/workflow.md`](../../../context/workflow.md).
-
 Read [`context/tracking.md`](../../../context/tracking.md) for where plans live. **Everything below is
 written for the working-tree answer**; where that file names the tracker, read [`tracker.md`](tracker.md)
 beside this file before step 1 — it says what changes.
@@ -24,8 +19,6 @@ beside this file before step 1 — it says what changes.
 /feature-plan "<name>"               # plan a named entry
 /feature-plan "<name>" --activate    # plan it, and mark it active
 ```
-
-**Nothing needs to be looked up first.** This command resolves its own starting point.
 
 ## Steps
 
@@ -51,10 +44,9 @@ The plan ends up at `context/plans/<NAME>-PLAN.md`, where `<NAME>` is the entry'
 upper-cased.
 
 - **If the entry's **Doc** names a draft in `context/drafts/`**, `git mv` it to that path and build the
-  plan on top of its content. Use `git mv`, not `mv`. Do not create a second file and do not leave the
+  plan on top of its content. Do not create a second file and do not leave the
   draft behind — a draft and a plan for the same feature is two documents disagreeing about one thing.
-- **Otherwise** copy [`context/plan-template.md`](../../../context/plan-template.md) to that path. Copy
-  it verbatim; it is a bare skeleton with nothing to strip.
+- **Otherwise** copy [`context/plan-template.md`](../../../context/plan-template.md) to that path.
   [`context/plan-template.notes.md`](../../../context/plan-template.notes.md) says what goes in each
   section.
 
@@ -180,8 +172,7 @@ beside this file, and write the plan without a number of your own.
 is edited for the feature's whole life: every row opens to `in progress` and then closes with a sha and
 its Note. That is what the reserve is, and a plan that only just fits has already failed.
 
-**Under the budget** → carry on to step 6. Say the measurement in the report either way; a check nobody
-can see the result of is one nobody trusts.
+**Under the budget** → carry on to step 6.
 
 **Over the budget** → the feature is more than one feature, and the answer is to split it. Read
 [`split.md`](split.md) beside this file — it holds the workarounds that are refused, how the split is
@@ -196,8 +187,7 @@ Fill in the template's shape. Then:
   that claims its own status is a copy that goes stale.
 - Fill in **§7 Documentation** from what the sweep found: one row per surface the feature changes, each
   assigned to the phase that carries it, **and that phase's `Files:` line names the same path.** A
-  documentation row with no phase is a follow-up nobody does. If nothing changes, say which surfaces you
-  checked and why none of them describe this — that is an answer, and leaving the section blank is not.
+  documentation row with no phase is a follow-up nobody does.
 - **Fill in §8 Verification with what proves each surface the question found** — the keyboard and contrast
   pass for something a person operates, the number to compare against §1's measurement for a hot path. A
   *private* `context/stack.md` *Audience* owes no contrast pass. A user interface gets an **end-to-end

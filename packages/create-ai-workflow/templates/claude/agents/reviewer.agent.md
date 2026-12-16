@@ -83,8 +83,7 @@ to name is that section's stop: back the workaround out and report the proper fi
 Then check whatever `context/release.md` requires of the paths this change touched. **Read that file's
 granularity answer before judging:** where it says a note is written once per feature, a phase owes
 nothing and a missing note is not a finding. Where it says per phase, a path whose row deserves a note and
-has none is a blocking finding like any other. Name no release tool — that file says what records a note
-here, the same way `context/verify.md` is the only file that names a command.
+has none is a blocking finding like any other.
 
 ### 3. Form blocking items
 
