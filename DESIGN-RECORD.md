@@ -9754,6 +9754,11 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
 - **Windows** has no `sh` outside Git Bash or WSL. There the check cannot start, and the shell's own exit
   code is not the 2 the gate's contract names, so whether an agent then says so and reviews without it is
   unobserved.
-- **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
-  teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
-  committed.
+- **The shipped standards' examples** under `standards/examples/` are tool-owned, so the check skips them
+  even in an install not yet committed. **AIW-30** took the comments out of `good/` all the same, because a
+  coder copies those files and they taught what the check reports: section dividers and notes such as
+  *derived state, computed during render*, which each file's documentation comment already said. One line,
+  *URL state, shareable and bookmarkable*, moved into that comment. `bad/` keeps its `// ✗` lines, since
+  they mark code that is wrong on purpose and nobody copies it. `test/comment-check.test.ts` runs the check
+  over `good/` as a coder's own new files and expects nothing, and over `bad/` and expects its `✗` lines, so
+  the first passing is the check reading the files; with the old `good/` put back it reported all nine.
