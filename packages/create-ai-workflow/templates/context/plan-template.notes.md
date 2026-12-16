@@ -16,7 +16,7 @@ should not need convincing again later.
 **§2 Constraints** — what the solution may not do. Runtime limits, compatibility promises, things already
 decided elsewhere that this must respect. Link to [`stack.md`](stack.md) rather than restating it.
 
-**§3 Decisions** — numbered `D1`, `D2`, … so later sections and source comments can cite them by number.
+**§3 Decisions** — numbered `D1`, `D2`, … so later sections, phases and commits can cite them by number.
 Each one: the decision, the alternative rejected, and why. This is the section that stops a question being
 re-litigated in three months.
 
@@ -111,8 +111,8 @@ a phase settles is answered in place, by that phase. Nothing here is archived un
 - **`/feature-plan` produces a reviewable skeleton plus open questions**, not a finished plan of record.
   §1, §3, §6.1 and §7 are the sections research can usefully draft — §7 in particular is a search, not a
   judgement call. §4 and §5 usually arrive as open questions.
-- **Cite by §-number, not by line number.** Source comments cite plan sections; line numbers rot on the
-  first edit, and a §-number survives the move into `archive/`.
+- **Cite by §-number, not by line number.** Line numbers rot on the first edit, and a §-number survives
+  the move into `archive/`. Code cites no plan: [`roles/coder.md`](roles/coder.md).
 - **Never mark a phase `done` in a plan that has not been executed.** Every phase in a new plan is
   `not started`.
 - **A plan has a size budget**, in *How much a plan may hold* in [`tracking.md`](tracking.md). It is

@@ -108,7 +108,10 @@ here; docs-only changes run Lint plus a read of the diff.
 
 ## 4. Gate 2 — review
 
-Dispatch per [`context/executors.md`](../../../context/executors.md) — a **reviewer subagent if your
+Run the comment check first, per *The gates* in [`context/gates.md`](../../../context/gates.md); what it
+reports is a `FAIL`, and step 5 fixes it.
+
+Then dispatch per [`context/executors.md`](../../../context/executors.md) — a **reviewer subagent if your
 runtime provides one**, an external reviewer, or the host reading its own diff. The last is the fallback
 and the weakest, so **say which one you ran.** Where the runtime has no subagent mechanism, review the diff
 yourself against the standards and say that is what happened.

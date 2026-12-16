@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
+import { templatesDir } from '../src/paths.ts';
+
+/**
+ * §55. The script Gate 2 opens with, run the way `context/gates.md` runs it: `sh`, from inside the
+ * repository, with an optional base. Every comment the change added that carries no URL is printed as
+ * `<path>:<line>: <text>`, and the exit code is the verdict.
+ */
+const script = path.join(templatesDir, 'context/comment-check.sh');
+const scratch = mkdtempSync(path.join(tmpdir(), 'aiw-comments-'));
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+const gitEnv = {
+  ...process.env,
+  GIT_AUTHOR_NAME: 'test',
+  GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_NAME: 'test',
+  GIT_COMMITTER_EMAIL: 'test@example.invalid',
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_NOSYSTEM: '1',
+};
+
+let repos = 0;
+
+function repo(files: Record<string, string> = {}) {
+  const dir = path.join(scratch, `repo-${++repos}`);
+  mkdirSync(dir);
+  const git = (...args: string[]) => {
+    const result = spawnSync('git', args, { cwd: dir, env: gitEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const write = (name: string, content: string) => {
+    mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    writeFileSync(path.join(dir, name), content);
+  };
+  git('init', '-q', '-b', 'main');
+  for (const [name, content] of Object.entries(files)) write(name, content);
+  git('add', '-A');
+  git('commit', '-q', '--allow-empty', '-m', 'base');
+  const check = (...args: string[]) => {
+    const result = spawnSync('sh', [script, ...args], { cwd: dir, env: gitEnv, encoding: 'utf8' });
+    return { status: result.status, lines: result.stdout.split('\n').filter(Boolean), stderr: result.stderr };
+  };
+  return { dir, git, write, check };
+}
+
+describe('the comment check reports what the change added', () => {
+  it('reports an added comment with no URL, by path and line, and exits 1', () => {
+    const r = repo({ 'src/a.ts': 'const a = 1;\n' });
+    r.write('src/a.ts', 'const a = 1;\n// the principled fix is longer\nconst b = 2;\n');
+    const result = r.check();
+    assert.equal(result.status, 1);
+    assert.deepEqual(result.lines, ['src/a.ts:2: the principled fix is longer']);
+  });
+
+  it('passes a comment that carries an http(s) URL, and exits 0 with nothing printed', () => {
+    const r = repo({ 'src/a.ts': 'const a = 1;\n' });
+    r.write('src/a.ts', 'const a = 1;\n// https://github.com/upstream/lib/issues/12\nconst b = 2;\n');
+    assert.deepEqual(r.check(), { status: 0, lines: [], stderr: '' });
+  });
+
+  it('does not report a comment already in the code on a line the change left alone', () => {
+    const r = repo({ 'src/a.ts': '// an old explanation\nconst a = 1;\n' });
+    r.write('src/a.ts', '// an old explanation\nconst a = 1;\nconst b = 2;\n');
+    assert.deepEqual(r.check().lines, []);
+  });
+
+  it('reads consecutive line comments as one, so a URL on any of its lines carries all of them', () => {
+    const r = repo({ 'a.py': 'x = 1\n' });
+    r.write('a.py', 'x = 1\n# https://bugs.python.org/issue1\n# and the second line of it\ny = 2\n\n# a new one\nz = 3\n');
+    assert.deepEqual(r.check().lines, ['a.py:6: a new one']);
+  });
+
+  it('reads two block comments as two, even on adjacent lines', () => {
+    const r = repo({ 'a.css': '' });
+    r.write('a.css', '/* https://example.com/spec */\n/* no link here */\na { color: red; }\n');
+    assert.deepEqual(r.check().lines, ['a.css:2: no link here']);
+  });
+
+  it('reports a block comment at its first line, by the first line that says anything', () => {
+    const r = repo({ 'a.ts': '' });
+    r.write('a.ts', 'const a = 1;\n/**\n * Explains the workaround.\n */\nfunction f() {}\n');
+    assert.deepEqual(r.check().lines, ['a.ts:2: Explains the workaround.']);
+  });
+
+  it('reports a trailing comment on a code line', () => {
+    const r = repo({ 'run.sh': '' });
+    r.write('run.sh', 'echo "$#" ${#x}\ncp a b # for now\n');
+    assert.deepEqual(r.check().lines, ['run.sh:2: for now']);
+  });
+});
+
+describe('what the comment check does not count as a comment', () => {
+  it('passes directives a tool reads, a shebang and a license header', () => {
+    const r = repo({ 'a.ts': '', 'b.py': '', 'c.go': '', 'd.rb': '' });
+    r.write(
+      'a.ts',
+      [
+        '/*! SPDX-License-Identifier: MIT */',
+        '// eslint-disable-next-line no-console -- the reason goes here',
+        '// @ts-expect-error the reason goes here',
+        '// biome-ignore lint/style: the reason goes here',
+        '/// <reference types="node" />',
+        '/** @param {string} x */',
+        'console.log(1);',
+        '',
+      ].join('\n'),
+    );
+    r.write('b.py', '#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\nx = 1  # noqa: E501\ny = 2  # type: ignore\n');
+    r.write('c.go', '//go:build linux\n\npackage main\n\nvar x = 1 //nolint:gochecknoglobals\n');
+    r.write('d.rb', '# frozen_string_literal: true\n# rubocop:disable Style/Foo\nx = 1\n');
+    assert.deepEqual(r.check(), { status: 0, lines: [], stderr: '' });
+  });
+
+  it('reads past comment markers inside strings', () => {
+    const r = repo({ 'a.ts': '', 'b.py': '', 'c.yml': '' });
+    r.write('a.ts', 'const u = "https://x.y"; const s = \'a // b\';\nconst t = `\n// in a template\n`;\nconst r = /\\/\\//g;\n');
+    r.write('b.py', 'x = "#not"\n"""a docstring # not a comment"""\n');
+    r.write('c.yml', 'a: "x # y"\nb: c#d\n');
+    assert.deepEqual(r.check().lines, []);
+  });
+
+  it('reads no file whose type it does not know, prose among them', () => {
+    const r = repo();
+    r.write('README.md', '# A heading, not a comment\n');
+    r.write('notes.txt', '// not code\n');
+    assert.deepEqual(r.check(), { status: 0, lines: [], stderr: '' });
+  });
+});
+
+describe('what the comment check reads as the change', () => {
+  it('reads an untracked file whole', () => {
+    const r = repo();
+    r.write('new.rs', 'fn main() {}\n// a new file\n');
+    assert.deepEqual(r.check().lines, ['new.rs:2: a new file']);
+  });
+
+  it('reads a renamed file by what the rename changed, not as a new file', () => {
+    const r = repo({ 'old.ts': '// an old explanation\nconst a = 1;\n' });
+    r.git('mv', 'old.ts', 'new.ts');
+    assert.deepEqual(r.check().lines, []);
+  });
+
+  it('reads committed work against the merge base of the base it is given', () => {
+    const r = repo({ 'a.ts': 'const a = 1;\n', 'other.ts': '// main removes this since\nconst o = 1;\n' });
+    r.git('checkout', '-q', '-b', 'feature');
+    r.write('a.ts', 'const a = 1;\n// committed on the branch\n');
+    r.git('commit', '-q', '-am', 'work');
+    r.git('checkout', '-q', 'main');
+    r.write('other.ts', 'const o = 1;\n');
+    r.git('commit', '-q', '-am', 'main moves');
+    r.git('checkout', '-q', 'feature');
+    assert.deepEqual(r.check().lines, []);
+    assert.deepEqual(r.check('main').lines, ['a.ts:2: committed on the branch']);
+  });
+
+  it('exits 2 outside a repository and on a base it cannot resolve', () => {
+    const outside = mkdtempSync(path.join(scratch, 'plain-'));
+    const plain = spawnSync('sh', [script], { cwd: outside, env: gitEnv, encoding: 'utf8' });
+    assert.equal(plain.status, 2);
+    assert.match(plain.stderr, /not inside a git repository/);
+    const result = repo().check('no-such-branch');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /no merge base/);
+  });
+});

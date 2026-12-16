@@ -8610,3 +8610,108 @@ The code reviewer on the first commit, three findings, all taken:
   gone it is true again, and the note no longer says a re-run opens fewer steps. The follow-up review
   found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
   `/orchestrate` only, and the read-set figure above says it measures where the links sit.
+
+## 55. A comment carries a URL, and Gate 2 checks the diff
+
+Filed as AIW-25. A comment is where an agent records a shortcut instead of fixing it — *the principled fix
+is longer, so here is a workaround, explained* — and the next agent reads the explanation and treats the
+workaround as settled. The issue cites Lauren Tan on the Syntax podcast, *nuance tends to lead to slop*:
+the only comment allowed is one that links an external URL, read as an upstream problem outside the
+project's control. That source was taken from the issue and not listened to for this. **The rule has to be
+one a script can check**: *comment only for constraints you cannot change* leaves room for argument, and
+*a comment carries a URL or it does not exist* does not.
+
+### 55.1 The rule
+
+**It has one home, `context/roles/coder.md`**, under *A comment carries a URL, or it does not exist*: a
+comment the coder adds contains an `http(s)://` URL, and what any other comment held goes into a name, a
+type, an assertion or a test. Directives a tool reads are not comments for it, and their reason goes on the
+directive. `gates.md` cites the section by title; the reviewer's rules and `plan-template.notes.md` point at
+the file. The coding principle that said *comment to record invariants, assumptions and external
+requirements* is now a naming principle, and the expected-value paragraph no longer offers *a comment beside
+the constant* except as a link to the published page that decided it.
+
+**Gate 2 opens with the check, in the host, before any review is dispatched.** `context/comment-check.sh`,
+tool-owned and run with `sh`, reads the working tree, untracked files included, against the merge base of
+its argument and `HEAD`. The argument defaults to `HEAD`, because the gates meet a change before it is
+committed; work already committed names the commit it started from. Each comment it prints is a blocking
+item, exit 1 is a `FAIL` looped back against the same cap as a review's, and exit 2, outside a repository
+or with no merge base, is said and reviewed without. `/feature-implement` and `/orchestrate` open their
+Gate 2 step with a sentence that points at the contract. **It reads only added lines**, so a repository
+that adopts the workflow keeps every comment it already has.
+
+**Why the host and not the reviewer.** `executors.md` lets the reviewer be the subagent, an external tool
+or the host reading its own diff, and only the Claude tree has a reviewer definition at all. The gate
+contract is the one place all three answers pass through, and an exit code needs no reader. The reviewer
+gains one rule: it never asks for a comment as a fix, since the check would refuse the fix.
+
+**Why not `verify.md`.** It is project-owned. A section there reaches no existing install, since `update`
+never touches the file, and a new stub heading would make `stubGaps` report a gap to every one of them,
+which is §23.4's second refusal and §17.2's constraint. `gates.md` is tool-owned and arrives with `update`.
+
+**Shipping a script is not §23.4's first refusal.** That one refused a script that would run a project's
+test runner, a command only `verify.md` may name. This one runs `git` and `awk` and nothing of the
+project's, like §50's guard. And where §23.4 declined to choose for a repository, this is a position the
+workflow takes for its own agents, the way test-first is.
+
+**What it reads as a comment.** A file is read by its extension, or its name for `Makefile`, `Dockerfile`
+and the like: `//` and `/* */` for the C family and JavaScript, `#` for Python, shell, Ruby, YAML, TOML
+and the rest, `--` for SQL, Lua, Haskell and Elm, `<!-- -->` for markup, and both for Vue, Svelte and
+Astro. A file it does not know is not read, Markdown and plain text among them, because prose is not code.
+**Consecutive line comments are one comment**, so a URL on any line of a paragraph carries it; block
+comments are one each, adjacent or not. Markers inside `'…'` and `"…"` on one line, backtick strings and
+Python triple quotes are skipped, a `#` counts only at the start of a word, and a `//` after `:` is a URL
+scheme. **A directive** is a comment that begins with an `@`-tag (`@ts-expect-error`, `@license`, a JSDoc
+tag) or with a lint, formatter, coverage or build marker on a list in the script (`eslint-disable`,
+`biome-ignore`, `noqa`, `# type:`, `//go:build`, `rubocop:` and others), or is a license header. A shebang
+on line 1 is never read.
+
+**The other passages the issue named.** `plan-template.notes.md` numbered §3's decisions so *source
+comments* could cite them, and its standing rule said source comments cite plan sections; both now say
+phases and commits do, and that code cites no plan. `/feature-close` no longer notes plan citations from
+source and keeps its *leave §-number citations alone* rule for commits and other plans. **`/prototype` is
+not exempt, and needs no exemption**: it runs no gate, so nothing would check it, and the comment that
+marked an invented token in `theme.css` duplicated `NOTES.md`, which already names which values were
+invented. The comment is gone; `NOTES.md` is the one home. In the standards, `readability.md`'s *Comments*
+section said to comment a hidden constraint, a workaround and a subtle invariant, which is the issue's
+case word for word, and now sends each to a name, a type, an assertion or a test, with a bug's URL for a
+workaround. `dates.md`, `biome.md` and `typescript/rules.md` put a suppression's reason on the directive.
+
+| Rejected | Why not |
+|---|---|
+| **a `create-ai-workflow` subcommand** | §6.4: nothing depends on the CLI. A gate that needs `npx` needs the network and runs a version the install did not pin. |
+| **Node, or a parser per language** | §50.1's reason: `node` is not certain where Claude Code came from its native installer, and a parser is a dependency per language. `sh`, `git` and POSIX `awk` are everywhere the gates run, and the misses are listed in 55.3. |
+| **a section in `verify.md`** | It reaches no existing install, and the heading would be a gap in every one (§23.4). |
+| **the check inside the reviewer** | Only one of `executors.md`'s three answers has a reviewer definition, and an exit code needs no judge. |
+| **a pre-commit hook** | §6.4 and §44.1: a hook fires on a person's own commits, which are theirs. |
+| **every line of a changed file** | An existing codebase would be flagged wholesale the first time it was touched, which the issue rules out. |
+
+### 55.2 What it cost
+
+Two limits raised by hand with a `§55` why: `context/roles/coder.md` 8192 → 9216, at 8984, and
+`context/gates.md` 8704 → 9728, at 9288; `our-templates` 481792 → 484352, at 483729. Every other file stayed
+inside its limit, and `/feature-implement` is at 135 instructions and `/feature-close` at 134. The always-loaded
+pair is untouched. `test/comment-check.test.ts` runs the script in fourteen throwaway repositories, and five
+tests in `templates.test.ts` pin the prose. **Each was seen failing with its rule broken (§43)**: ten
+mutations of the script, one per rule (the URL test, added lines only, directives, strings, grouping line
+comments, keeping blocks apart, the merge base, untracked files, renames), and the three prose pins against
+the templates as they were before this change. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
+in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyBox `awk`.
+
+### 55.3 What is unobserved, and what it misses
+
+- **No gate has run it in a live loop.** That an agent runs it before dispatching, and treats its output
+  as blocking, is the prose's claim.
+- **A changed line keeps its comment in the diff.** Editing code on a line with an old trailing comment, or
+  re-indenting an old comment, reports it: the line is added. The fix is the rule's, a URL or no comment.
+- **It is a heuristic, not a parser.** A marker inside a multi-line string it does not track, a `#` line in
+  a shell heredoc, and a `//` in a component's template text are reported. An apostrophe in unquoted YAML or
+  in template text hides a comment after it on that line. Lua's `--[[ ]]` and Haskell's `{- -}` are read on
+  their first line only, or not at all, and a Python docstring is a string and is not read.
+- **The directive list is a list.** A tool's directive not on it is reported; the fix is a line in the
+  script.
+- **Windows** has no `sh` outside Git Bash or WSL. There the check cannot start, and the shell's own exit
+  code is not the 2 the gate's contract names, so whether an agent then says so and reviews without it is
+  unobserved.
+- **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
+  teaching files a person reads, never in a change's diff, so the check never sees them.

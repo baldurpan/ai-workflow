@@ -19,7 +19,7 @@
 - Use type assertions (`as SomeType`) unless interfacing with third-party types you cannot change
 - Write duplicate DTOs for the same data shape (frontend + backend)
 - Perform type gymnastics — if a type is hard to write, the underlying design may be wrong
-- Use `// @ts-ignore` or `// @ts-expect-error` without a comment explaining why
+- Use `// @ts-ignore` or `// @ts-expect-error` without a reason on the directive itself
 - Use `namespace` or `module` declarations in new code
 
 ## Function Declarations Over Arrow Expressions

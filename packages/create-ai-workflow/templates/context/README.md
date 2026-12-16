@@ -35,6 +35,7 @@ generated "current state" file — hand-editing a ledger row changes every comma
 | [`plan-template.notes.md`](plan-template.notes.md) | what goes in each section of that skeleton | tool |
 | `<stub>.notes.md`, one beside each of the six stubs below | what each section of that stub takes, and its alternative answers written out — read by `/onboard` when it fills the stub, and by nothing in the loop | tool |
 | [`roles/coder.md`](roles/coder.md) | the coder system prompt — names no commands | tool |
+| [`comment-check.sh`](comment-check.sh) | the comment check Gate 2 opens with: every comment the change added that carries no URL | tool |
 | [`standards/`](standards/README.md) | engineering standards, loaded per that README's conditional table | tool* |
 | [`stack.md`](stack.md) | this project's runtime, layout, conventions, where it documents itself, and an index of your own files | project |
 | [`verify.md`](verify.md) | this project's real lint / typecheck / build / test commands | project |
@@ -75,7 +76,7 @@ hash, `update` walks that manifest, and a project-owned file is not in it — so
 
 | Tool-owned — replaced on `update` | Project-owned — unreachable by the updater |
 |---|---|
-| `README.md`, `workflow.md`, `gates.md`, `plan-template*.md`, every `*.notes.md`, `roles/` | `stack.md`, `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md` |
+| `README.md`, `workflow.md`, `gates.md`, `comment-check.sh`, `plan-template*.md`, every `*.notes.md`, `roles/` | `stack.md`, `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md` |
 | the skill and agent trees, the `AGENTS.md` block | `roadmap.md`, `history.md` |
 | `standards/` while it is ours and unmodified | `drafts/`, `plans/`, `archive/`, `notes.md`, `CLAUDE.md` |
 

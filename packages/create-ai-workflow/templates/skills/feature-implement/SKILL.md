@@ -167,8 +167,12 @@ A failure is the verdict — go to step 10 with the failing output verbatim as t
 
 ## 9. Gate 2 — review
 
-Dispatch per [`context/executors.md`](../../../context/executors.md), which holds one of three answers: a
-**reviewer subagent if your runtime provides one**, an external reviewer, or the host reading its own diff.
+Run the comment check first, per *The gates* in [`context/gates.md`](../../../context/gates.md); what it
+reports is a `FAIL`, and step 10 fixes it.
+
+Then dispatch per [`context/executors.md`](../../../context/executors.md), which holds one of three
+answers: a **reviewer subagent if your runtime provides one**, an external reviewer, or the host reading
+its own diff.
 
 The last is the fallback and the weakest — the session that wrote the code judging whether the code is good
 — so **say which one you ran**, every time. The first is the cheapest real independence available: a

@@ -70,7 +70,7 @@ Everything goes under `prototypes/<NAME>/` at the repository root, where `<NAME>
 
 | File | Holds |
 |---|---|
-| `theme.css` | every value the mockups use, in one place — the project's real tokens copied in, and invented ones marked with a comment |
+| `theme.css` | every value the mockups use, in one place — the project's real tokens copied in and the invented ones beside them, unmarked: `NOTES.md` names which are which |
 | `<screen>.html` | one self-contained page per screen, linking `theme.css` |
 | `NOTES.md` | the question this exists to answer, what it settled, what is still open, and which values were invented |
 

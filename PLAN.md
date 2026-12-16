@@ -99,6 +99,11 @@ into a new `context/gates.md`, read only by `/feature-implement`, `/orchestrate`
 `/feature-close`. The always-loaded pair falls from 274 instructions to 199, and holds there under a
 ratchet beside its byte ceiling; the six commands that run no gate read 75 fewer.
 
+**Pending, not yet released: §55** (AIW-25), a comment the change added carries an `http(s)://` URL or it
+does not exist. The rule lives in `roles/coder.md`, and Gate 2 opens with `context/comment-check.sh`, plain
+`sh`, `git` and `awk`, which reads the diff against its base and reports each added comment without one;
+directives a tool reads are not comments for it. The passages that said the opposite are gone.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says
