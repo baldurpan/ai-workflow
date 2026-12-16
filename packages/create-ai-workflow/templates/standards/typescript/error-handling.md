@@ -97,19 +97,21 @@ void sendAnalyticsEvent(payload);
 
 ```ts
 class AppError extends Error {
-  constructor(
-    message: string,
-    readonly statusCode: number,
-    options?: ErrorOptions,
-  ) {
+  readonly statusCode: number;
+
+  constructor(message: string, statusCode: number, options?: ErrorOptions) {
     super(message, options);
     this.name = this.constructor.name;
+    this.statusCode = statusCode;
   }
 }
 
 class ValidationError extends AppError {
-  constructor(message: string, readonly fields: Record<string, string[]>) {
+  readonly fields: Record<string, string[]>;
+
+  constructor(message: string, fields: Record<string, string[]>) {
     super(message, 422);
+    this.fields = fields;
   }
 }
 

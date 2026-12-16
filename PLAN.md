@@ -1201,7 +1201,7 @@ the per-file table is §58.8. `packages/create-ai-workflow/scripts/ablate.ts` is
 had to justify, and `node scripts/budget.ts --since <ref>` is the measure. What is open:
 
 - **Filed:** AIW-33 (Gate-1's tree hash against the unstaged hand-over), AIW-34, AIW-35 and AIW-36
-  (§58.8). AIW-32 is built: the push runs `check --gate-record <base>` (§60).
+  (§58.8). AIW-32 is built: the push runs `check --gate-record <base>` (§61).
 - **Unobserved, and worth a run when it is cheap** (§58.9): one sample per deletion, no Codex session, and
   no agent has yet run Gate 1 with `check` in it.
 - **The method is the standing one now.** A rule added to `templates/` starts as a check where one can see

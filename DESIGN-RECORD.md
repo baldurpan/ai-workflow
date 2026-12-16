@@ -9758,15 +9758,43 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
   teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
   committed.
 
-## 60. The push runs `check --gate-record` instead of reading `git log` by hand
+---
 
-Filed as AIW-32, from §58.4. *Gate 1 leaves a record* in `gates.md` asks `/feature-close` and
+## 60. Where the user commits, the hand-over leaves the tree line out
+
+Filed as AIW-33, while §58.4 sorted `/orchestrate`. AIW-25 merged while this was in review and took §59, so this section is §60. `gates.md` ends Gate 1's record with `Gate-1-Tree:`,
+`git write-tree` once the change is staged, and told the agent to hand the user *the record's lines* where
+the user commits. `/orchestrate` step 6 and `/feature-implement` hand that change over unstaged. An agent
+following both either staged half the user's commit or could not take the tree.
+
+**It was a regression, not a gap.** §44.1 left the tree line out of that hand-over on purpose: taking one
+means staging, and staging is half the user's commit (§4.7). §51 changed *the `Gate-1:` lines* to *the
+record's lines* so the `Loopback:` lines would travel too, and that wording took the tree line in with them.
+The sentence now hands over the record *all but `Gate-1-Tree`, which needs staging*. To fit `gates.md`'s
+limit, the line's gloss went from *the tree that commit holds when it is made* to *its tree*; *once the change
+is staged* still says which. The push check reads *any* `Gate-1-Tree:` lines, so the user's commit, carrying
+the handed-over `Gate-1:` lines and no tree, passes it, as §44.1 intended. A test in `templates.test.ts` holds
+the sentence.
+
+| Rejected | Why not |
+|---|---|
+| **the tree from a temporary `GIT_INDEX_FILE`** | It leaves the user's index alone, but it hashes the whole working tree, and the user's commit is whatever they stage. Commit a subset, or anything beside the change, and the line names a tree the commit does not have, so the user's own commit fails the push check §44.1 built the line for. |
+| **stage, take the tree, unstage** | The same mismatch, plus a step that touches the user's index and has to be undone, on the path that exists so the agent leaves the index alone. |
+
+`gates.md` 9205 → 9215 bytes, inside its limit of 9216; merged with §59, 9789 → 9799, inside 10240. **Not observed**: no run has handed a record over
+since the change.
+
+---
+
+## 61. The push runs `check --gate-record` instead of reading `git log` by hand
+
+Filed as AIW-32, from §58.4. AIW-33 merged while this was in review and took §60, so this section is §61. *Gate 1 leaves a record* in `gates.md` asks `/feature-close` and
 `/orchestrate --pr`, before they push, to read every commit not on the remote's default branch against one
 sentence: `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines including the commit's own tree,
 merges and `/feature-close`'s own commits aside. That is deterministic and reads only git, so an agent
 reading `git log` against it was the one part of the rule a program does better.
 
-### 60.1 The rule
+### 61.1 The rule
 
 **`check --gate-record <base>` reads `<base>..HEAD`**, merges left out, and prints each commit that fails
 with what is wrong: no `Gate-1:` line at all, a section that did not exit `0`, a `Gate-1:` line that is
@@ -9800,10 +9828,11 @@ least seven characters, `git write-tree` writing the full one.
 | **defaulting `<base>` to `origin/HEAD`** | It is not set in every clone, and §44.1 chose the remote's default branch because a stale local ref counts commits already merged. The agent names it. |
 | **removing the sentence from `gates.md`** | It is the rule, and the fallback without a version reads it. The command is how it is checked, as `check` is for the ledger's rules. |
 
-### 60.2 What it cost, and how it was verified
+### 61.2 What it cost, and how it was verified
 
 `context/gates.md` 9,789 → 10,071 bytes, inside its 10,240 limit; `our-templates` is at 475,629, inside
-475,648, after cutting three clauses from the first draft that restated the paragraph. The always-loaded pair
+475,648, after cutting three clauses from the first draft that restated the paragraph. Merged with §60,
+`gates.md` is 10,081 and `our-templates` 475,639. The always-loaded pair
 is untouched. `src/check/gate-record.ts` is
 the check and `test/gate-record.test.ts` runs it in seventeen throwaway repositories: a whole record, a
 skipped section, the user-commits record with no tree line, an empty range, a commit made by hand, a failing
@@ -9819,7 +9848,7 @@ from the tarball exited 1 naming a commit made by hand, 0 with it exempt, and 1 
 §58.3; both now say Gate 1 runs it and that every workflow answer is still read from the ledger. §44.3's
 *`check` cannot verify a record* is superseded by this section.
 
-### 60.3 What is unobserved
+### 61.3 What is unobserved
 
 - **No push has run it in a live loop.** That `/feature-close` passes its own shas to `--exempt`, and that
   an agent treats exit 1 as the stop the paragraph names, is the prose's claim.
