@@ -20,9 +20,12 @@ export interface Failure {
 }
 
 const GATE_LINE = /^\s*Gate-1:\s*(.*?)\s*$/;
+const TREE_PREFIX = /^\s*Gate-1-Tree:/i;
 const TREE_LINE = /^\s*Gate-1-Tree:\s*([0-9a-f]+)\s*$/i;
 const EXIT = /^(.*?)\s+exit\s+(-?\d+)$/;
 const SKIPPED = /^(.*?)\s+skipped\b/;
+/** An exit code anywhere in a line that did not end in one: `Test exit 1, rest skipped` is not a skip. */
+const ANY_EXIT = /\bexit\s+-?\d+/;
 
 /** What is wrong with one commit's record; empty when it passes. */
 export function recordProblems(message: string, tree: string): string[] {
@@ -40,12 +43,16 @@ export function recordProblems(message: string, tree: string): string[] {
         if (exit[2] !== '0') reasons.push(`\`Gate-1: ${body}\` — a section that did not exit 0`);
         continue;
       }
-      if (SKIPPED.test(body)) continue;
+      if (SKIPPED.test(body) && !ANY_EXIT.test(body)) continue;
       reasons.push(`\`Gate-1: ${body}\` — neither \`exit <code>\` nor \`skipped\``);
       continue;
     }
-    const treeLine = TREE_LINE.exec(line);
-    if (treeLine) trees.push((treeLine[1] as string).toLowerCase());
+    if (TREE_PREFIX.test(line)) {
+      // An unreadable tree line must not pass as no tree line: that would turn off the rewrite check.
+      const treeLine = TREE_LINE.exec(line);
+      if (treeLine) trees.push((treeLine[1] as string).toLowerCase());
+      else reasons.push(`\`${line.trim()}\` — not a tree hash`);
+    }
   }
 
   if (gateLines === 0) reasons.push('no `Gate-1:` lines — Gate 1 left no record on it');

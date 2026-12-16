@@ -108,6 +108,18 @@ describe('a commit fails, and is named', () => {
     assert.match(recordProblems('Gate-1: Test passed', '0'.repeat(40)).join('\n'), /neither/);
   });
 
+  it('fails a skip that carries an exit code', () => {
+    assert.match(recordProblems('Gate-1: Test exit 1, rest skipped', '0'.repeat(40)).join('\n'), /neither/);
+  });
+
+  it('fails a Gate-1-Tree line it cannot read, rather than treating it as absent', () => {
+    const tree = 'a'.repeat(40);
+    for (const line of ['Gate-1-Tree: `aaaaaaaa`', 'Gate-1-Tree: aaaaaaaa (staged)', 'Gate-1-Tree: zzzzzzz']) {
+      assert.match(recordProblems(`Gate-1: Lint exit 0\n${line}`, tree).join('\n'), /not a tree hash/, line);
+    }
+    assert.deepEqual(recordProblems('Gate-1: Lint exit 0\nGate-1-Tree: aaaaaaaa', tree), []);
+  });
+
   it('fails an amend that changed what the commit holds', () => {
     const r = repo();
     r.commit('a.txt', 'a\n', PASSING);
