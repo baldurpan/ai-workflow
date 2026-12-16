@@ -3,14 +3,14 @@
 **The tool is built and tested. This file is the live list.** Everything below is work that has not
 happened yet, plus the handful of calls that are cheap to reverse now and annoying later.
 
-Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 6799 lines of
+Why the tool is shaped the way it is lives in [`DESIGN-RECORD.md`](DESIGN-RECORD.md) — 9519 lines of
 tests, rejected alternatives and reasoning, **superseded by the code and read on demand, not on arrival.**
 Every `§`-number below points into that document.
 
 ## Start here
 
 1. Read this file. It is the whole of what is outstanding.
-2. `npm test` — 745 tests. The 346 in `templates.test.ts` guard *content* invariants rather than
+2. `npm test` — 781 tests. The 357 in `templates.test.ts` guard *content* invariants rather than
    code, and they are fastest way to see what the design refuses to let rot: runtime neutrality, one home
    for commands, one home for dispatch, one home for git etiquette, git on instruction rather than on
    initiative, a worktree made by the recorded command or not at all, one home for the tracker, no
@@ -32,7 +32,7 @@ Every `§`-number below points into that document.
    fallback for every answer that forbids one and a removal rule that reaches only its own scratch
    trees**, a
    model tier that is an alias and never a dated id, and every relative link resolving after install — in
-   both skill trees. The 263 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
+   both skill trees. The 272 in `budget.test.ts` guard *size*: a byte limit and a ratchet per shipped
    file, a cited `§` behind every limit, the always-loaded ceiling, and the per-command read sets derived
    from the links each skill carries (§24.5), an instruction limit on every file a skill loads, its body
    and each branch beside it (§52, §54), and one on the instructions the always-loaded pair puts in front of
@@ -1176,12 +1176,26 @@ directly.
   the names agree. Until then that document says the pairing is maintained by hand and not checked, which
   is true and is the honest version of the claim.
 
-**The always-loaded ceiling has 45 bytes of headroom** — `agents-block.md` plus `context/workflow.md` is
-28,627 against a limit of 28,672, and it is the only number every invocation of every command pays. §26
-spent 445 of the 491 that were free, on the worktree exception and *one run is one round*. **So the next
-standing rule added to `workflow.md` needs a cut first**, or a raise typed into `templates.budget.json`
-with a `why` naming the section that justifies it. That is the budget working as
-intended rather than a problem to report: §24.2 is what happened the last time nothing held the line.
+**The always-loaded pair is at its instruction ceiling, 182 of 182, with 248 bytes of headroom** against
+23,040 — §57's pass took it from 199 instructions and 24,271 bytes. It is the only number every invocation
+of every command pays. **So the next standing rule added to `workflow.md` needs a cut first**, or a raise
+typed into `templates.budget.json` with a `why` naming the section that justifies it. That is the budget
+working as intended rather than a problem to report: §24.2 is what happened the last time nothing held the
+line.
+
+### 11. The text-debt pass (AIW-27) — done, and what it left
+
+§57 sorted every rule in `templates/`: 1,159 instructions and 48 kilobytes went, from 7,194 to 6,035, and
+the per-file table is §57.8. `packages/create-ai-workflow/scripts/ablate.ts` is the harness that ran the deletions a model's behaviour
+had to justify, and `node scripts/budget.ts --since <ref>` is the measure. What is open:
+
+- **Filed:** AIW-32 (`check` verifies the Gate-1 record on unpushed commits), AIW-33 (Gate-1's tree hash
+  against the unstaged hand-over), AIW-34, AIW-35 and AIW-36 (§57.8).
+- **Unobserved, and worth a run when it is cheap** (§57.9): one sample per deletion, no Codex session, and
+  no agent has yet run Gate 1 with `check` in it.
+- **The method is the standing one now.** A rule added to `templates/` starts as a check where one can see
+  it, and a rule kept as prose says why (§57.1). An ablation spec beside it in `scripts/ablations/` is the way to show
+  one is no longer needed, with the task beginning in words rather than a slash command (§57.4).
 
 ---
 

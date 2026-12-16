@@ -9012,7 +9012,8 @@ OR-7. The test that holds the header pattern pins its first sentence only.
 Why* in `workflow.md`, a section `6fbe00b` removed before this pass began. The pointer went, and the rule
 beside it stays.
 
-**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`.
+**Deleted on the evidence of a run.** Claude Code 2.1.348, every run on `claude-opus-5-5`. The counted
+`orchestrate-gate` session reports `claude-sonnet-5-5` in its usage beside it.
 
 | Spec | Removed | Session | Turns, cost | What a pass needed |
 |---|---|---|---|---|
@@ -9365,7 +9366,144 @@ of them the two specs and 66 the rest. The tree has no per-file byte limits, so 
 A phase-5 install updated with this build: `update --dry-run` lists both specs as *no longer shipped*, the
 update removes them, and `check` stays clean.
 
-### 57.8 What is unobserved
+### 57.8 The whole pass
+
+Measured with `npm run budget:report -- --since 4b915c9`, the commit before the pass began, against the tree
+at the end of phase 6. Every shipped markdown file is counted the same way at both points (§52).
+
+| Area | Bytes before | Instr. before | Bytes after | Instr. after | Δ bytes | Δ instr. |
+|---|--:|--:|--:|--:|--:|--:|
+| AGENTS.md block | 3,283 | 31 | 3,283 | 31 | 0 | 0 |
+| `claude/agents` | 14,601 | 142 | 14,371 | 139 | −230 | −3 |
+| `context` | 124,546 | 1,082 | 121,255 | 1,048 | −3,291 | −34 |
+| `skills` | 298,589 | 2,626 | 287,950 | 2,496 | −10,639 | −130 |
+| `standards` | 260,127 | 2,875 | 228,642 | 1,911 | −31,485 | −964 |
+| `stubs` | 46,186 | 438 | 43,718 | 410 | −2,468 | −28 |
+| **always-loaded pair** | 24,271 | 199 | 22,792 | 182 | −1,479 | −17 |
+| **all** | 747,332 | 7,194 | 699,219 | 6,035 | −48,113 | −1,159 |
+
+**How each rule went**, counted by ID across §57.2–§57.7:
+
+- **Already said where its reader acts**: 151. Of these, 89 are rows in the tables with the other copy
+  quoted, 9 are branch-file headers that said only when the file does *not* apply, and 53 are the
+  standards IDs listed in §57.7.
+- **Moved to a check**: 3, with Gate 1 now running `check` (§57.3).
+- **Enforced by a shipped config, named once**: 5, all at error level (§57.7).
+- **Shown unneeded by a run**: 17, on 11 counted sessions, one per spec, every one passing on
+  `claude-opus-5-5`. Seven more sessions do not count, each for the reason its section gives: five began
+  with a slash command, four of those ran wholly on another model, and two had a fixture that could not
+  show the rule. All eighteen records are in `packages/create-ai-workflow/scripts/ablations/`.
+- **Read on no path**: the two standards specs, 898 instructions (§57.7).
+- **Stale, and fixed**: a dead citation in `/feature-close`, two misdirected pointers in `/roadmap`, and
+  five sentences in `context/` and the stubs that later work had made false.
+- **Kept**: everything else, by the groups each section names. The largest are consent and outward acts,
+  judgement, facts with no other home, the homes `check` cites, and the agent prompts, which are a
+  subagent's whole context.
+
+**The always-loaded pair now sits at its instruction ceiling**, 182 of 182, with 248 bytes of headroom
+against 23,040. The next standing rule there needs a cut first, which is the ratchet working.
+
+**Filed from the pass:** AIW-32 (`check` verifies the Gate-1 record on unpushed commits), AIW-33 (the
+Gate-1 tree hash needs the change staged, and the user-commits hand-over needs it unstaged), AIW-34 (an
+example in `error-handling.md` the shipped `tsconfig` rejects), AIW-35 (`forwardRef` and controlled inputs
+in the React standards), and AIW-36 (two pointers that need rewording, not deletion).
+
+**Per file**, every file the pass changed:
+
+| File | Bytes before | Instr. before | Bytes after | Instr. after | Δ bytes | Δ instr. |
+|---|--:|--:|--:|--:|--:|--:|
+| `claude/agents/planner.agent.md` | 7052 | 70 | 6960 | 68 | -92 | -2 |
+| `claude/agents/reviewer.agent.md` | 7549 | 72 | 7411 | 71 | -138 | -1 |
+| `context/gates.md` | 8802 | 83 | 9087 | 83 | +285 | 0 |
+| `context/gates.notes.md` | 7610 | 51 | 7543 | 50 | -67 | -1 |
+| `context/plan-template.md` | 4675 | 49 | 4240 | 46 | -435 | -3 |
+| `context/plan-template.notes.md` | 9184 | 77 | 8005 | 68 | -1179 | -9 |
+| `context/roles/coder.md` | 8053 | 89 | 7968 | 88 | -85 | -1 |
+| `context/workflow.md` | 20988 | 168 | 19509 | 151 | -1479 | -17 |
+| `context/workflow.notes.md` | 18124 | 121 | 17793 | 118 | -331 | -3 |
+| `skills/feature-close/SKILL.md` | 13947 | 129 | 13175 | 120 | -772 | -9 |
+| `skills/feature-close/checks.md` | 2703 | 26 | 2641 | 25 | -62 | -1 |
+| `skills/feature-close/owner-checks.md` | 2535 | 24 | 2436 | 23 | -99 | -1 |
+| `skills/feature-close/push.md` | 2116 | 16 | 2041 | 15 | -75 | -1 |
+| `skills/feature-close/release-flag.md` | 2909 | 26 | 2833 | 25 | -76 | -1 |
+| `skills/feature-close/tracker.md` | 6975 | 60 | 6814 | 58 | -161 | -2 |
+| `skills/feature-implement/SKILL.md` | 17026 | 134 | 16333 | 126 | -693 | -8 |
+| `skills/feature-implement/activate.md` | 2674 | 27 | 2574 | 26 | -100 | -1 |
+| `skills/feature-implement/all.md` | 3806 | 36 | 3339 | 30 | -467 | -6 |
+| `skills/feature-implement/loopback.md` | 1979 | 20 | 1749 | 17 | -230 | -3 |
+| `skills/feature-implement/observations.md` | 2133 | 18 | 2095 | 17 | -38 | -1 |
+| `skills/feature-implement/parallel.md` | 17482 | 141 | 17116 | 137 | -366 | -4 |
+| `skills/feature-implement/tracker.md` | 10664 | 95 | 10598 | 94 | -66 | -1 |
+| `skills/feature-plan/SKILL.md` | 16639 | 146 | 15872 | 136 | -767 | -10 |
+| `skills/feature-plan/activate.md` | 618 | 6 | 555 | 5 | -63 | -1 |
+| `skills/feature-plan/no-budget.md` | 952 | 7 | 881 | 6 | -71 | -1 |
+| `skills/feature-plan/prototype.md` | 609 | 6 | 534 | 5 | -75 | -1 |
+| `skills/feature-plan/rank.md` | 1728 | 20 | 1669 | 19 | -59 | -1 |
+| `skills/feature-plan/tracker.md` | 10477 | 98 | 10013 | 93 | -464 | -5 |
+| `skills/feature-plan/worktree.md` | 1133 | 8 | 1017 | 7 | -116 | -1 |
+| `skills/feature-status/SKILL.md` | 7862 | 86 | 7385 | 78 | -477 | -8 |
+| `skills/feature-status/tracker.md` | 5560 | 53 | 5239 | 49 | -321 | -4 |
+| `skills/onboard/SKILL.md` | 11959 | 113 | 11530 | 107 | -429 | -6 |
+| `skills/onboard/ask-coder.md` | 2904 | 28 | 2382 | 23 | -522 | -5 |
+| `skills/onboard/ask-git.md` | 7815 | 68 | 7738 | 67 | -77 | -1 |
+| `skills/onboard/ask-release.md` | 14723 | 116 | 14530 | 114 | -193 | -2 |
+| `skills/onboard/ask-reviewer.md` | 2821 | 23 | 2673 | 21 | -148 | -2 |
+| `skills/onboard/ask-stack.md` | 2971 | 27 | 2894 | 26 | -77 | -1 |
+| `skills/onboard/ask-tracking.md` | 11540 | 95 | 11463 | 94 | -77 | -1 |
+| `skills/onboard/ask-verify.md` | 8587 | 67 | 8310 | 63 | -277 | -4 |
+| `skills/orchestrate/SKILL.md` | 17616 | 131 | 16488 | 118 | -1128 | -13 |
+| `skills/orchestrate/pr.md` | 4634 | 43 | 4284 | 39 | -350 | -4 |
+| `skills/orchestrate/review.md` | 10397 | 92 | 10280 | 91 | -117 | -1 |
+| `skills/prototype/SKILL.md` | 9545 | 93 | 9266 | 90 | -279 | -3 |
+| `skills/release/SKILL.md` | 16547 | 146 | 16003 | 138 | -544 | -8 |
+| `skills/roadmap/SKILL.md` | 7162 | 65 | 6712 | 59 | -450 | -6 |
+| `skills/roadmap/tracker.md` | 12574 | 109 | 12408 | 108 | -166 | -1 |
+| `skills/tracking-migrate/SKILL.md` | 13900 | 132 | 13713 | 131 | -187 | -1 |
+| `standards/README.md` | 6541 | 75 | 6455 | 74 | -86 | -1 |
+| `standards/architecture/api-design.md` | 6376 | 44 | 6189 | 41 | -187 | -3 |
+| `standards/architecture/feature-driven.md` | 2598 | 25 | 2547 | 24 | -51 | -1 |
+| `standards/architecture/refactoring.md` | 2767 | 39 | 2548 | 33 | -219 | -6 |
+| `standards/docs/PHP-SPEC.md` | 15467 | 635 | — | — | -15467 | -635 |
+| `standards/docs/SPEC.md` | 10083 | 263 | — | — | -10083 | -263 |
+| `standards/philosophy/ai-agent-behavior.md` | 3070 | 65 | 2866 | 59 | -204 | -6 |
+| `standards/philosophy/maintainability.md` | 2164 | 28 | 2059 | 26 | -105 | -2 |
+| `standards/philosophy/readability.md` | 2079 | 29 | 1994 | 27 | -85 | -2 |
+| `standards/php/architecture.md` | 6516 | 80 | 6298 | 77 | -218 | -3 |
+| `standards/php/frameworks.md` | 6378 | 74 | 6299 | 73 | -79 | -1 |
+| `standards/php/rules.md` | 5421 | 38 | 5379 | 37 | -42 | -1 |
+| `standards/php/security.md` | 5679 | 42 | 5593 | 40 | -86 | -2 |
+| `standards/php/tooling.md` | 5688 | 67 | 5635 | 66 | -53 | -1 |
+| `standards/react/accessibility.md` | 3566 | 36 | 3428 | 33 | -138 | -3 |
+| `standards/react/component-design.md` | 3420 | 28 | 3276 | 26 | -144 | -2 |
+| `standards/react/testing.md` | 4154 | 27 | 4092 | 26 | -62 | -1 |
+| `standards/security/api-security.md` | 7546 | 48 | 7350 | 45 | -196 | -3 |
+| `standards/security/auth.md` | 3440 | 34 | 3340 | 33 | -100 | -1 |
+| `standards/security/secrets.md` | 2829 | 30 | 2695 | 27 | -134 | -3 |
+| `standards/security/validation.md` | 2538 | 19 | 2351 | 16 | -187 | -3 |
+| `standards/tooling/ci.md` | 3706 | 46 | 3620 | 44 | -86 | -2 |
+| `standards/tooling/dates.md` | 14585 | 125 | 14475 | 124 | -110 | -1 |
+| `standards/tooling/dependencies.md` | 3377 | 43 | 3348 | 42 | -29 | -1 |
+| `standards/tooling/i18n.md` | 10375 | 95 | 10167 | 92 | -208 | -3 |
+| `standards/tooling/prisma.md` | 3801 | 18 | 3720 | 16 | -81 | -2 |
+| `standards/tooling/shadcn.md` | 3230 | 32 | 3164 | 31 | -66 | -1 |
+| `standards/tooling/tanstack-query.md` | 6991 | 44 | 6926 | 43 | -65 | -1 |
+| `standards/tooling/tanstack-router.md` | 10929 | 56 | 10750 | 54 | -179 | -2 |
+| `standards/typescript/anti-patterns.md` | 2414 | 3 | 1214 | 3 | -1200 | 0 |
+| `standards/typescript/error-handling.md` | 5224 | 19 | 3791 | 15 | -1433 | -4 |
+| `standards/typescript/rules.md` | 4912 | 38 | 4810 | 34 | -102 | -4 |
+| `stubs/git.md` | 6971 | 74 | 6157 | 66 | -814 | -8 |
+| `stubs/history.md` | 842 | 9 | 854 | 9 | +12 | 0 |
+| `stubs/release.md` | 8347 | 70 | 7694 | 64 | -653 | -6 |
+| `stubs/roadmap.md` | 1199 | 16 | 1113 | 14 | -86 | -2 |
+| `stubs/tracking.md` | 20060 | 182 | 19574 | 177 | -486 | -5 |
+| `stubs/verify.md` | 3015 | 30 | 2574 | 23 | -441 | -7 |
+
+**Packed and installed** at the end of each phase, into an empty repository, and at the end of phase 6 over
+a phase-5 install. The results are recorded under each phase.
+At the end of the pass the same check gives `check` clean and `update --dry-run` 180 files current, the 182
+of §57.2 less the two specs.
+
+### 57.9 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
@@ -9374,3 +9512,10 @@ update removes them, and `check` stays clean.
   that a Codex session behaves the same without W-10 and W-27.
 - **No agent has run Gate 1 with the new paragraph.** That one reads the version out of the manifest and
   records `check` as a section is the same assumption §53.4 makes about a file a body links.
+- **A stub cut reaches new installs only** (§57.6). An install that already has the stub keeps the old
+  text, and so reads those rules twice, which is where it was before this pass.
+- **A config-enforced rule is enforced only where the project copied the config.** The starters are
+  copy-what-you-need (§57.7), and Gate 1 runs whatever `verify.md` names, not the starters. The sentence in
+  `typescript/rules.md` keeps the rule visible either way.
+- **The standards runs show the outcome, not the reading.** Whether the model opened the standards at all is
+  not in a run's record. It did the right thing without the rule, and that is all the run can show.
