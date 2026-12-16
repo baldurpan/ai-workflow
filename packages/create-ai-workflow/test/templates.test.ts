@@ -18,6 +18,7 @@ import {
   writeGuardHooks,
 } from '../src/layout.ts';
 import { parseHistory, parseLedgers, parseRoadmap } from '../src/check/parse.ts';
+import { parseArgs } from '../src/cli.ts';
 import { stripComments } from '../src/check/markdown.ts';
 import { sections } from '../src/stubs.ts';
 import { exists, packageRoot, templatesDir, walk } from '../src/paths.ts';
@@ -470,6 +471,18 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   it('the check is the workflow pushing, never a hook over a person', () => {
     assert.match(workflow, /Before `\/feature-close` or `\/orchestrate --pr` pushes/);
     assert.match(workflow, /No hook does this/);
+  });
+
+  it('the push runs the check this tool ships, at the recorded version, and reads git by hand only without one', () => {
+    // AIW-32: the rule read only git, so an agent reading `git log` against the paragraph became a command.
+    // The sentence stays as the rule's one home; the command is how it is checked, and its flags are these.
+    const { name } = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { name: string };
+    assert.ok(workflow.includes(`\`npx ${name}@<version> check --gate-record <base>\``));
+    assert.match(workflow, /`--exempt <sha>` for each commit `\/feature-close` made itself/);
+    assert.match(workflow, /with no version, read `git log <base>\.\.HEAD` by hand/);
+    const args = parseArgs(['check', '--gate-record', 'origin/main', '--exempt', 'abc1234']);
+    assert.equal(args.gateRecord, 'origin/main', 'the flag the prose names is the one the CLI reads');
+    assert.deepEqual(args.exempt, ['abc1234']);
   });
 
   it('the commands that commit carry it, and the commands that push check it', () => {
