@@ -148,7 +148,7 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
       if (c == "\\") { i += 2; own = 0; continue }
       if (fam == "python" && (three == "\"\"\"" || three == q q q)) { state = "multi"; delim = three; i += 3; own = 0; continue }
       if ((fam == "c" || fam == "rust" || fam == "php" || fam == "css" || fam == "dash" || fam == "component") && two == "/*") {
-        bkind = (substr(line, i + 2, 1) == "!" || (substr(line, i + 2, 1) == "*" && substr(line, i + 3, 1) != "/")) ? "doc" : "block"
+        bkind = (substr(line, i + 2, 1) == "!" || (substr(line, i + 2, 1) == "*" && substr(line, i + 3, 1) != "/" && substr(line, i + 3, 1) != "*")) ? "doc" : "block"
         state = "block"; endmark = "*/"; bstart = n; btext = ""; bown = own; i += 2; continue
       }
       if ((fam == "markup" || fam == "component") && substr(line, i, 4) == "<!--") {

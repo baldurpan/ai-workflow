@@ -9683,7 +9683,7 @@ are the shortcut the rule exists to stop, and a review found that the first vers
 A shebang on line 1 is never read.
 
 **A documentation comment is not reported** (AIW-25 Q1, the owner's answer): a block that opens `/**` or
-`/*!`, or a line that opens `///` or `//!`, but not `/**/` or `////`. Some projects' linters require one
+`/*!`, or a line that opens `///` or `//!`, but not `/**/`, `/***` or `////`. Some projects' linters require one
 above every export, and there the check and the linter would each fail the other's fix until the work was
 marked blocked. The cost is a gap the owner accepted: a workaround explained in a documentation comment
 passes. Go's documentation comments are plain `//`, so in Go they are still reported, and nothing short of a

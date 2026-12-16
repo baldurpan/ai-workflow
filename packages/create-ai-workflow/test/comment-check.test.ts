@@ -154,6 +154,7 @@ describe('what the comment check does not count as a comment', () => {
         '/**/',
         '//// a banner is not documentation',
         '/* a plain block */',
+        '/*** a banner ***/',
         '',
       ].join('\n'),
     );
@@ -162,6 +163,7 @@ describe('what the comment check does not count as a comment', () => {
       'a.ts:5: ',
       'a.ts:6: a banner is not documentation',
       'a.ts:7: a plain block',
+      'a.ts:8: a banner **',
       'b.rs:6: a plain line',
     ]);
   });
