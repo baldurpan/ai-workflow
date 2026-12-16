@@ -4152,3 +4152,43 @@ describe('a branch loads only where it applies', () => {
     assert.doesNotMatch(body, /without reading its file/, 'no gate skips a step');
   });
 });
+
+describe('/prototype looks at its own screens before handing them over', () => {
+  // §56. A mockup came back looking like nobody designed it, because the agent wrote HTML, described it in
+  // numbers and never looked. The look is the deliverable, so the command renders, critiques and fixes it
+  // before the user sees it, and the critique comes from a context that only has the pictures.
+  const body = squash(skillMain('prototype'));
+
+  it('every screen is rendered at three widths and each tone, outside the repository', () => {
+    assert.match(body, /\*\*Render every screen\*\* full-page at 375, 1,280 and 2,560 px wide, in each tone the project has/);
+    assert.match(body, /temporary directory outside the repository: they are regenerated from the HTML, and never committed/);
+  });
+
+  it('the critique gets the screenshots and the references, and nothing the spec was written in', () => {
+    assert.match(body, /\*\*Get a critique from a context that did not write it\.\*\* Delegate to a subagent if your runtime provides one/);
+    assert.match(body, /briefed with the screenshot paths and the project's references and nothing else: not `NOTES\.md`, not the proposal, not the plan/);
+    assert.match(body, /the report says the critique was not independent/, 'a fallback that says what it lost');
+  });
+
+  it('two rounds at least, and the report says what they changed', () => {
+    assert.match(body, /At least two rounds before the hand-off/);
+    assert.match(body, /what step 4 changed\*\*: each round's findings, the independent critique's among them, and what was fixed/);
+    assert.match(body, /do not hand the screens over as reviewed: say that they were never seen/);
+    // The review comes before the hand-off, so the user is never the first to look.
+    assert.ok(body.indexOf('## 4. Look at it before anyone else does') < body.indexOf('## 6. Hand off and stop'));
+  });
+
+  it('a new screen starts as three directions, and the user picks one before it is refined', () => {
+    assert.match(body, /\*\*Start wide on a new screen\*\*/);
+    assert.match(body, /three quick sketches first, `<screen>-a\.html` to `-c\.html`, that differ in layout and hierarchy/);
+    assert.match(body, /\*\*wait for the user to pick one\*\*/);
+  });
+
+  it('references are read first, and a design skill is loaded for all of it, by capability and not by name', () => {
+    assert.match(body, /\*\*Read what the project aims at\.\*\* Where it keeps reference screenshots/);
+    assert.match(body, /\*\*Load a design-guidance skill for the whole of the design work, if your runtime offers one\*\*/);
+    // §3.2 and §3.10: the body ships verbatim to hosts with no plugins, so the skill is never named.
+    assert.doesNotMatch(body, /frontend-design/);
+    assert.match(body, /Where you are borrowing, the project's real values win/);
+  });
+});
