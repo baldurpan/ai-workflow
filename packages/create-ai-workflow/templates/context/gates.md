@@ -20,6 +20,11 @@ that broke it. Never carry a copy of those commands and never invent one. A miss
 faked. Exit 0 is the verdict regardless of what any summary text claims. If `verify.md` does not exist, stop
 and say so.
 
+**Then run this tool's own check**, at the version this install records: `npx
+@baldurpan/create-ai-workflow@<version> check`, `<version>` being `version` in `context/.state/manifest.json`.
+It reads the shape of the roadmap, the plans and their ledgers, never the code, and it is one more section:
+its exit is its verdict, and its line in the record is `Gate-1: check exit <code>`.
+
 **Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
 `Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
 once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them

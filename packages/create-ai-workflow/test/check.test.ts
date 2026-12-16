@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { planBudget, runChecks, trackingAnswer, type Problem } from '../src/check/rules.ts';
+import { planBudget, RULES, runChecks, trackingAnswer, type Problem } from '../src/check/rules.ts';
 import { check } from '../src/commands/check.ts';
 import { install } from '../src/commands/install.ts';
 import { readTemplate } from '../src/layout.ts';
@@ -394,5 +394,72 @@ describe('the plan size budget', () => {
     mkdirSync(path.dirname(archive), { recursive: true });
     writeFileSync(archive, sized(200_000), 'utf8');
     assert.deepEqual(budgetNotes(), []);
+  });
+});
+
+describe('a rule check enforces is quoted from a file that still says it', () => {
+  // §57. Every problem carries the sentence it enforces, so a false positive points at the stale doc. The
+  // text-debt pass deletes prose, and a check whose quote is gone points at nothing: the dead-link rule
+  // quoted `workflow.md` for a sentence that lives in the roadmap stub. The quote is read in the installed
+  // tree, where `context/roadmap.md` is the stub and a skill is under `.claude/`.
+  let installed: string;
+  before(() => {
+    installed = mkdtempSync(path.join(tmpdir(), 'aiw-rules-'));
+    install(installed);
+  });
+  after(() => rmSync(installed, { recursive: true, force: true }));
+
+  const plain = (text: string) =>
+    text.replace(/^>\s?/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').toLowerCase();
+
+  for (const [name, rule] of Object.entries(RULES)) {
+    it(name, () => {
+      const cited = [...rule.matchAll(/([\w./-]+\.md)[^"]*?— "([^"]+)"/g)];
+      assert.ok(cited.length > 0, `${name} cites no file`);
+      for (const [, file, quote] of cited) {
+        const at = [file, `.claude/${file}`].map((rel) => path.join(installed, rel as string));
+        const found = at.find((full) => { try { readFileSync(full); return true; } catch { return false; } });
+        assert.ok(found !== undefined, `${name} cites ${file}, which an install does not have`);
+        const text = plain(readFileSync(found, 'utf8'));
+        assert.ok(
+          text.includes(plain(quote as string).replace(/\.$/, '')),
+          `${name} quotes "${quote}" from ${file}, which no longer says it`,
+        );
+      }
+    });
+  }
+});
+
+describe('an entry\'s marker is one of the feature vocabulary', () => {
+  // §57. The vocabulary is workflow.md's table, the code had it as FEATURE_MARKERS, and nothing compared the
+  // two: an entry re-marked `done` or `planned` passed. The expected values are the table's two words.
+  let root2: string;
+  before(() => {
+    root2 = mkdtempSync(path.join(tmpdir(), 'aiw-marker-'));
+    install(root2);
+    mkdirSync(path.join(root2, 'context/plans'), { recursive: true });
+    writeFileSync(path.join(root2, 'context/plans/A-PLAN.md'), plan(), 'utf8');
+  });
+  after(() => rmSync(root2, { recursive: true, force: true }));
+
+  const withMarkers = (...markers: string[]) => {
+    writeFileSync(
+      path.join(root2, 'context/roadmap.md'),
+      roadmapWith(markers.map((m, i) => entry(`f${i}`, m, i === 0 ? 'plans/A-PLAN.md' : '')).join('')),
+      'utf8',
+    );
+    return runChecks(root2).filter((p) => p.rule === RULES.marker);
+  };
+
+  it('pending and active pass', () => {
+    assert.deepEqual(withMarkers('active', 'pending'), []);
+  });
+
+  it('anything else is an error on the entry\'s heading line', () => {
+    const found = withMarkers('active', 'done', 'planned');
+    assert.deepEqual(found.map((p) => p.level), ['error', 'error']);
+    assert.ok(found[0]?.message.includes('`done`'));
+    assert.ok(found[1]?.message.includes('`planned`'));
+    assert.ok(found.every((p) => typeof p.line === 'number'));
   });
 });

@@ -482,6 +482,23 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
+describe('Gate 1 runs this tool\'s own check, at the version the install records', () => {
+  // §57. `check` was the one checker that works on both hosts and nothing ran it, so every rule it enforces
+  // was also written as prose for an agent to obey. Gate 1 runs it, at the version the manifest records so
+  // an install is checked by the rules it was installed with, and its exit is a section's verdict.
+  const gates = readTemplate('context/gates.md').replace(/\s+/g, ' ');
+  const { name } = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { name: string };
+
+  it('names the package as it is published, at the recorded version', () => {
+    assert.ok(gates.includes(`\`npx ${name}@<version> check\``), `gates.md runs \`npx ${name}@<version> check\``);
+    assert.match(gates, /`<version>` being `version` in `context\/\.state\/manifest\.json`/);
+  });
+
+  it('as one more section of the record', () => {
+    assert.match(gates, /`Gate-1: check exit <code>`/);
+  });
+});
+
 describe('a mistake the gates kept catching becomes a check, or a rule, the user is asked about', () => {
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.

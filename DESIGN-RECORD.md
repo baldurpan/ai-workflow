@@ -8886,10 +8886,80 @@ reasoning that holds for the rule where it now lives. Phase 5 sorts the notes fi
 Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
 tarball carries no `scripts/`.
 
-### 57.3 What is unobserved
+### 57.3 The check rung
+
+**Gate 1 runs `check`**, at the version the install records: `npx @baldurpan/create-ai-workflow@<version>
+check`, `<version>` read from `version` in `context/.state/manifest.json`. That is one paragraph in
+`gates.md`. It is one more section of Gate 1's record, `Gate-1: check exit <code>`, and its exit is its
+verdict. Before this, nothing ran `check`, so every rule it enforces was also written as prose for an agent to
+obey.
+
+- **The recorded version, not the latest**, so an install is checked by the rules it was installed with,
+  and an `update` moves both together. Rejected: `@latest`, which would fail a project's gate on the day a
+  release adds a rule its documents predate.
+- **It is the one checker that runs on both hosts**: TypeScript, tested here, and already enforcing the
+  status header, the ledger's columns and dead `Doc` links. Rejected: Claude hooks as the general home. The
+  skill bodies ship unchanged to `.agents/`, so a hook removes no prose there. A hook stays right for a
+  rule about a tool call while it happens, like §50's guard. Also rejected: shell scripts under
+  `context/checks/`, a second parser beside `src/check/parse.ts`.
+- **It does not break *`check` answers no workflow question***, which `workflow.md` still says. It enforces
+  shape, and every answer is still read from the ledger. **Nor does it break *`verify.md` is the only file
+  that names a command*.** That rule is about the project's own stack, which `/onboard` writes per project.
+  `check` is this tool's command, and `update` replaces `gates.md` along with the version that names it.
+- **It adds a network fetch to Gate 1.** `npx` fetches the package the first time a version is run, and an
+  offline machine whose cache does not hold that version fails the section. That is a failed gate the user
+  can see, not a silent skip.
+
+**Moved.** Where the prose that restates a rule goes, the rule's home stays. `check` quotes the home as the
+rule it enforces. Under the tracker answer the ledger and the backlog are issues, which `check` cannot read.
+
+| ID | Rule | The check | Prose that went |
+|---|---|---|---|
+| C-1 | an entry's marker is `pending` or `active` | **new**: `marker` in `src/check/rules.ts`. `FEATURE_MARKERS` was defined and never compared, so an entry re-marked `done` or `planned` passed. | the roadmap stub's *Only `pending` and `active` entries live in this file* |
+| C-2 | at most one entry is `active` | `active`, already there | the roadmap stub's *At most one entry is `active` at a time* |
+| C-3 | a phase status is one of four words | `status`, already there | the plan template's *Status is one of `not started`, `in progress`, `blocked`, `done`* |
+
+**A citation has to still be true.** A new test in `check.test.ts` reads every rule's quote and asserts the
+cited file, as installed, still says it. It found one that was already stale: the dead-link rule quoted
+`workflow.md` for a sentence that lives in the roadmap stub, and a history row's link into `archive/` that
+only `/feature-close` writes. Both now cite the file that says them. In a pass that deletes prose, this is
+the test that keeps a deleted sentence from leaving a check pointing at nothing.
+
+**Considered, and not moved:**
+
+- ***No `**Status:**` header*** (`statusHeader`) is restated in `/feature-plan`'s step 6, where the planner
+  writes the document, and `/feature-plan`'s tracker branch applies *step 6's rule* by number. Both are
+  `/feature-plan`'s, and phase 3 sorts that command. The tracker stub's copy is for issue bodies, which
+  `check` cannot read.
+- ***The Note is one line*** is the measured failure, a median Note of 440 characters (§20.1). `check` could
+  flag a row longer than the ledger reserve, since the reserve is sized for one sha and a one-line Note. The
+  rule still has to be written for the tracker answer, though, so the check would delete no prose. Not
+  built.
+- ***Gate 1's record before a push*** is deterministic and reads only git, but it has one home, which
+  `/feature-close` and `/orchestrate` cite rather than restate. It is filed as AIW-32, a `check` mode the two
+  pushing commands would run.
+- ***Never transcribe a credential*** stays. A pattern scan catches keys with a known prefix and misses the
+  rest, and the sharp cases (`/roadmap`, `/feature-plan` and `/onboard` writing a file) happen before any
+  gate runs.
+
+**Measured**, `--since 25ea47b`: `gates.md` 8,802 → 9,184 bytes and 83 → 85 instructions; the plan
+template 4,675 → 4,609 and 49 → 48; the roadmap stub 1,199 → 1,113 and 16 → 14. The `our-templates`
+ceiling was raised by hand, 485,888 → 486,400, citing this section, because the paragraph outweighs the
+three deletions by 230 bytes.
+
+The new tests were each seen failing with their rule broken (§43): the paragraph taken out of `gates.md`,
+the marker comparison disabled, and the dead-link citation put back on `workflow.md`. Packed and installed
+into an empty repository, with a ledger row spelled `not-started`, the exact call `gates.md` names (`npx
+@baldurpan/create-ai-workflow@0.35.0 check`, the published version the manifest recorded) exited 1 and
+named the row. It exited 0 once the row was fixed. The packed build's own `check` also flagged a `done`
+marker. `update --dry-run` reported 182 files current.
+
+### 57.4 What is unobserved
 
 - **One run is one sample.** A pass shows that the current model did not make the failure in that
   session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
   would usually pass.
 - **The other host was not run.** The skill bodies ship unchanged to `.agents/`, and nothing here shows
   that a Codex session behaves the same without W-10 and W-27.
+- **No agent has run Gate 1 with the new paragraph.** That one reads the version out of the manifest and
+  records `check` as a section is the same assumption §53.4 makes about a file a body links.

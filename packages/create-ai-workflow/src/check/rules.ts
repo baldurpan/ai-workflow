@@ -3,6 +3,7 @@ import path from 'node:path';
 import { exists, walk } from '../paths.ts';
 import { stripComments } from './markdown.ts';
 import {
+  FEATURE_MARKERS,
   PHASE_STATUSES,
   parseHistory,
   parseLedgers,
@@ -43,7 +44,7 @@ export interface Budget {
   fellBack: string[];
 }
 
-const RULES = {
+export const RULES = {
   columns:
     'context/plan-template.notes.md — "the ledger\'s column set is fixed — `check` compares every plan\'s ledger against the template\'s"',
   status:
@@ -51,6 +52,8 @@ const RULES = {
   depends:
     'context/workflow.md — "take the lowest-numbered phase that is not `done` and whose `Depends on` entries are all `done`"',
   active: 'context/workflow.md — "At most one roadmap entry is `active`."',
+  marker:
+    'context/workflow.md — "Feature | `roadmap.md`, in the entry heading | `pending`, `active`"',
   statusHeader:
     'context/README.md — "No document states its own status. There is no `**Status:**` header anywhere under `context/`."',
   oneTable:
@@ -58,7 +61,7 @@ const RULES = {
   orphanPlan:
     'context/workflow.md — "whether a feature has a plan | whether its **Doc** field points into `plans/`"',
   deadLink:
-    'context/workflow.md — "Each entry\'s **Doc** field points at its document" · "a link into `context/archive/`"',
+    'context/roadmap.md — "Each entry\'s **Doc** field points at its document" · skills/feature-close/SKILL.md — "a link into `context/archive/`"',
   unmigrated:
     'context/tracking.md — "Setting the answer is not moving the work." · context/workflow.md — "Changing the answer is not moving the work."',
   budget:
@@ -164,6 +167,21 @@ export function runChecks(root: string): Problem[] {
         'Run /tracking-migrate',
       rule: RULES.unmigrated,
     });
+  }
+
+  // A marker outside the feature vocabulary. A finished entry leaves the file rather than being re-marked, and
+  // *planned* is the observation that a plan exists, not a status (§57: the stub's restatement of this went
+  // when Gate 1 started running `check`).
+  for (const entry of roadmap) {
+    if (!(FEATURE_MARKERS as readonly string[]).includes(entry.marker)) {
+      problems.push({
+        level: 'error',
+        file: 'context/roadmap.md',
+        line: entry.line,
+        message: `"${entry.name}" is marked \`${entry.marker}\`; an entry's marker is one of ${FEATURE_MARKERS.map((m) => `\`${m}\``).join(', ')}`,
+        rule: RULES.marker,
+      });
+    }
   }
 
   // More than one entry marked `active`.
