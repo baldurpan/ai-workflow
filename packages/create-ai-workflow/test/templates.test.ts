@@ -2792,7 +2792,13 @@ describe('the gate contract is whole only in gates.md, and the one number restat
     const contract = readTemplate('stubs/executors.md').match(/^## The contract, whatever is configured$([\s\S]*?)(?=^## )/m)?.[1];
     assert.ok(contract, 'executors.md has *The contract, whatever is configured*');
     assert.match(squash(contract), /a gate at its cap leaves the phase `blocked`/);
-    assert.doesNotMatch(contract, /\b(two|three|\d+) loops?\b/i, 'the number lives in gates.md');
+    // Any number at all, not only "<n> loops": a cap restated as "a cap of two" or reflowed across a line
+    // break is still a second copy of the number.
+    assert.doesNotMatch(
+      squash(contract),
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|once|twice|\d+)\b/i,
+      'the number lives in gates.md',
+    );
   });
 });
 
