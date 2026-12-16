@@ -1499,7 +1499,8 @@ describe('--pr ends the run at a pull request without becoming policy', () => {
   it('every document that shows the command shows the flag', () => {
     // Same rule as --all: the tables are where a reader learns the command exists, and a flag missing from
     // them is a flag nobody types.
-    assert.match(readTemplate('context/workflow.md'), /`\/orchestrate \[--pr\]`/, 'the tier table carries it');
+    // §57: the tier table went, as a third copy of the diagram above it and the command table below it.
+    assert.match(readTemplate('context/workflow.md'), /\| `\/orchestrate` \| one ad-hoc gated change \|[^\n]*under `--pr`/, 'the command table carries it');
     assert.match(
       readTemplate('context/workflow.md'),
       /A typed flag or a typed command is that ask/,
@@ -1936,7 +1937,6 @@ describe('/release is the one command that consumes notes, and the order is what
     // Same rule as --all and --pr: the tables are where a reader learns a command exists.
     const workflow = readTemplate('context/workflow.md');
     assert.match(workflow, /\| `\/release` \| the one act that consumes notes \|/, 'the command table');
-    assert.match(flat(workflow), /`\/release` — cut the accumulated notes into a release pull request/, 'the tier table');
     assert.match(agentsBlockBody(), /`\/release`/, 'the always-loaded block');
     const readme = readFileSync(path.join(packageRoot, 'README.md'), 'utf8');
     assert.match(readme, /\| `\/release` \| consumes every note waiting on the default branch/, "the package README");
@@ -3773,9 +3773,8 @@ describe('a question the plan could not settle has an end at close', () => {
   });
 
   it('a filed check goes on the bug shelf, as what it is and never into the backlog', () => {
-    // §24.4: the destination rule had two bodies in one file. It has one, and this section cites it.
-    assert.match(flat(workflow), /the shelf \*A bug is not a backlog entry\* already names/i, 'cited');
-    assert.match(flat(workflow), /the kind is not a bug/i, 'with the one thing that differs');
+    // §24.4: the destination rule had two bodies in one file. §57 took the citation out of workflow.md too:
+    // only /feature-close files one, and its branch file says where.
     assert.match(close, /wherever this project already files bugs/i, 'the destination is the project\'s own');
     assert.match(close, /\*\*Never the backlog label\*\*/, 'and the rule that governs it');
     assert.match(close, /filed as what it is, and\s*not as a bug/i, 'the kind is not the destination');

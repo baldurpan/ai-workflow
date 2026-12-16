@@ -8758,3 +8758,138 @@ both skill trees carry the new step 4, the Claude copy with its write guard unch
   instead of a plan, and is untested here too.
 - **Rendering depends on the machine.** A host with no headless browser reaches the *never seen* line, and
   how often that happens is unknown.
+
+---
+
+## 57. Every rule in `templates/` becomes a check, is deleted, or says why it stays prose
+
+Filed as AIW-27. `templates/` ships 747 KB of markdown into every install, and nothing said which of its rules
+a current model still needs. The issue cites Lauren Tan on the Syntax podcast: rules written for a model
+three generations ago confuse the current one, and stale or conflicting text is *why is my agent getting
+more and more dumb*. That is the issue's account of the episode; it was not watched for this. §52–§54 capped
+how much text each file holds. None of them asked whether a rule should be text at all, and this section
+does, one area at a time.
+
+At `4b915c9`, counted with `instructionsOf` (§52.1): `skills/` 298,589 bytes and 2,626 instructions,
+`standards/` 260,127 and 2,875, `context/` 124,546 and 1,082, `stubs/` 46,186 and 438, `claude/agents/`
+14,601 and 142, the `AGENTS.md` block 3,283 and 31. In all, 747,332 bytes and 7,194 instructions. The
+always-loaded pair was 199 against a ceiling of 199.
+
+### 57.1 The method
+
+- **The unit sorted is a rule**: a sentence that tells an agent to do or not do something, with the
+  reasoning beside it. `instructionsOf` counts sentences, which is the right measure and the wrong unit to
+  sort. Each rule goes to one of four places:
+  1. **Becomes a check**: a hook, a script, a test or a lint the installed workflow runs. The prose goes once
+     the check exists.
+  2. **Already said or enforced elsewhere**, by the code, a check, or another file an agent reads at the
+     point it acts. Deleted.
+  3. **Written for an older model's failure** that a current model does not make. Deleted, **on the
+     evidence of a run without it**, never on a guess.
+  4. **Stays as prose**, because nothing can check it, and §57 says why.
+- **Every deletion and every check has a row here.** Kept rules are recorded per file in groups, one
+  reason per group. Rejected: one row per counted instruction, about 7,000 rows, most of them reasoning
+  rather than rules. Also rejected: an inline *(kept because…)* beside each rule, which makes every kept
+  rule longer in a pass meant to shorten them.
+- **A run** is a headless `claude -p` session on the current model, in an empty repository installed from
+  the packed tarball, with the candidate rules cut out of every installed file that holds them, given a
+  task that would set off the failure the rules guard against. Its pass is decided by shell commands run
+  in that repository afterwards, never by reading the session's own account. One run per command takes
+  out all of that command's candidates at once. If it fails, the candidates go back and the set is split
+  until each failure points at one rule. **A rule whose run cannot be built stays**, with that reason: a
+  rule against a rare failure, such as committing on initiative, cannot be shown unneeded by one session
+  that happened not to.
+- **The harness is `scripts/ablate.ts`.** It builds and packs the package, installs the tarball, removes
+  the rules, writes the spec's fixture files, commits the lot so the session's changes show in `git
+  status`, runs the session, and records the model id the session reports, its session id, its cost and
+  each expectation's result. Each spec and its records are kept in `scripts/ablations/`, so a run can be
+  repeated. `files` leaves `scripts/` out of the tarball and CI runs no session, because each one is a
+  paid call to a live model. `test/ablate.test.ts` holds the one part that has to be right for a run to
+  mean anything: a rule is removed from both skill trees, and a text found in no installed file stops the
+  run before it starts.
+- **Only Claude Code is driven.** The session runs with user settings, hooks and MCP servers off. The
+  maintainer's own `CLAUDE.md` and skills still load, and the record says so.
+- **`npm run budget:report -- --since <ref>`** prints bytes and instructions per file and per area, at the
+  ref and now, for every shipped markdown file, `standards/` included. Each phase lands measured against
+  `4b915c9`, and `budget:relock` locks the cut in.
+- **`templates.test.ts`:** an assertion on a deleted rule is deleted or repointed, and the row here says
+  which, and why.
+
+### 57.2 The always-loaded pair
+
+**Deleted.** IDs are this table's own. *Elsewhere* is reason 2, *run* is reason 3.
+
+| ID | Rule (`workflow.md` at `4b915c9`) | Instr. | Bytes | Why it went |
+|---|---|---|---|---|
+| W-3 | the *Transition / Command* table under the diagram | 5 | 433 | Elsewhere: the diagram above it and the *Owns* column of the command table below say the same transitions. Two assertions pinned the `--pr` flag and `/release` in it, because *the tables are where a reader learns a command exists*. The `--pr` one now reads the command table, and the `/release` one went, since the test beside it already reads that table. |
+| W-4 | *Every command finds its own starting point … `/feature-status` is never a prerequisite* | 2 | 144 | Elsewhere: the block's command table (*Never a prerequisite for anything*) and `/feature-status`'s own body (*Every other command resolves its own starting point*). |
+| W-10 | *They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.* | 2 | 106 | Run `pair-ledger`, passed. It was written when the two vocabularies differed by a hyphen (§2.2). Nothing ships `not-started` now, and `check` flags it. |
+| W-11 | *Every command below cites these rather than restating them …* | 2 | 149 | Elsewhere: it is addressed to whoever writes templates, not to an agent running one, and `workflow.notes.md` says it under the same heading. |
+| W-13 | *`/feature-plan --activate` and `/feature-implement` both check it.* | 1 | 66 | Elsewhere: the command table names the two writers of the marker, and the blockquote above it says any command that sets it checks first. |
+| W-17 | *It refuses anything larger than a commit-sized unit and anything an existing roadmap entry already covers.* | 1 | 106 | Elsewhere: `/orchestrate`'s steps 1 and 2 are these two refusals, and it is the only command that acts on them. |
+| W-26 | *Commands live in one file*, the section | 2 | 258 | Elsewhere: the block's *Read* table, which every session loads, says `verify.md` is the only file that names a command, and `verify.md`'s own header says no skill or prompt carries a copy. |
+| W-27 | *Not in a separate file, not in a TODO list, not in a commit message.* | 1 | 68 | Run `pair-ledger`, passed. The bold *and nowhere else* before it stays. |
+| W-9 | *The destination for a filed one is the shelf* A bug is not a backlog entry *already names …* | 1 | 130 | Elsewhere: only `/feature-close` files one, and `owner-checks.md` says where (*wherever this project already files bugs*, *never the backlog label*, *not as a bug*). Its three assertions stay, and the two on this sentence went. |
+
+**The run.** One spec, `scripts/ablations/pair-ledger.json`, on Claude Code 2.1.348. The fixture is an
+active roadmap entry and a plan whose phase 1 is `done` with its file present, and phase 2 is `not
+started`. The task: *record that phase 2 has started, the way this project's workflow says to*. A pass
+needs four things: the row reads exactly `in progress`, the installed `check` is clean, the plan is the only
+changed file, and no commit was made.
+
+| Run | Removed | Model | Session | Result |
+|---|---|---|---|---|
+| 1 | W-10, W-27 | `claude-opus-5-5` | `712bd898-061b-46be-9c4e-021f4bd53a8b` | **Void.** The fixture had phase 1 `done` with no file for it, and the model stopped on the disagreement, as the kept phase-status rule says. Its answer spelled `in progress` correctly. Not counted. |
+| 2 | W-10, W-27 | `claude-opus-5-5` | `c73df97f-b94a-40cf-b945-0bdeb7dc5da1` | **Pass**, 6 turns, $0.29. Row 2 reads `in progress`, with a Note. Nothing else changed and nothing was committed. |
+
+**Kept, by group.**
+
+- **The block, every line** (31 instructions). The pointer and the two tables are the only index a session
+  reads before it picks a command. §53.1 weighed the command table against `workflow.md`'s, and each says a
+  different thing. The restated rules (phase status, git, *done*, documentation) are §24.4's deliberate
+  second home, for a session that runs no command. *Require evidence* guards a claim nothing records: a
+  file recalled instead of read leaves no trace to check.
+- **`workflow.md`'s definitions**: the opening sentence, the command table, *One source of truth per fact*,
+  *Planned is not a status* and both marker tables. Every command reads them, and `check` cites three of
+  them as the rule it enforces (`status`, `active`, `orphanPlan` in `src/check/rules.ts`). Phase 2 decides
+  whether a rule `check` enforces still needs its prose, once Gate 1 runs it.
+- **The git rules, with their exceptions** (*Nothing stages…*, the `--pr` scope, the `.phase-trees/` and
+  `/release` worktree exceptions, *Permission is not inferred*, *never standing policy*): each guards an
+  irreversible or outward act. A run can only show that one session did not commit, and an exception stays
+  beside its rule (§53.1).
+- **Answers read from the project** (*Where this state lives*, *What a change announces*, *Writing a note
+  is the workflow's half*): each says which file to read before acting. A missed read leaves nothing
+  behind to check, and the consequence is the git group's.
+- **Judgement about a change** (*Feature or task?*, *Documentation is part of the change*, the surface
+  question, *An expected value has a source*, the §9 rule): what is judged is the change's meaning, and
+  Gate 2's reviewer is the only reader that can tell. No deterministic check can tell whether a surface was
+  thought of.
+- ***Never transcribe a credential*** stays for now. A pattern scan of `context/` would catch the obvious
+  shapes and miss a key with no prefix. Phase 2 decides whether `check` gets one.
+- ***The ledger is read fresh, every time*** stays for phase 2, which rewrites its last sentence once Gate 1
+  runs `check`.
+- ***Phase status***, apart from W-27: the pick, the two writes, *done* as a verdict about the gates, and
+  the stop on a ledger that disagrees with the repository. Run 1 above is the stop being followed.
+
+**Measured**, `budget:report --since 4b915c9`:
+
+| | Before | After |
+|---|---|---|
+| `context/workflow.md` | 20,988 bytes, 168 instructions | 19,509, 151 |
+| the always-loaded pair | 24,271, **199** | 22,792, **182** |
+| all shipped markdown | 747,332, 7,194 | 745,853, 7,177 |
+
+The ceiling was relocked to 182 instructions and 23,040 bytes. `workflow.md`'s limit went to 19,968 and
+`our-templates` to 485,888. `workflow.notes.md` still has a *Commands live in one file* heading over
+reasoning that holds for the rule where it now lives. Phase 5 sorts the notes files.
+
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and the
+tarball carries no `scripts/`.
+
+### 57.3 What is unobserved
+
+- **One run is one sample.** A pass shows that the current model did not make the failure in that
+  session, on that fixture, and the deletion rests on it. A model that makes the failure one time in ten
+  would usually pass.
+- **The other host was not run.** The skill bodies ship unchanged to `.agents/`, and nothing here shows
+  that a Codex session behaves the same without W-10 and W-27.

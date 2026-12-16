@@ -3,16 +3,16 @@
   "slack": 2048,
   "ceilings": {
     "always-loaded": {
-      "limit": 24576,
-      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated",
-      "instructions": 199,
+      "limit": 23040,
+      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated; §57 — rules already said where an agent acts, or shown unneeded by a run, deleted",
+      "instructions": 182,
       "files": [
         "blocks/agents-block.md",
         "context/workflow.md"
       ]
     },
     "our-templates": {
-      "limit": 487424,
+      "limit": 485888,
       "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over"
     }
   },
@@ -84,8 +84,8 @@
       "why": "§26.19 — the install form, and generated files that have to be ignored"
     },
     "context/workflow.md": {
-      "limit": 20992,
-      "why": "§53 — the gates and the defect contract moved into gates.md"
+      "limit": 19968,
+      "why": "§53 — the gates and the defect contract moved into gates.md; §57 — rules already said where an agent acts, or shown unneeded by a run, deleted"
     },
     "context/workflow.notes.md": {
       "limit": 18432,
