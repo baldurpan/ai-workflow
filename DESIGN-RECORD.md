@@ -8644,12 +8644,19 @@ issue's account of the episode; it was not watched for this.
   The body keeps the read of the `Loopback:` lines and the repetition test, which every close runs.
 - **The repeat threshold is §51's.** The issue asks for the same step with its order reversed; a kind seen
   once is left alone.
+- **A review thread fixed under `/orchestrate --pr` leaves a line**, `Loopback: - Review: <kind>`, in the
+  record on the commit that fixed it. The issue counts a mistake pointed out in review the same as a gate
+  failure, and before this a round fixed it through the gates and recorded nothing. It is written for a
+  thread `review.md`'s step 2 gave standing and step 3 fixed; a thread answered in words leaves none. Only
+  `/orchestrate --pr` answers a review, so the feature is always `-`, and the close counts the line as it
+  counts any `-` line.
 
 | Rejected | Why not |
 |---|---|
 | **offer every rung and let the user pick** | The cheapest is picked each time, and the cheapest is prose: the failure the issue describes. |
 | **the close makes the code change itself** | It runs no coder and no gate. A type or a lint rule written there lands unreviewed, in a commit whose subject is retiring a feature. |
 | **file prose as an issue too** | A line the user has just approved, written by the command that commits anyway, needs no ticket, and §51 already put it where the project owns it. |
+| **a review line for the human owner's threads only** | The forge does not tell the owner apart from any other writer with standing, and standing is already the test step 2 applies before a fix is made. |
 | **fall back to prose where nothing files bugs** | It would make the rung the project cannot file the one it always gets. The check is named in the report instead. |
 
 ### 55.2 What it cost
@@ -8660,13 +8667,20 @@ row, and `dropped.md` 2303 → 2348. `workflow.md`'s command table says *a check
 bytes its old wording took, so the always-loaded pair did not move. Template prose 481631 → 483930, and the
 `our-templates` ceiling raised by hand, 481792 → 484352, citing this section.
 
+The review line: `context/gates.md` 8704 → 8802 (limit 8704 → 9216), `orchestrate/review.md` 10098 →
+10397 (10240 → 10752) and 92 instructions, and the body's read 13910 → 13947. Template prose 483930 →
+484364, the ceiling raised again by hand to 484864. Both raises cite this section.
+
 The new tests were each seen failing with their rule broken (§43): rungs 1 and 2 swapped, and the backlog
-label's refusal removed from `checks.md`. Packed and installed into an empty repository: `check` clean,
-`update --dry-run` 182 files current, and both skill trees carry `checks.md`.
+label's refusal removed from `checks.md`, and the line taken out of `review.md`'s step 3. Packed and installed into an empty repository: `check` clean,
+`update --dry-run` 182 files current, both skill trees carry `checks.md`, and both copies of `review.md`
+carry the review line.
 
 ### 55.3 What is unobserved
 
 - **No close has proposed a check yet.** That a model reaches past prose to a type or a lint rule when the
   rung order says to, rather than naming a lint rule nobody can write, is untested.
+- **No review round has written a line yet**, so whether a reviewer's finding names the same kind a gate
+  would have is untested.
 - **Whether a filed check gets built** is the project's: the close files it and the workflow neither ranks
   it nor acts on it, as with a bug.

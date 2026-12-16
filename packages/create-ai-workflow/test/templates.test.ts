@@ -543,6 +543,16 @@ describe('a mistake the gates kept catching becomes a check, or a rule, the user
     assert.match(checks, /\*\*The user picks, proposal by proposal: filed or written\*\*/);
   });
 
+  it('a review thread fixed under /orchestrate --pr leaves a line, and the close counts it with the gates\'', () => {
+    // §55: a mistake a reviewer pointed out is a failure like a gate's, and left no line before.
+    const review = flatten(readTemplate('skills/orchestrate/review.md'));
+    assert.match(review, /\*\*Each thread fixed adds a `Loopback: - Review: <kind>` line to that record\*\*/, 'one per fixed thread');
+    assert.match(review, /`\/feature-close` counts it with the gates' lines/);
+    assert.match(review, /Only a thread step 2 gave standing and this step fixed; a thread answered in words leaves none/);
+    assert.match(workflow, /A review thread fixed under `\/orchestrate --pr` leaves one too\*\*, `Loopback: - Review: <kind>`/);
+    assert.match(close, /\(\*A loopback leaves a line too\* in \[`context\/gates\.md`\]\([^)]+\)\), a fixed review thread's among them/);
+  });
+
   it('the rule goes where the project owns it, and never into a file the tool installs', () => {
     assert.match(checks, /\*\*Rung 4 is written, where the user accepts it\*\*/);
     assert.match(checks, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
