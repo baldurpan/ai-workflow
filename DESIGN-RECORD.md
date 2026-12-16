@@ -9635,7 +9635,7 @@ control. That source was taken from the issue and not listened to for this. **Th
 can check**: *comment only for constraints you cannot change* leaves room for argument, and *a comment
 carries a URL or it does not exist* does not.
 
-### 57.1 The rule
+### 59.1 The rule
 
 **It has one home, `context/roles/coder.md`**, under *A comment carries a URL, or it does not exist*: a
 comment the coder adds contains an `http(s)://` URL, and what any other comment held goes into a name, a
@@ -9682,6 +9682,13 @@ lists in the script, or is a license header. **Any `@`-word is not enough**: `@t
 are the shortcut the rule exists to stop, and a review found that the first version let every one through.
 A shebang on line 1 is never read.
 
+**A documentation comment is not reported** (AIW-25 Q1, the owner's answer): a block that opens `/**` or
+`/*!`, or a line that opens `///` or `//!`, but not `/**/` or `////`. Some projects' linters require one
+above every export, and there the check and the linter would each fail the other's fix until the work was
+marked blocked. The cost is a gap the owner accepted: a workaround explained in a documentation comment
+passes. Go's documentation comments are plain `//`, so in Go they are still reported, and nothing short of a
+parser tells them apart. The first version reported them all.
+
 **It reads no file the install owns.** Every path in `context/.state/manifest.json` is skipped. Straight
 after an install nothing is committed, and an `update` mid-feature modifies tool-owned files, so either
 would put the tool's own comments in the diff, the script's among them, and a `FAIL` there would loop the
@@ -9705,13 +9712,13 @@ workaround. `dates.md`, `biome.md` and `typescript/rules.md` put a suppression's
 | Rejected | Why not |
 |---|---|
 | **a `create-ai-workflow` subcommand** | §6.4: nothing depends on the CLI. A gate that needs `npx` needs the network and runs a version the install did not pin. |
-| **Node, or a parser per language** | §50.1's reason: `node` is not certain where Claude Code came from its native installer, and a parser is a dependency per language. `sh`, `git` and POSIX `awk` are everywhere the gates run, and the misses are listed in 56.3. |
+| **Node, or a parser per language** | §50.1's reason: `node` is not certain where Claude Code came from its native installer, and a parser is a dependency per language. `sh`, `git` and POSIX `awk` are everywhere the gates run, and the misses are listed in 59.3. |
 | **a section in `verify.md`** | It reaches no existing install, and the heading would be a gap in every one (§23.4). |
 | **the check inside the reviewer** | Only one of `executors.md`'s three answers has a reviewer definition, and an exit code needs no judge. |
 | **a pre-commit hook** | §6.4 and §44.1: a hook fires on a person's own commits, which are theirs. |
 | **every line of a changed file** | An existing codebase would be flagged wholesale the first time it was touched, which the issue rules out. |
 
-### 57.2 What it cost
+### 59.2 What it cost
 
 Two limits raised by hand with a `§59` why: `context/roles/coder.md` 8192 → 9216, at 8984, and
 `context/gates.md` 8704 → 9728, at 9288; `our-templates` 481792 → 484352, at 483729. Every other file stayed
@@ -9722,16 +9729,17 @@ citing both sections. Merged with §56 as well, the prose is at 489303, and `our
 487424 plus this section's 2048, its why citing both. Merged with §57 and §58, which cut the prose, it is at
 475321 and `our-templates` 473600 → 475648; `context/roles/coder.md` is at 9886 and `context/gates.md` at 9789,
 both 9216 → 10240, and `/orchestrate`'s body at 16992, 16896 → 17408, each why citing §59 beside the sections
-already there. `test/comment-check.test.ts` runs the script in eighteen throwaway repositories, and five
+already there. `test/comment-check.test.ts` runs the script in twenty throwaway repositories, and five
 tests in `templates.test.ts` pin the prose. **Each was seen failing with its rule broken (§43)**: ten
 mutations of the script, one per rule (the URL test, added lines only, directives, strings, grouping line
 comments, keeping blocks apart, the merge base, untracked files, renames), and the three prose pins against
 the templates as they were before this change. The review round added five more, each seen failing the same
 way: the tab after a spaced path, a quoted path, the manifest, the C locale, and `@todo` and `@hack` read as
-directives. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
+directives. The owner's answer to Q1 added one more, seen failing with the documentation-comment rule
+removed, and a `/**` block in an earlier test became `/*`, since a documentation comment now passes. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
 in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyBox `awk`.
 
-### 57.3 What is unobserved, and what it misses
+### 59.3 What is unobserved, and what it misses
 
 - **No gate has run it in a live loop.** That an agent runs it before dispatching, and treats its output
   as blocking, is the prose's claim.

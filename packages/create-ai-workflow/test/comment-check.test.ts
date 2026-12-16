@@ -88,7 +88,7 @@ describe('the comment check reports what the change added', () => {
 
   it('reports a block comment at its first line, by the first line that says anything', () => {
     const r = repo({ 'a.ts': '' });
-    r.write('a.ts', 'const a = 1;\n/**\n * Explains the workaround.\n */\nfunction f() {}\n');
+    r.write('a.ts', 'const a = 1;\n/*\n * Explains the workaround.\n */\nfunction f() {}\n');
     assert.deepEqual(r.check().lines, ['a.ts:2: Explains the workaround.']);
   });
 
@@ -140,6 +140,30 @@ describe('what the comment check does not count as a comment', () => {
       ].join('\n'),
     );
     assert.deepEqual(r.check().lines, ['a.ts:6: @todo the principled fix is longer', 'a.ts:9: @hack until upstream moves']);
+  });
+
+  it('passes a documentation comment, and still reports the plain comment beside it', () => {
+    const r = repo({ 'a.ts': '', 'b.rs': '' });
+    r.write(
+      'a.ts',
+      [
+        '/** Adds two numbers. */',
+        'export const add = (a: number, b: number) => a + b;',
+        '/// Doc for the next one',
+        'export const one = 1;',
+        '/**/',
+        '//// a banner is not documentation',
+        '/* a plain block */',
+        '',
+      ].join('\n'),
+    );
+    r.write('b.rs', '//! The crate.\n\n/// Does x.\nfn x() {}\n\n// a plain line\nfn y() {}\n');
+    assert.deepEqual(r.check().lines, [
+      'a.ts:5: ',
+      'a.ts:6: a banner is not documentation',
+      'a.ts:7: a plain block',
+      'b.rs:6: a plain line',
+    ]);
   });
 
   it('reads past comment markers inside strings', () => {

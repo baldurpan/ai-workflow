@@ -95,7 +95,7 @@ function directive(text) {
 }
 
 function emit(start, stop, text, own, kind) {
-  if (directive(text)) { last_own_stop = -1; return }
+  if (kind == "doc" || directive(text)) { last_own_stop = -1; return }
   if (own && kind == "line" && last_own_stop == start - 1 && ncomments > 0) {
     cstop[ncomments] = stop
     ctext[ncomments] = ctext[ncomments] "\n" text
@@ -109,7 +109,7 @@ function emit(start, stop, text, own, kind) {
   last_own_stop = (own && kind == "line") ? stop : -1
 }
 
-function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmark, bstart, btext, bown, own, rest, k) {
+function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmark, bstart, btext, bown, bkind, own, rest, k) {
   ncomments = 0
   last_own_stop = -1
   state = "code"
@@ -129,7 +129,7 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
       three = substr(line, i, 3)
       if (state == "block") {
         if (substr(line, i, length(endmark)) == endmark) {
-          emit(bstart, n, btext, bown, "block")
+          emit(bstart, n, btext, bown, bkind)
           state = "code"
           i += length(endmark)
           own = 0
@@ -148,13 +148,15 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
       if (c == "\\") { i += 2; own = 0; continue }
       if (fam == "python" && (three == "\"\"\"" || three == q q q)) { state = "multi"; delim = three; i += 3; own = 0; continue }
       if ((fam == "c" || fam == "rust" || fam == "php" || fam == "css" || fam == "dash" || fam == "component") && two == "/*") {
+        bkind = (substr(line, i + 2, 1) == "!" || (substr(line, i + 2, 1) == "*" && substr(line, i + 3, 1) != "/")) ? "doc" : "block"
         state = "block"; endmark = "*/"; bstart = n; btext = ""; bown = own; i += 2; continue
       }
       if ((fam == "markup" || fam == "component") && substr(line, i, 4) == "<!--") {
-        state = "block"; endmark = "-->"; bstart = n; btext = ""; bown = own; i += 4; continue
+        state = "block"; endmark = "-->"; bstart = n; btext = ""; bown = own; bkind = "block"; i += 4; continue
       }
       if ((fam == "c" || fam == "rust" || fam == "php" || fam == "component") && two == "//" && (i == 1 || substr(line, i - 1, 1) != ":")) {
-        emit(n, n, substr(line, i + 2), own, "line"); i = len + 1; continue
+        three = substr(line, i + 2, 1)
+        emit(n, n, substr(line, i + 2), own, (three == "!" || (three == "/" && substr(line, i + 3, 1) != "/")) ? "doc" : "line"); i = len + 1; continue
       }
       if ((fam == "hash" || fam == "python" || fam == "php") && c == "#" && (i == 1 || substr(line, i - 1, 1) ~ /[ \t;]/)) {
         if (!(fam == "php" && substr(line, i + 1, 1) == "[")) { emit(n, n, substr(line, i + 1), own, "line"); i = len + 1; continue }
@@ -172,7 +174,7 @@ function scan(path, fam,    line, n, i, len, c, two, three, state, delim, endmar
     }
   }
   close(path)
-  if (state == "block") emit(bstart, n, btext, bown, "block")
+  if (state == "block") emit(bstart, n, btext, bown, bkind)
 }
 
 /^\+\+\+ / && prev ~ /^--- / {

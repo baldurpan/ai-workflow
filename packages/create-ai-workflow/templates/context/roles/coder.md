@@ -133,7 +133,8 @@ deleted**, and what it held goes into a name, a type, an assertion or a test. A 
 comment reads to the next agent as settled; one with no comment reads as what it is, and gets fixed.
 
 **Directives a tool reads are not comments here**: a linter's or a type checker's suppression, a shebang,
-a license header, a documentation tag, and the like. Their reason goes on the directive itself.
+a license header, a documentation comment (`/** … */`, `///`), and the like. Their reason goes on the
+directive itself.
 
 Gate 2 checks this over the diff, with [`../comment-check.sh`](../comment-check.sh): a comment it reports
 is a blocking item. It reads only what the change added, so the comments already in the code are not yours
