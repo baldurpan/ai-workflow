@@ -229,11 +229,21 @@ that the feature is more than one feature. A note fails nothing, and the split i
 propose.
 
 It **never writes** — there is no `--fix`, because the moment it can repair a ledger, a program's edit
-competes with a hand edit. Nothing depends on it: no skill calls it and no git hook installs it. **Delete
-it and every workflow answer is unchanged.** It reads `roadmap.md`, `plans/` and `history.md` — never
-`archive/`, because validating retired records against current rules is how validators earn a reputation
-for crying wolf. Every message quotes the rule it enforces, so a false
-positive points at the document that is out of step.
+competes with a hand edit. Gate 1 runs it as one more section, at the version the install records, and no
+git hook installs it. **It answers no workflow question**: every answer is still read from the ledger. It
+reads `roadmap.md`, `plans/` and `history.md` — never `archive/`, because validating retired records against
+current rules is how validators earn a reputation for crying wolf. Every message quotes the rule it
+enforces, so a false positive points at the document that is out of step.
+
+```bash
+npx @baldurpan/create-ai-workflow check --gate-record origin/main [--exempt <commit>]...
+```
+
+Checks Gate 1's record instead of the documents, before `/feature-close` or `/orchestrate --pr` pushes:
+every commit in `origin/main..HEAD` but merges carries `Gate-1:` lines that all exit `0`, and any
+`Gate-1-Tree:` line names the commit's own tree, so a commit amended or rebased since the gate ran fails.
+It exits 1 and names each commit that does not. `--exempt` leaves out a commit the push makes itself, such
+as `/feature-close`'s retirement. It reads only git, never writes, and a person's own push meets no check.
 
 ## Scope
 

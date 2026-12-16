@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { check } from './commands/check.ts';
+import { check, checkGateRecord } from './commands/check.ts';
 import { install } from './commands/install.ts';
 import { releaseInit, type PrivateAnswer } from './commands/release-init.ts';
 import { standardsAdd } from './commands/standards-add.ts';
@@ -19,12 +19,18 @@ ${bold('Usage')}
   npx @baldurpan/create-ai-workflow release-init         set up a note mechanism, so ${cyan('/onboard')} Step 9
                                                          has a true answer to record
   npx @baldurpan/create-ai-workflow check                report structural breakage; never writes
+  npx @baldurpan/create-ai-workflow check --gate-record <base>
+                                                         check Gate 1's record on every commit in
+                                                         <base>..HEAD, before a push; never writes
 
 ${bold('Options')}
   --dir <path>        act on this directory instead of the working directory
   --dry-run           ${dim('update, release-init:')} print the plan and change nothing
   --force             ${dim('update:')} back up edited files (.bak) and take ours
   --generate-index    ${dim('standards add:')} build a conditional-loading table without asking
+  --gate-record <base>
+                      ${dim('check:')} verify Gate 1's record instead of the documents
+  --exempt <commit>   ${dim('check --gate-record:')} leave this commit out; repeatable
   --private-packages  ${dim('release-init:')} ${bold('version')} if a private package here is deployed,
                       ${bold('ignore')} if they are all fixtures. Asked when stdin is a terminal.
   --version, --help
@@ -47,6 +53,8 @@ interface Args {
   dryRun: boolean;
   force: boolean;
   generateIndex: boolean;
+  gateRecord: string | null;
+  exempt: string[];
   privatePackages: PrivateAnswer | null;
   help: boolean;
   version: boolean;
@@ -60,6 +68,8 @@ export function parseArgs(argv: string[]): Args {
     dryRun: false,
     force: false,
     generateIndex: false,
+    gateRecord: null,
+    exempt: [],
     privatePackages: null,
     help: false,
     version: false,
@@ -82,6 +92,22 @@ export function parseArgs(argv: string[]): Args {
       case '--generate-index':
         args.generateIndex = true;
         break;
+      case '--gate-record': {
+        i += 1;
+        const value = argv[i];
+        if (!value || value.startsWith('-')) {
+          throw new UserError('--gate-record takes the base to check from, such as `origin/main`');
+        }
+        args.gateRecord = value;
+        break;
+      }
+      case '--exempt': {
+        i += 1;
+        const value = argv[i];
+        if (!value || value.startsWith('-')) throw new UserError('--exempt takes a commit');
+        args.exempt.push(value);
+        break;
+      }
       case '--private-packages': {
         i += 1;
         const value = argv[i];
@@ -128,6 +154,8 @@ export async function main(argv: string[]): Promise<number> {
     case 'update':
       return update(args.dir, { dryRun: args.dryRun, force: args.force });
     case 'check':
+      if (args.gateRecord !== null) return checkGateRecord(args.dir, args.gateRecord, args.exempt);
+      if (args.exempt.length > 0) throw new UserError('--exempt only applies to `check --gate-record`');
       return check(args.dir);
     case 'release-init':
       return releaseInit(args.dir, {

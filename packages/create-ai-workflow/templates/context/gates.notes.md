@@ -7,9 +7,9 @@ The reasoning behind [`gates.md`](gates.md), under matching headings. Nothing in
 The gate contract is stated whole only in `gates.md`, because the reference restated it in four places and
 they drifted. Three files carry a part, and none carries the mechanics that drifted — Gate 1's sections and
 record, the comment check, the defect tables. `workflow.md` names the two gates, their order and that `done`
-needs both, then defers to `gates.md`. `executors.md` keeps the outcome a project's executor answer cannot
-change, and names no number. The reviewer prompt names the verdicts and the cap, because a subagent reads
-nothing else, and a test holds its cap equal to the one in `gates.md`.
+needs both. `executors.md` keeps the outcome a project's executor answer cannot change, and names no number.
+The reviewer prompt names the verdicts and the cap, because a subagent reads nothing else, and a test holds
+its cap equal to the one in `gates.md`.
 
 Gate 1 runs *every section above Not run by Gate 1* rather than four named headings because the four read
 as a schema and were never anything but prose — no code has ever parsed `verify.md`. A project with an

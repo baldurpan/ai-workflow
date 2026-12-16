@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { gateRecordFailures } from '../check/gate-record.ts';
 import { runChecks, trackingAnswer } from '../check/rules.ts';
 import { CONTEXT_DIR } from '../layout.ts';
 import { bold, dim, green, info, red, UserError, yellow } from '../log.ts';
@@ -6,8 +7,8 @@ import { exists } from '../paths.ts';
 
 /**
  * Reports structural breakage and nothing else. It never writes — there is no `--fix`, because the moment
- * it can repair a ledger, a program's edit competes with a hand edit. Nothing depends on it: delete it and
- * every workflow answer is unchanged.
+ * it can repair a ledger, a program's edit competes with a hand edit. Gate 1 runs it as a section (§58.3),
+ * and every workflow answer is still read from the ledger, never from it.
  */
 export function check(root: string): number {
   if (!exists(path.join(root, CONTEXT_DIR))) {
@@ -52,4 +53,33 @@ export function check(root: string): number {
   }
 
   return errors.length > 0 ? 1 : 0;
+}
+
+/**
+ * *Gate 1 leaves a record* in `context/gates.md`, run before `/feature-close` or `/orchestrate --pr`
+ * pushes. Reads only git, so it needs no `context/`. Exit 0 when every commit passes, 1 naming the ones
+ * that do not; the override and the re-run after a rebase stay with the agent and the user.
+ */
+export function checkGateRecord(root: string, base: string, exempt: string[]): number {
+  const { checked, failures } = gateRecordFailures(root, base, exempt);
+
+  if (failures.length === 0) {
+    const n = checked.length;
+    info(
+      n === 0
+        ? `${green('ok')} no commits to check in ${base}..HEAD`
+        : `${green('ok')} ${n} commit${n === 1 ? '' : 's'} in ${base}..HEAD carr${n === 1 ? 'ies' : 'y'} a passing Gate 1 record`,
+    );
+    return 0;
+  }
+
+  for (const { commit, reasons } of failures) {
+    info(`${red('error')} ${bold(commit.sha.slice(0, 12))} ${commit.subject}`);
+    for (const reason of reasons) info(`      ${reason}`);
+    info();
+  }
+  const n = failures.length;
+  info(`${n} of ${checked.length} commit${checked.length === 1 ? '' : 's'} in ${base}..HEAD without a passing Gate 1 record`);
+  info(dim('Stop before pushing and name these commits; an override is the user\'s. See *Gate 1 leaves a record* in context/gates.md.'));
+  return 1;
 }
