@@ -45,7 +45,8 @@ recording** — the conversation ends, the ledger does not, so the row is writte
 
 **A loopback leaves a line too**: `Loopback: <feature> Gate <n>: <kind>` in Gate 1's record, one per loop,
 `<feature>` being `-` under `/orchestrate`. The kind is the mistake in plain words, not the file and line.
-The session that finishes a `blocked` phase writes its Note's reason as one. Nothing checks these lines:
+The session that finishes a `blocked` phase writes its Note's reason as one. **A review thread fixed under
+`/orchestrate --pr` leaves one too**, `Loopback: - Review: <kind>`. Nothing checks these lines:
 `/feature-close` reads them.
 
 ## What happens to a defect the gate found

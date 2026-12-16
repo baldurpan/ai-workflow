@@ -483,7 +483,7 @@ describe('Gate 1 leaves a record, and the push checks it', () => {
   });
 });
 
-describe('a mistake the gates kept catching becomes a rule the user is asked about', () => {
+describe('a mistake the gates kept catching becomes a check, or a rule, the user is asked about', () => {
   // §51: a fixed gate failure was recorded nowhere, so the next feature made the same mistake and the gate
   // caught it again, or missed it. A loopback now leaves a line on the commit, and the close reads them.
   const flatten = (text: string) => text.replace(/\s+/g, ' ');
@@ -506,20 +506,59 @@ describe('a mistake the gates kept catching becomes a rule the user is asked abo
     }
   });
 
-  it('the close proposes a rule for a kind that repeated, and writes only what the user accepts', () => {
-    assert.match(close, /What kept going wrong — a rule proposed, never written silently/);
+  // §55: the proposal is a check before it is prose, in a branch file read only where a kind repeated.
+  const checks = flatten(readTemplate('skills/feature-close/checks.md'));
+
+  it('the close proposes a check for a kind that repeated, and makes nothing the user did not accept', () => {
+    assert.match(close, /What kept going wrong — a check proposed, never made silently/);
     assert.match(close, /The ones naming this feature are its own, with or without a branch of its own/);
     assert.match(close, /two of its phases looped on it, or a line naming another feature, or `-`, has it/);
     assert.match(close, /A kind seen once is left alone/, 'one occurrence is not a pattern');
-    assert.match(close, /silence is not a yes/i);
+    assert.match(close, /\*\*Where a kind repeated, read \[`checks\.md`\]/);
+    assert.match(checks, /silence is not a yes/i);
     assert.match(close, /This reads no `notes\.md`/, 'the notes.md triage refusal stands');
     assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /What kept going wrong\* runs too/, '§54: Mode 2 is dropped.md');
+    assert.match(flatten(readTemplate('skills/feature-close/dropped.md')), /an accepted check is filed the same way/);
+  });
+
+  it('the strongest check comes first, and prose last, with why nothing stronger could catch it', () => {
+    const rungs = [
+      /1\. \*\*An API or type change\*\* that makes the mistake impossible to write, or a type that rejects it/,
+      /2\. \*\*A lint rule\*\*, a custom one where this project's linter allows it/,
+      /3\. \*\*A test, or a command in \[`context\/verify\.md`\]/,
+      /4\. \*\*A line of prose\*\*, only where none of the three could catch it, \*\*saying why each could not\.\*\*/,
+    ];
+    const at = rungs.map((rung) => checks.search(rung));
+    for (const [i, index] of at.entries()) assert.ok(index >= 0, `rung ${i + 1} is there`);
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'in order, strongest first');
+    assert.match(checks, /on the first rung that would have caught it\*\*, and name the `Loopback:` lines it would have caught/);
+    assert.match(checks, /A prose proposal without that reason is not made/);
+    assert.match(checks, /Offer one rung, not a menu/, 'offered every rung, prose is picked');
+  });
+
+  it('a check is filed where the project files bugs, never made by the close', () => {
+    assert.match(checks, /\*\*Rungs 1 to 3 are filed, not made\.\*\* One issue per accepted check, wherever this project already files bugs/);
+    assert.match(checks, /\*\*Never the backlog label\.\*\*/);
+    assert.match(checks, /This command runs no coder and no gate/, 'its code would land unreviewed');
+    assert.match(checks, /Do not invent a store, and do not fall back to prose/);
+    assert.match(checks, /\*\*The user picks, proposal by proposal: filed or written\*\*/);
+  });
+
+  it('a review thread fixed under /orchestrate --pr leaves a line, and the close counts it with the gates\'', () => {
+    // §55: a mistake a reviewer pointed out is a failure like a gate's, and left no line before.
+    const review = flatten(readTemplate('skills/orchestrate/review.md'));
+    assert.match(review, /\*\*Each thread fixed adds a `Loopback: - Review: <kind>` line to that record\*\*/, 'one per fixed thread');
+    assert.match(review, /`\/feature-close` counts it with the gates' lines/);
+    assert.match(review, /Only a thread step 2 gave standing and this step fixed; a thread answered in words leaves none/);
+    assert.match(workflow, /A review thread fixed under `\/orchestrate --pr` leaves one too\*\*, `Loopback: - Review: <kind>`/);
+    assert.match(close, /\(\*A loopback leaves a line too\* in \[`context\/gates\.md`\]\([^)]+\)\), a fixed review thread's among them/);
   });
 
   it('the rule goes where the project owns it, and never into a file the tool installs', () => {
-    assert.match(close, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
-    assert.match(close, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
-    assert.match(close, /Never a skill, agent or other file this tool installs/);
+    assert.match(checks, /\*\*Rung 4 is written, where the user accepts it\*\*/);
+    assert.match(checks, /`context\/stack\.md`'s \*Conventions\*\*\*\s?by default/);
+    assert.match(checks, /one edited standard makes the whole tree the project's/, 'adopting the standards is named');
+    assert.match(checks, /Never a skill, agent or other file this tool installs\*\*, on any rung/);
     const reviewer = flatten(readTemplate('claude/agents/reviewer.agent.md'));
     assert.match(reviewer, /Read `context\/stack\.md`'s \*Conventions\*, on every review/, 'not only for accessibility');
     assert.match(reviewer, /or a rule in `context\/stack\.md`'s \*Conventions\*\. 2\./, 'and breaking one can block');
@@ -4063,6 +4102,8 @@ describe('a branch loads only where it applies', () => {
     ['feature-close', 'release-flag.md', /\*\*With the flag, read \[`release-flag\.md`\]/, 'Show what it will consume before running it, never after'],
     ['feature-close', 'push.md', /\*\*The agent pushes and opens a pull request\*\* → read \[`push\.md`\]/, "A plain push of this feature's branch, and nothing else"],
     ['feature-close', 'dropped.md', /typed as `--dropped`: read \[`dropped\.md`\]/, 'a vague reason makes it worthless'],
+    // §55: the check proposed for a kind that repeated.
+    ['feature-close', 'checks.md', /\*\*Where a kind repeated, read \[`checks\.md`\]/, 'one edited standard makes the whole tree'],
     ['orchestrate', 'pr.md', /Then read \[`pr\.md`\]\(pr\.md\) beside this file, before the commit/, 'It cannot invent a branch'],
     ['onboard', 'ask-coder.md', /Read \[`ask-coder\.md`\]/, 'Never write down an invocation you have not run'],
     ['onboard', 'ask-reviewer.md', /Read \[`ask-reviewer\.md`\]/, 'Say plainly what the fallback costs'],
@@ -4114,7 +4155,7 @@ describe('a branch loads only where it applies', () => {
 });
 
 describe('a comment carries a URL, and Gate 2 checks the diff', () => {
-  // §55. A comment is where an agent records a shortcut instead of fixing it, and the next agent reads the
+  // §56. A comment is where an agent records a shortcut instead of fixing it, and the next agent reads the
   // explanation as settled. The rule is one a script can check, so it has one home the coder reads, a
   // script that ships with every install, and a gate that runs it before any reviewer judges anything.
   const TITLE = /\*A comment carries a URL, or it does not exist\*/;

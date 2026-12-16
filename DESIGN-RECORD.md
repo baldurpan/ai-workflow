@@ -8200,6 +8200,10 @@ Engineering's `/ce-compound`. Both are taken from the issue's description; neith
   judgement (would one warning have stopped both), not a string match. A kind seen once is left alone: its
   line is the record the next close reads. `--dropped` runs it over the phases that landed, by §21's rule
   that what landed is judged whatever the outcome.
+- **Amended by §55**: the proposal below is now the last of four rungs. A repeated kind is first offered an
+  API or type change, a lint rule, or a test or `verify.md` command, filed as an issue rather than made, and
+  a line of prose only with the reason none of those could catch it. Where a line is proposed, what follows
+  still holds.
 - **The proposal: one imperative line per repeated kind, and the user picks written or declined.** Silence
   is not a yes, as with the open questions. **Its home is `stack.md`'s *Conventions* by default**: that
   section is already "the rules specific to this repo that would not be guessed", it is project-owned, and
@@ -8611,17 +8615,88 @@ The code reviewer on the first commit, three findings, all taken:
   found its opening still said `/onboard` reads less on every run; it now says that of `/feature-close` and
   `/orchestrate` only, and the read-set figure above says it measures where the links sit.
 
-## 55. A comment carries a URL, and Gate 2 checks the diff
+## 55. A kind that repeated gets a check before a line of prose
 
-Filed as AIW-25. A comment is where an agent records a shortcut instead of fixing it — *the principled fix
-is longer, so here is a workaround, explained* — and the next agent reads the explanation and treats the
-workaround as settled. The issue cites Lauren Tan on the Syntax podcast, *nuance tends to lead to slop*:
-the only comment allowed is one that links an external URL, read as an upstream problem outside the
-project's control. That source was taken from the issue and not listened to for this. **The rule has to be
-one a script can check**: *comment only for constraints you cannot change* leaves room for argument, and
-*a comment carries a URL or it does not exist* does not.
+Filed as AIW-26. §51 turned a kind of gate failure that repeated into one line of prose, proposed by
+`/feature-close` for `stack.md`'s *Conventions* or a standard. The issue cites Lauren Tan on the Syntax
+podcast: every failure mode she sees from an agent becomes a lint rule or an API refactored so the mistake
+cannot be written, because code remembers a decision without anyone reading a markdown file, and prose
+that piles up goes stale and contradicts itself. *When in doubt, reach for determinism.* That is from the
+issue's account of the episode; it was not watched for this.
 
 ### 55.1 The rule
+
+- **One proposal per repeated kind, on the first rung that would have caught it**, naming the `Loopback:`
+  lines it would have caught. The rungs, strongest first: an API or type change that makes the mistake
+  impossible to write; a lint rule, custom where the linter allows; a test or a `verify.md` command; a line
+  of prose, only with the reason each of the other three could not catch it. A prose proposal without that
+  reason is not made.
+- **Rungs 1 to 3 are filed, not made**: one issue per accepted check, wherever the project already files
+  bugs, with its own labels and never the backlog label, the same shelf `owner-checks.md` files on. The
+  close runs no coder and no gate, so code it wrote would reach the default branch unreviewed in the
+  commit that retires the feature, and `stubs/verify.md` says a command is written only after it was run.
+  Where the project files bugs nowhere, the check is named in the report unfiled, and it does not fall
+  back to prose.
+- **Rung 4 is §51's rule unchanged**: *Conventions* by default, a standard where it is the subject, never
+  an installed file, written where the user accepts it.
+- **The user picks each proposal**: filed or written, or declined. Silence is still not a yes.
+- **The step is a branch file**, `feature-close/checks.md`, read only where a kind repeated, by §52's rule.
+  The body keeps the read of the `Loopback:` lines and the repetition test, which every close runs.
+- **The repeat threshold is §51's.** The issue asks for the same step with its order reversed; a kind seen
+  once is left alone.
+- **A review thread fixed under `/orchestrate --pr` leaves a line**, `Loopback: - Review: <kind>`, in the
+  record on the commit that fixed it. The issue counts a mistake pointed out in review the same as a gate
+  failure, and before this a round fixed it through the gates and recorded nothing. It is written for a
+  thread `review.md`'s step 2 gave standing and step 3 fixed; a thread answered in words leaves none. Only
+  `/orchestrate --pr` answers a review, so the feature is always `-`, and the close counts the line as it
+  counts any `-` line.
+
+| Rejected | Why not |
+|---|---|
+| **offer every rung and let the user pick** | The cheapest is picked each time, and the cheapest is prose: the failure the issue describes. |
+| **the close makes the code change itself** | It runs no coder and no gate. A type or a lint rule written there lands unreviewed, in a commit whose subject is retiring a feature. |
+| **file prose as an issue too** | A line the user has just approved, written by the command that commits anyway, needs no ticket, and §51 already put it where the project owns it. |
+| **a review line for the human owner's threads only** | The forge does not tell the owner apart from any other writer with standing, and standing is already the test step 2 applies before a fix is made. |
+| **fall back to prose where nothing files bugs** | It would make the rung the project cannot file the one it always gets. The check is named in the report instead. |
+
+### 55.2 What it cost
+
+`feature-close/SKILL.md` 14516 → 13910 bytes and 135 → 129 instructions (limit relocked 14848 → 14336);
+the new `checks.md` 2703 bytes and 26 instructions (limit 3072); `tracker.md` 6818 → 6975 for its one new
+row, and `dropped.md` 2303 → 2348. `workflow.md`'s command table says *a check or rule accepted* in the
+bytes its old wording took, so the always-loaded pair did not move. Template prose 481631 → 483930, and the
+`our-templates` ceiling raised by hand, 481792 → 484352, citing this section.
+
+The review line: `context/gates.md` 8704 → 8802 (limit 8704 → 9216), `orchestrate/review.md` 10098 →
+10397 (10240 → 10752) and 92 instructions, and the body's read 13910 → 13947. Template prose 483930 →
+484364, the ceiling raised again by hand to 484864. Both raises cite this section.
+
+The new tests were each seen failing with their rule broken (§43): rungs 1 and 2 swapped, and the backlog
+label's refusal removed from `checks.md`, and the line taken out of `review.md`'s step 3. Packed and installed into an empty repository: `check` clean,
+`update --dry-run` 182 files current, both skill trees carry `checks.md`, and both copies of `review.md`
+carry the review line.
+
+### 55.3 What is unobserved
+
+- **No close has proposed a check yet.** That a model reaches past prose to a type or a lint rule when the
+  rung order says to, rather than naming a lint rule nobody can write, is untested.
+- **No review round has written a line yet**, so whether a reviewer's finding names the same kind a gate
+  would have is untested.
+- **Whether a filed check gets built** is the project's: the close files it and the workflow neither ranks
+  it nor acts on it, as with a bug.
+
+## 56. A comment carries a URL, and Gate 2 checks the diff
+
+Filed as AIW-25. AIW-26 merged while this was in review and took §55, so this section is §56. A comment is
+where an agent records a shortcut instead of fixing it — *the principled fix is longer, so here is a
+workaround, explained* — and the next agent reads the explanation and treats the workaround as settled. The
+issue cites Lauren Tan on the Syntax podcast, *nuance tends to lead to slop*: the only comment allowed is
+one that links an external URL, read as an upstream problem outside the project's control. That source was
+taken from the issue and not listened to for this. **The rule has to be one a script can check**: *comment
+only for constraints you cannot change* leaves room for argument, and *a comment carries a URL or it does
+not exist* does not.
+
+### 56.1 The rule
 
 **It has one home, `context/roles/coder.md`**, under *A comment carries a URL, or it does not exist*: a
 comment the coder adds contains an `http(s)://` URL, and what any other comment held goes into a name, a
@@ -8691,18 +8766,20 @@ workaround. `dates.md`, `biome.md` and `typescript/rules.md` put a suppression's
 | Rejected | Why not |
 |---|---|
 | **a `create-ai-workflow` subcommand** | §6.4: nothing depends on the CLI. A gate that needs `npx` needs the network and runs a version the install did not pin. |
-| **Node, or a parser per language** | §50.1's reason: `node` is not certain where Claude Code came from its native installer, and a parser is a dependency per language. `sh`, `git` and POSIX `awk` are everywhere the gates run, and the misses are listed in 55.3. |
+| **Node, or a parser per language** | §50.1's reason: `node` is not certain where Claude Code came from its native installer, and a parser is a dependency per language. `sh`, `git` and POSIX `awk` are everywhere the gates run, and the misses are listed in 56.3. |
 | **a section in `verify.md`** | It reaches no existing install, and the heading would be a gap in every one (§23.4). |
 | **the check inside the reviewer** | Only one of `executors.md`'s three answers has a reviewer definition, and an exit code needs no judge. |
 | **a pre-commit hook** | §6.4 and §44.1: a hook fires on a person's own commits, which are theirs. |
 | **every line of a changed file** | An existing codebase would be flagged wholesale the first time it was touched, which the issue rules out. |
 
-### 55.2 What it cost
+### 56.2 What it cost
 
-Two limits raised by hand with a `§55` why: `context/roles/coder.md` 8192 → 9216, at 8984, and
+Two limits raised by hand with a `§56` why: `context/roles/coder.md` 8192 → 9216, at 8984, and
 `context/gates.md` 8704 → 9728, at 9288; `our-templates` 481792 → 484352, at 483729. Every other file stayed
 inside its limit, and `/feature-implement` is at 135 instructions and `/feature-close` at 134. The always-loaded
-pair is untouched. `test/comment-check.test.ts` runs the script in eighteen throwaway repositories, and five
+pair is untouched. Merged with §55, `gates.md` is at 9386 inside the same limit, `/feature-close` at 128
+instructions, and the template prose at 486462, so `our-templates` was raised by hand again, 484864 → 486912,
+citing both sections. `test/comment-check.test.ts` runs the script in eighteen throwaway repositories, and five
 tests in `templates.test.ts` pin the prose. **Each was seen failing with its rule broken (§43)**: ten
 mutations of the script, one per rule (the URL test, added lines only, directives, strings, grouping line
 comments, keeping blocks apart, the merge base, untracked files, renames), and the three prose pins against
@@ -8711,7 +8788,7 @@ way: the tab after a spaced path, a quoted path, the manifest, the C locale, and
 directives. **Verified** with git 2.56.1 and macOS's `awk` 20200816, and
 in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyBox `awk`.
 
-### 55.3 What is unobserved, and what it misses
+### 56.3 What is unobserved, and what it misses
 
 - **No gate has run it in a live loop.** That an agent runs it before dispatching, and treats its output
   as blocking, is the prose's claim.
