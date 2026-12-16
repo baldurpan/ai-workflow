@@ -8,7 +8,9 @@ import {
   parseHistory,
   parseLedgers,
   parseRoadmap,
+  parseVision,
   statusHeaderLines,
+  VISION_MARKERS,
   type Ledger,
 } from './parse.ts';
 
@@ -66,6 +68,8 @@ export const RULES = {
     'context/tracking.md — "Setting the answer is not moving the work." · context/workflow.md — "Changing the answer is not moving the work."',
   budget:
     'context/tracking.md — "the plan\'s own size plus the reserve times its phase count has to come in under the line"',
+  visionMarker:
+    'skills/vision/SKILL.md — "Every `###` entry heading ends in exactly one marker, `settled` or `exploring`"',
 } as const;
 
 function read(root: string, rel: string): string | null {
@@ -124,7 +128,7 @@ export function expectedColumns(root: string): string[] {
 }
 
 /**
- * Reads `roadmap.md`, `plans/` and `history.md` — never `archive/`. A retired plan encodes
+ * Reads `roadmap.md`, `plans/`, `history.md` and `vision.md` — never `archive/`. A retired plan encodes
  * whatever format was current when it was written, and validating historical records against current rules
  * is the false-positive machine that makes validators get ignored.
  */
@@ -232,6 +236,8 @@ export function runChecks(root: string): Problem[] {
       }
     }
   }
+
+  problems.push(...visionProblems(read(root, 'context/vision.md')));
 
   // `**Status:**` headers, in the files this command reads.
   const scanned = ['context/roadmap.md', 'context/history.md', ...planPaths(root)];
@@ -367,6 +373,40 @@ export function runChecks(root: string): Problem[] {
     }
   }
 
+  return problems;
+}
+
+/**
+ * A `###` entry in `context/vision.md` without exactly one marker. Plans are held to its `settled` entries
+ * and leave its `exploring` ones open, so an entry with none, an unknown one or both is one nobody can tell
+ * how to treat. A missing file is a project with no vision on record, which is a valid answer (§63).
+ */
+function visionProblems(text: string | null): Problem[] {
+  if (text === null) return [];
+  const vocabulary = VISION_MARKERS.map((m) => `\`${m}\``).join(' or ');
+  const problems: Problem[] = [];
+  for (const entry of parseVision(text)) {
+    const [only] = entry.markers;
+    let message: string | null = null;
+    if (entry.markers.length > 1) {
+      message = `carries ${entry.markers.map((m) => `\`${m}\``).join(' and ')}; an entry has exactly one marker`;
+    } else if (only === undefined) {
+      message = entry.trailing
+        ? `is marked \`${entry.trailing}\`; an entry's marker is ${vocabulary}`
+        : `has no marker; an entry's heading ends in ${vocabulary}`;
+    } else if (entry.trailing !== only) {
+      message = `carries \`${only}\` mid-heading; the marker ends the heading`;
+    }
+    if (message) {
+      problems.push({
+        level: 'error',
+        file: 'context/vision.md',
+        line: entry.line,
+        message: `"${entry.heading}" ${message}`,
+        rule: RULES.visionMarker,
+      });
+    }
+  }
   return problems;
 }
 

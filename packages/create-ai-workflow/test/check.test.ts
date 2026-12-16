@@ -463,3 +463,58 @@ describe('an entry\'s marker is one of the feature vocabulary', () => {
     assert.ok(found.every((p) => typeof p.line === 'number'));
   });
 });
+
+describe('every entry in context/vision.md carries exactly one marker', () => {
+  // §63. Plans are held to the settled entries and leave the exploring ones open, so an entry with no
+  // marker, an unknown one or both is one nobody can tell how to treat. The expected values are the two
+  // words /vision's skill names, and a missing file is a project with no vision on record.
+  let root3: string;
+  before(() => {
+    root3 = mkdtempSync(path.join(tmpdir(), 'aiw-vision-'));
+    install(root3);
+  });
+  after(() => rmSync(root3, { recursive: true, force: true }));
+
+  const withVision = (text: string) => {
+    writeFileSync(path.join(root3, 'context/vision.md'), text, 'utf8');
+    return runChecks(root3).filter((p) => p.rule === RULES.visionMarker);
+  };
+  const vision = (...headings: string[]) =>
+    `# Vision\n\n## What it is\n\n${headings.map((h) => `### ${h}\n\nOne line.\n`).join('\n')}`;
+
+  it('says nothing when there is no vision', () => {
+    rmSync(path.join(root3, 'context/vision.md'), { force: true });
+    assert.deepEqual(runChecks(root3), []);
+  });
+
+  it('settled and exploring pass', () => {
+    assert.deepEqual(withVision(vision('Runs offline — `settled`', 'A dark theme — `exploring`')), []);
+  });
+
+  it('a backticked word in the name is not a marker', () => {
+    assert.deepEqual(withVision(vision('`check` stays read-only — `settled`')), []);
+  });
+
+  it('an entry with no marker is an error on its heading line', () => {
+    const found = withVision(vision('Runs offline — `settled`', 'A dark theme'));
+    assert.equal(found.length, 1);
+    assert.equal(found[0]?.level, 'error');
+    assert.equal(found[0]?.line, 9);
+    assert.ok(found[0]?.message.includes('"A dark theme" has no marker'));
+  });
+
+  it('an unknown marker, two markers, or one mid-heading is an error', () => {
+    const found = withVision(
+      vision('Runs offline — `done`', 'A dark theme — `settled` `exploring`', '`settled` dark theme'),
+    );
+    assert.equal(found.length, 3);
+    assert.ok(found[0]?.message.includes('is marked `done`'));
+    assert.ok(found[1]?.message.includes('carries `settled` and `exploring`'));
+    assert.ok(found[2]?.message.includes('mid-heading'));
+  });
+
+  it('a heading in a fence or a comment is not an entry', () => {
+    const text = `${vision('Runs offline — `settled`')}\n\`\`\`markdown\n### Example\n\`\`\`\n\n<!--\n### Draft\n-->\n`;
+    assert.deepEqual(withVision(text), []);
+  });
+});

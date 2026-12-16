@@ -9898,3 +9898,97 @@ from the tarball exited 1 naming a commit made by hand, 0 with it exempt, and 1 
 - **An install pinned before this release** runs a `check` with no `--gate-record`. `gates.md` and the
   manifest's version move together on `update`, so the two agree in any install `update` wrote; a hand-edited
   `gates.md` would meet an unknown option, which exits non-zero and so stops the push rather than passing it.
+
+---
+
+## 63. A vision the owner owns, with `settled` and `exploring` entries
+
+Filed as AIW-29. §62 was the last section when this was written, so this one is §63; a feature that lands
+first takes it, and this one moves up. Nothing the tool installs held the owner's intent for the product as
+a whole. `/roadmap` starts from one idea and checks only for duplicates, `/feature-plan` briefs its planner
+with the entry, the research and `stack.md`, and `/onboard` records how the repository works, not what it is
+for. `stack.md`'s *Audience* (§35) is the nearest thing, and it is one line about who uses the project. So
+a plan could contradict what the owner wants and nothing noticed, and a question that was still open got
+decided inside a plan because nothing marked it as open.
+
+The source is Lauren Tan on the Syntax podcast (https://www.youtube.com/watch?v=oUxt3qG3QvE, 11:13–12:16):
+the work is now less the *how* than whether the owner can state the goal to the agent clearly, and
+verification can *pour concrete on something that isn't ready to be so rigid*. Early on things stay loose,
+and checks come once something is relied on. That second half is why every entry carries a marker.
+
+### 63.1 The file, and the command that writes it
+
+**`context/vision.md`, project-owned, in the tree under both tracking answers.** `tracking.md` moves the
+backlog, the plans and the ledgers to a tracker and nothing else, and `stack.md` stays in the tree under the
+tracker answer; so does this. Every plan reads it, and owner prose that changes with the product belongs in
+version control beside the code.
+
+**No stub, and a missing file is a valid answer.** A command that reads it says in a line that there is no
+vision on record and carries on, the way `/prototype` is optional. `update` reports nothing for it:
+`stubGaps()` reports `STUBS` entries with `onboard: true`, and this file has no entry.
+
+**A command of its own, `/vision`, writes it, not `/onboard`.** `/onboard` adopts what the repository
+already says and runs commands, and it is re-run after every update. The vision is a long interview that is
+re-run when the owner's intent changes, not when the tool does. Typed only. It runs on `opus`/`high` like
+`/onboard`: both are judgment that runs rarely, and a wrong vision costs every plan after it.
+`CLAUDE_WRITE_GUARD` keeps its writes to `context/` (§50), and its prose says *only `context/vision.md`*,
+which the hook cannot narrow to one file.
+
+**The shape.** Four `##` sections: *What it is*, *Who it is for*, *What it is not*, *Good and bad*. The last
+holds concrete things the owner likes and dislikes, never an adjective alone, because an adjective is the
+part of a brief two readers take differently. Each section holds `###` entries, and each entry heading ends
+in a marker, `` `settled` `` or `` `exploring` ``, the way a roadmap heading carries `pending` or `active`.
+**An entry is `exploring` unless the owner says it is settled**, and the agent never settles one on its own
+reading of an answer.
+
+**The interview and the read-back.** One question at a time, through the runtime's question mechanism or a
+plain numbered question, as `/prototype` asks. A draft is shown whole and written only on approval. Then a
+context that did not write the draft states the goals back in its own words, briefed with the file's path
+and nothing else: the one `executors.md`'s *Plan review* names, which already answers *a context that did
+not write this* for the project (§49). With none, the agent writes the restatement from the file alone and
+says it is not independent. The owner corrects the differences, and **the document is edited, never the
+restatement**: the restatement is the test, and a test edited to pass says nothing.
+
+| Rejected | Why not |
+|---|---|
+| **the tracker, as an issue or a field** | Every plan reads it, and an issue body is a second home for prose the owner edits with the product. |
+| **an empty stub** | A file with empty sections reads as a vision that says nothing, and every reader would have to tell the two apart. |
+| **an `update` gap for a missing vision** | The issue's point is that early work stays loose. A nag on every update is the concrete the source warns about. |
+| **`/onboard` writes it** | It runs after every update and runs commands; this runs when the owner's intent changes and runs none. |
+| **one marker per section** | A section mixes the two, and one marker would force all of it to one state. |
+| **a new `executors.md` section for the read-back** | Another `/onboard` question for a command that runs rarely. *Plan review* already names the independent reader. |
+
+### 63.2 `check` enforces the markers
+
+A rule a script can check becomes a check (§58). **A `###` heading in `context/vision.md` without exactly one
+of the two markers is an error**: none, an unknown word in the marker's place, both, or one mid-heading.
+A backticked word that is not a marker may sit in the name, so `` `check` stays read-only — `settled` ``
+passes. Fenced blocks and comments are skipped, as everywhere else in `check`. The rule quotes the skill's
+sentence, *Every `###` entry heading ends in exactly one marker, `settled` or `exploring`*, so a false
+positive points at it. A missing file reports nothing.
+
+**Deferred: Gate 2 enforcing settled entries on code.** The issue says checks come once something is relied
+on. A reviewer rule now would be poured before any vision has run, so it waits for one that has.
+
+### 63.3 What it cost, and how it was verified
+
+`/vision`'s body is 5,716 bytes and 64 instructions, budgeted at 6,144. Its two rows in the always-loaded
+pair cost 2 instructions, raised by hand from 182 to 184; the bytes, 22,792 → 23,019, stay inside 23,040
+after the block's row was cut to one clause. `context/README.md` 7,101 → 7,307, raised to 7,680.
+`our-templates` 481,788, raised to 481,792.
+
+`src/check/parse.ts`'s `parseVision` and `rules.ts`'s `visionProblems` are the check, and `check.test.ts`
+runs it against an install: no file, both markers, a backticked name, no marker, an unknown marker, two, one
+mid-heading, and a heading in a fence or a comment. **Each was seen failing with the rule broken (§43)**:
+the rule removed, two markers allowed, and fences not stripped. **Verified** by packing the tarball and
+installing it into an empty repository: `.claude/skills/vision/SKILL.md` carries
+`disable-model-invocation: true`, `opus`/`high` and the guard's hooks for `context`, the `.agents/` copy
+carries none of them, `check` exited 0 with no vision, 1 on an unmarked entry and 0 once it was marked, and
+`update --dry-run` named no vision.
+
+### 63.4 What is unobserved
+
+- **No owner has been interviewed.** That one question at a time produces a vision short enough to read
+  before every plan, and that the read-back catches a goal the draft got wrong, is the prose's claim.
+- **The read-back's reader** is `executors.md`'s plan reviewer, which an offloaded command may run on
+  another model. Whether it restates a vision as well as it reviews a plan is untested.

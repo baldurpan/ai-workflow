@@ -28,7 +28,7 @@ export function check(root: string): number {
       info(`${green('ok')} nothing structural to check — the backlog and its plans are in the tracker`);
       return 0;
     }
-    info(`${green('ok')} roadmap, plans and history are structurally sound`);
+    info(`${green('ok')} roadmap, plans, history and vision are structurally sound`);
     return 0;
   }
 

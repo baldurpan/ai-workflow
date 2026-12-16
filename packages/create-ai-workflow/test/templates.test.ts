@@ -102,11 +102,12 @@ describe('skill frontmatter', () => {
     }
   });
 
-  it('the write guard covers /feature-plan and /prototype, each in the folder its prose names', () => {
+  it('the write guard covers /feature-plan, /prototype and /vision, each in the folder its prose names', () => {
     // §50. The hook enforces the prose rule and never a different one: a folder here that the skill's own
-    // Rules section does not name would be a rule only one host follows.
-    assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes' });
+    // Rules section does not name would be a rule only one host follows. §63 added /vision, in `context/`.
+    assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes', vision: 'context' });
     assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
+    assert.match(squash(skillMain('vision')), /Never write outside `context\/`\*\*, and inside it only `context\/vision\.md`/);
     assert.match(squash(skillMain('prototype')), /Nothing in the repository outside `prototypes\/` is written/);
     for (const name of Object.keys(CLAUDE_WRITE_GUARD)) {
       assert.match(squash(skillMain(name)), /Where the host runs skill hooks, a hook refuses any other write/, name);
@@ -4374,5 +4375,40 @@ describe('a comment carries a URL, and Gate 2 checks the diff', () => {
     }
     const readme = readTemplate('context/README.md');
     assert.match(readme, /^\| `README\.md`, `workflow\.md`, `gates\.md`, `comment-check\.sh`,/m);
+  });
+});
+
+describe('/vision: the owner\'s intent, written from an interview', () => {
+  // §63. The owner is not asked to write a vision unaided, an entry is open until the owner settles it, and
+  // the goals are stated back by a context that did not write the draft. Each is a sentence a later edit
+  // could drop without anything else failing.
+  const vision = squash(skillMain('vision'));
+
+  it('asks one question at a time, for examples rather than adjectives', () => {
+    assert.match(vision, /Ask one question, wait for the answer, then ask the next/);
+    assert.match(vision, /Ask for examples, not adjectives/);
+  });
+
+  it('marks an entry exploring unless the owner settles it, and never settles on their behalf', () => {
+    assert.match(vision, /An entry is `exploring` unless the owner says it is settled/);
+    assert.match(vision, /Never settle on the owner's behalf/);
+  });
+
+  it('writes nothing until the owner approves the draft, and commits nothing', () => {
+    assert.match(vision, /write nothing until the owner approves it/);
+    assert.match(vision, /Do not commit/);
+  });
+
+  it('has the goals stated back by the plan reviewer executors.md names, and edits the document, not the restatement', () => {
+    assert.match(vision, /a context that did not write the draft\*\*: the one \[`context\/executors\.md`\]/);
+    assert.match(vision, /briefed with the file's path and nothing else/);
+    assert.match(vision, /the document is what changes\*\*, never the restatement/);
+    assert.match(vision, /say that it is not independent/);
+  });
+
+  it('ships no stub, because a missing vision is a valid answer', () => {
+    assert.ok(!STUBS.some((stub) => stub.dest === 'context/vision.md'), 'update never reports it as a gap');
+    assert.ok(!exists(path.join(templatesDir, 'stubs', 'vision.md')));
+    assert.match(vision, /Nothing requires it/);
   });
 });

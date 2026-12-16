@@ -115,6 +115,11 @@ does not exist. The rule lives in `roles/coder.md`, and Gate 2 opens with `conte
 `sh`, `git` and `awk`, which reads the diff against its base and reports each added comment without one;
 directives a tool reads are not comments for it. The passages that said the opposite are gone.
 
+**Pending, not yet released: §63** (AIW-29), a vision the owner owns. `/vision` interviews the owner one
+question at a time and writes `context/vision.md`, four sections of `###` entries, each marked `settled` or
+`exploring`, then has the plan reviewer `executors.md` names state the goals back from the file alone.
+`check` reports an entry without exactly one marker. No stub, and a missing file is a valid answer.
+
 **Shipped in 0.32.0: §36**, a test-only fix is made past the cap.
 
 **Shipped in 0.32.0: §35**, how far the accessibility row reaches. The vendored standard says
@@ -1187,8 +1192,8 @@ directly.
   the names agree. Until then that document says the pairing is maintained by hand and not checked, which
   is true and is the honest version of the claim.
 
-**The always-loaded pair is at its instruction ceiling, 182 of 182, with 248 bytes of headroom** against
-23,040 — §58's pass took it from 199 instructions and 24,271 bytes. It is the only number every invocation
+**The always-loaded pair is at its instruction ceiling, 184 of 184, with 21 bytes of headroom** against
+23,040 — §58's pass took it from 199 instructions and 24,271 bytes, and §63's `/vision` rows added two. It is the only number every invocation
 of every command pays. **So the next standing rule added to `workflow.md` needs a cut first**, or a raise
 typed into `templates.budget.json` with a `why` naming the section that justifies it. That is the budget
 working as intended rather than a problem to report: §24.2 is what happened the last time nothing held the

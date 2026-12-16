@@ -174,6 +174,25 @@ describe('install', () => {
   });
 });
 
+describe('/vision', () => {
+  // §63. The command ships in both trees, guarded to context/ in the Claude copy, and its file is never
+  // written by the installer: a missing vision is a valid answer, so neither install nor update names it.
+  it('installs in both trees, guarded in the Claude copy, and writes no vision', () => {
+    const root = scratch();
+    const out = captured(() => install(root));
+    const claude = readFileSync(path.join(root, '.claude/skills/vision/SKILL.md'), 'utf8');
+    const agents = readFileSync(path.join(root, '.agents/skills/vision/SKILL.md'), 'utf8');
+    assert.match(claude, /^disable-model-invocation: true$/m);
+    assert.match(claude, /^model: opus$/m);
+    assert.ok(claude.includes('skill-write-guard.sh" vision context'), 'the guard keeps it to context/');
+    assert.doesNotMatch(agents, /^(disable-model-invocation|hooks):/m);
+    assert.ok(!exists(path.join(root, 'context/vision.md')), 'no stub');
+    assert.doesNotMatch(out, /vision\.md/);
+    assert.doesNotMatch(captured(() => update(root, { dryRun: true, force: false })), /vision\.md/);
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
 describe('update', () => {
   it('restores a deleted managed file and never touches a project-owned one', () => {
     const root = scratch();

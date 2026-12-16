@@ -127,7 +127,7 @@ describe('what a command loads is derived from what it links', () => {
   const sets = readSets();
 
   it('every command has one, and it holds the block and its own body', () => {
-    assert.equal(sets.length, 10);
+    assert.equal(sets.length, 11);
     for (const { command, files } of sets) {
       assert.ok(files.includes('blocks/agents-block.md'), `${command} loads the block`);
       assert.ok(

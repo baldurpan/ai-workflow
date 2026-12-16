@@ -3,7 +3,7 @@
 **Overlays a planning workflow onto an existing repository.** It is not a scaffolder — despite the
 `create-` name, it expects a repo you already have, and it refuses to run where `context/` exists.
 
-You get a backlog, plan documents with phase ledgers, two verification gates, and ten commands that move
+You get a backlog, plan documents with phase ledgers, two verification gates, and eleven commands that move
 work between them. Your coding agent runs the commands; you read and hand-edit the files.
 
 ## Quickstart
@@ -22,8 +22,8 @@ Nothing is committed — read the diff. Then, in your coding agent:
 | `/feature-implement` | runs the next phase: code, verify, review — independent phases side by side where the plan has them. One round a run, or `--all` |
 | `/orchestrate "fix the X"` | one commit-sized change through the same gates, with no plan |
 
-Those four are the daily set. Five more commands — `/feature-status`, `/feature-close`, `/release`,
-`/prototype`, `/tracking-migrate` — are below, and
+Those four are the daily set. Six more commands — `/feature-status`, `/feature-close`, `/release`,
+`/prototype`, `/vision`, `/tracking-migrate` — are below, and
 [what makes it different](https://github.com/baldurpan/ai-workflow/blob/main/packages/create-ai-workflow/INVARIANTS.md)
 is its own document.
 
@@ -59,6 +59,7 @@ starting point — nothing has to be looked up first.
 | `/release` | consumes every note waiting on the default branch: makes the release branch `executors.md` names, runs what `release.md`'s *Bump* wire names — exactly once, and after Gate 1, because it cannot be run twice — and ends at a pull request for a person to approve. The one command that moves a version, and only when typed |
 | `/prototype` | a throwaway HTML/CSS mockup under `prototypes/`, to settle a layout question before a plan commits to it — no gates, no application code |
 | `/onboard` | fills in your own stubs, adopting what the repo already documented, indexing where it documents itself, running each verification command before writing it down, and asking per path what a change announces |
+| `/vision` | interviews you, one question at a time, and writes `context/vision.md`: what the project is, who it is for, what it is not, and concrete things you like and dislike, each entry `settled` or `exploring`. A context that did not write it states the goals back, and you correct the file where it reads wrong. Optional — nothing requires a vision |
 | `/tracking-migrate` | moves an existing backlog, its drafts and its plans onto the substrate `tracking.md` names — one feature at a time, resumable, removing a file only once the issue that replaces it exists |
 
 ## What makes it different
@@ -81,9 +82,9 @@ context/
   roadmap.md  history.md                                                                   yours
   drafts/  plans/  archive/                                                                yours
   .state/manifest.json
-.claude/skills/<ten>/SKILL.md     tracker.md beside five    .claude/agents/*.agent.md      tool-owned
-.claude/hooks/skill-write-guard.sh  keeps /feature-plan and /prototype to their folder     tool-owned
-.agents/skills/<ten>/              the same bodies, for hosts that read that tree           tool-owned
+.claude/skills/<11>/SKILL.md      tracker.md beside five    .claude/agents/*.agent.md      tool-owned
+.claude/hooks/skill-write-guard.sh  keeps /feature-plan, /prototype, /vision to their folder tool-owned
+.agents/skills/<11>/               the same bodies, for hosts that read that tree           tool-owned
 AGENTS.md   a delimited block, merged into whatever is already there
 CLAUDE.md   a single @AGENTS.md line, and only when the file does not exist
 ```
@@ -221,7 +222,8 @@ npx @baldurpan/create-ai-workflow check
 Reports structural breakage: an illegal status word, a `Depends on` naming a phase that does not exist or
 a cycle, two entries marked `active`, a second phase table, a `**Status:**` header, a plan no entry points
 at, a dead `Doc` or history link, and a backlog left in `roadmap.md` after `tracking.md` was switched to
-the tracker — entries that are still well-formed and no longer read by anything.
+the tracker — entries that are still well-formed and no longer read by anything — and an entry in
+`context/vision.md` without exactly one `settled` or `exploring` marker.
 
 It reports one thing that is **not** breakage, as a `note` rather than an error: a plan over the size
 budget in `tracking.md`. The document is well-formed and every answer it gives is right — what it says is
@@ -231,7 +233,7 @@ propose.
 It **never writes** — there is no `--fix`, because the moment it can repair a ledger, a program's edit
 competes with a hand edit. Gate 1 runs it as one more section, at the version the install records, and no
 git hook installs it. **It answers no workflow question**: every answer is still read from the ledger. It
-reads `roadmap.md`, `plans/` and `history.md` — never `archive/`, because validating retired records against
+reads `roadmap.md`, `plans/`, `history.md` and `vision.md` — never `archive/`, because validating retired records against
 current rules is how validators earn a reputation for crying wolf. Every message quotes the rule it
 enforces, so a false positive points at the document that is out of step.
 
@@ -248,14 +250,14 @@ as `/feature-close`'s retirement. It reads only git, never writes, and a person'
 ## Scope
 
 **Both skill trees ship.** Claude Code reads `.claude/skills/`; Codex reads `.agents/skills/` and never
-looks at the other one. They get the same ten bodies — the only difference is the Claude Code copy's frontmatter:
+looks at the other one. They get the same eleven bodies — the only difference is the Claude Code copy's frontmatter:
 `disable-model-invocation: true` on every command but `/roadmap`, a `model` and `effort` on every
-command that pins one, and on `/feature-plan` and `/prototype` the `hooks:` that keep their writes to
-`context/` and `prototypes/`. Those keys mean nothing elsewhere, where the same rule stands as prose.
+command that pins one, and the `hooks:` that keep the writes of `/feature-plan` and `/vision` to `context/`
+and of `/prototype` to `prototypes/`. Those keys mean nothing elsewhere, where the same rule stands as prose.
 The bodies are written runtime-neutral, with no runtime primitive named in any of them, and a test enforces
 it.
 
-**Every command's own orchestration runs on `sonnet`**, except `/onboard`, which runs once on `opus`, and
+**Every command's own orchestration runs on `sonnet`**, except `/onboard` and `/vision`, which run rarely and on `opus`, and
 `/roadmap`, which pins nothing because an agent may run it in the middle of other work and a pinned tier
 would hold for the rest of that turn; the planner and reviewer subagents are pinned to `opus`. Picking a ledger row, writing a brief, running the
 gates and writing the row back is bookkeeping, and the planner and the reviewer are where the judgment

@@ -39,6 +39,7 @@ export const SKILL_NAMES = [
   'release',
   'prototype',
   'onboard',
+  'vision',
   'tracking-migrate',
 ] as const;
 
@@ -50,8 +51,8 @@ export type SkillName = (typeof SKILL_NAMES)[number];
  * The fixed reading a command does before it touches code — the skill, `workflow.md`, the answer files,
  * the plan — lands in the session that invoked it, and picking a ledger row, writing a brief, running Gate
  * 1 and writing the row back is bookkeeping a mid-tier model does as well as a frontier one. So every
- * command's shell runs on `sonnet` and the two that need judgment do not: `/onboard` runs once and a wrong
- * answer file costs every later run, and the planner and reviewer subagents are pinned up in their own
+ * command's shell runs on `sonnet` and the ones that need judgment do not: `/onboard` runs once and a wrong
+ * answer file costs every later run, `/vision` is an interview every later plan is held to, and the planner and reviewer subagents are pinned up in their own
  * definitions. Aliases rather than dated ids, so they resolve to whatever the account has.
  *
  * One limit, verified against the host's documentation on 2026-09-30: a skill's `model:` holds for the
@@ -76,6 +77,7 @@ export const CLAUDE_SKILL_SETTINGS: Record<SkillName, { model: string; effort: s
   release: { model: 'sonnet', effort: 'medium' },
   prototype: { model: 'sonnet', effort: 'medium' },
   onboard: { model: 'opus', effort: 'high' },
+  vision: { model: 'opus', effort: 'high' },
   'tracking-migrate': { model: 'sonnet', effort: 'medium' },
 };
 
@@ -91,14 +93,15 @@ export const AGENT_INVOCABLE: ReadonlySet<SkillName> = new Set<SkillName>(['road
 
 /**
  * The one folder of the repository a command may write into, enforced in the Claude copy only (§50). Both
- * skills already say it in prose — `/feature-plan` *never write outside `context/`*, `/prototype` *nothing
- * outside `prototypes/`* — and the prose stays, because it is all a host without skill hooks gets. The
+ * skills already say it in prose — `/feature-plan` and `/vision` *never write outside `context/`*,
+ * `/prototype` *nothing outside `prototypes/`* — and the prose stays, because it is all a host without skill hooks gets. The
  * Claude copy registers the guard script on two events: a write tool's path is checked, and a typed command
  * arms or lifts it, since a skill's hooks outlive the skill until the conversation is cleared.
  */
 export const CLAUDE_WRITE_GUARD: Partial<Record<SkillName, string>> = {
   'feature-plan': 'context',
   prototype: 'prototypes',
+  vision: 'context',
 };
 
 /** Where the guard script lands, relative to the project root. */
