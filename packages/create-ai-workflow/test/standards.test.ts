@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import ts from 'typescript';
 import { findIndexTable, generateIndexTable } from '../src/commands/standards-add.ts';
 import { parseTables } from '../src/check/markdown.ts';
 import { managedFiles, readTemplate, undotted } from '../src/layout.ts';
@@ -16,6 +17,23 @@ function tree(files: Record<string, string>): string {
     writeFileSync(full, content, 'utf8');
   }
   return root;
+}
+
+// Whether line `at` of a code block sits in the example a `// BAD` marker heads (`// ❌ BAD` too). The marker
+// covers that example and nothing after it: the example ends where the next one starts, at a blank line before
+// an unindented line, or at an unindented comment that follows code. So whatever heads the corrected half — a
+// `// GOOD`, some other word, or no comment at all — the code after a BAD example is judged. A `// GOOD` marker
+// ends it at any indent, so two members of one class body can be contrasted.
+function underBadMarker(lines: string[], at: number): boolean {
+  for (let i = at; i >= 0; i--) {
+    const line = lines[i] ?? '';
+    if (/^\s*\/\/[^\w\n]*BAD\b/.test(line)) return true;
+    if (/^\s*\/\/[^\w\n]*GOOD\b/.test(line)) return false;
+    if (i < at && line.trim() === '' && /^\S/.test(lines[i + 1] ?? '')) return false;
+    const prev = lines[i - 1];
+    if (line.startsWith('//') && prev !== undefined && prev.trim() !== '' && !/^\s*\/\//.test(prev)) return false;
+  }
+  return false;
 }
 
 const CONFORMING = `# Standards
@@ -176,5 +194,86 @@ describe('the conditional-loading table is the interface', () => {
       }
     }
     assert.deepEqual(broken, [], 'every relative link inside the bundled standards resolves');
+  });
+
+  // Both shipped tsconfigs set `erasableSyntaxOnly`, and `typescript/error-handling.md` still recommended
+  // error classes with parameter properties (`constructor(message: string, readonly statusCode: number)`),
+  // which that flag rejects — the tree's own example did not compile under the tree's own config (AIW-34).
+  // Reading for it is how it was missed, so this compiles every TypeScript block with the flag on. A block
+  // may show the rejected syntax only in the example a `// BAD` marker heads, which is how `rules.md` shows `enum`.
+  it('recommends no syntax its own tsconfig rejects under erasableSyntaxOnly', () => {
+    const NOT_ERASABLE = 1294; // "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."
+    const dir = mkdtempSync(path.join(tmpdir(), 'aiw-erasable-'));
+    // A `ts` fence is written both ways, because fences say `ts` over JSX often enough, and read as TypeScript
+    // a JSX tag is an angle-bracket assertion, which this flag rejects too. Such a block is judged as TSX
+    // when it does not parse as TypeScript; one that does is judged as what its fence says.
+    const blocks: { origin: string; lines: string[]; variants: string[] }[] = [];
+    try {
+      for (const rel of walk(path.join(templatesDir, 'standards'))) {
+        const posix = toPosix(rel);
+        if (!/\.(md|tsx?)$/.test(posix)) continue;
+        const text = readTemplate(`standards/${posix}`);
+        const found = posix.endsWith('.md')
+          ? [...text.matchAll(/^```(ts|tsx|typescript)\b[^\n]*\n([\s\S]*?)^```/gm)].map((m) => ({
+              code: m[2] ?? '',
+              line: text.slice(0, m.index).split('\n').length + 1,
+              exts: m[1] === 'tsx' ? ['tsx'] : ['ts', 'tsx'],
+            }))
+          : [{ code: text, line: 1, exts: [posix.endsWith('.tsx') ? 'tsx' : 'ts'] }];
+        for (const { code, line, exts } of found) {
+          const variants = exts.map((ext) => path.join(dir, `b${blocks.length}.${ext}`));
+          for (const file of variants) writeFileSync(file, code, 'utf8');
+          blocks.push({ origin: `${posix}:${line}`, lines: code.split('\n'), variants });
+        }
+      }
+      const program = ts.createProgram(
+        blocks.flatMap((b) => b.variants),
+        {
+          erasableSyntaxOnly: true,
+          noEmit: true,
+          noResolve: true,
+          skipLibCheck: true,
+          types: [],
+          jsx: ts.JsxEmit.Preserve,
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.ESNext,
+          moduleDetection: ts.ModuleDetectionKind.Force,
+        },
+      );
+      const offenders: string[] = [];
+      for (const block of blocks) {
+        const sources = block.variants.map((file) => program.getSourceFile(file)).filter((s) => s !== undefined);
+        const source = sources.find((s) => program.getSyntacticDiagnostics(s).length === 0) ?? sources.at(-1);
+        assert.ok(source, `${block.origin} was compiled`);
+        for (const diagnostic of program.getSemanticDiagnostics(source)) {
+          if (diagnostic.code !== NOT_ERASABLE || diagnostic.start === undefined) continue;
+          const at = source.getLineAndCharacterOfPosition(diagnostic.start).line;
+          if (underBadMarker(block.lines, at)) continue;
+          offenders.push(`${block.origin} (block line ${at + 1}): ${block.lines[at]?.trim()}`);
+        }
+      }
+      assert.deepEqual([...offenders], [], 'no code example outside a // BAD marker uses non-erasable syntax');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('exempts only the example a // BAD marker heads, however the next one is introduced', () => {
+    const cases: [string, boolean][] = [
+      ['// BAD\nenum A {}', true],
+      ['// ❌ BAD — old style\nenum A {}', true],
+      ['// BAD\nclass X {\n  a = 1;\n\n  constructor(public x: number) {}\n}', true],
+      ['// BAD\nenum A {}\n\nenum B {}', false],
+      ['// BAD\nenum A {}\n\n// ✅ instead\nenum B {}', false],
+      ['// BAD\nenum A {}\n// DO\nenum B {}', false],
+      ['// BAD\n// @ts-ignore\nenum A {}', true],
+      ['class X {\n  // BAD\n  constructor(public x: number) {}\n\n  // GOOD\n  constructor(y: number) {}\n}', false],
+      ['class X {\n  // BAD\n  constructor(public x: number) {}\n  // ✅ GOOD\n  constructor(y: number) {}\n}', false],
+      ['enum A {}', false],
+    ];
+    for (const [code, exempt] of cases) {
+      const lines = code.split('\n');
+      assert.equal(underBadMarker(lines, lines.findLastIndex((l) => /enum|constructor/.test(l))), exempt, code);
+    }
   });
 });

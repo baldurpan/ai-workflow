@@ -9758,9 +9758,38 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
   teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
   committed.
 
-## 60. Two pointers in the templates are reworded
+---
+
+## 60. Where the user commits, the hand-over leaves the tree line out
+
+Filed as AIW-33, while §58.4 sorted `/orchestrate`. AIW-25 merged while this was in review and took §59, so this section is §60. `gates.md` ends Gate 1's record with `Gate-1-Tree:`,
+`git write-tree` once the change is staged, and told the agent to hand the user *the record's lines* where
+the user commits. `/orchestrate` step 6 and `/feature-implement` hand that change over unstaged. An agent
+following both either staged half the user's commit or could not take the tree.
+
+**It was a regression, not a gap.** §44.1 left the tree line out of that hand-over on purpose: taking one
+means staging, and staging is half the user's commit (§4.7). §51 changed *the `Gate-1:` lines* to *the
+record's lines* so the `Loopback:` lines would travel too, and that wording took the tree line in with them.
+The sentence now hands over the record *all but `Gate-1-Tree`, which needs staging*. To fit `gates.md`'s
+limit, the line's gloss went from *the tree that commit holds when it is made* to *its tree*; *once the change
+is staged* still says which. The push check reads *any* `Gate-1-Tree:` lines, so the user's commit, carrying
+the handed-over `Gate-1:` lines and no tree, passes it, as §44.1 intended. A test in `templates.test.ts` holds
+the sentence.
+
+| Rejected | Why not |
+|---|---|
+| **the tree from a temporary `GIT_INDEX_FILE`** | It leaves the user's index alone, but it hashes the whole working tree, and the user's commit is whatever they stage. Commit a subset, or anything beside the change, and the line names a tree the commit does not have, so the user's own commit fails the push check §44.1 built the line for. |
+| **stage, take the tree, unstage** | The same mismatch, plus a step that touches the user's index and has to be undone, on the path that exists so the agent leaves the index alone. |
+
+`gates.md` 9205 → 9215 bytes, inside its limit of 9216; merged with §59, 9789 → 9799, inside 10240. **Not observed**: no run has handed a record over
+since the change.
+
+---
+
+## 61. Two pointers in the templates are reworded
 
 Filed as AIW-36, from the pass in §58, which deleted whole sentences and left two that needed rewording.
+AIW-33 merged while this was in review and took §60, so this section is §61.
 
 **`/onboard`'s Step 9 sweep** sent its sixth line to *the condition step 4 just established*, and step 4
 never stated it: *this path's own version moved* first appeared in the deploy questions further down. Step
@@ -9778,4 +9807,4 @@ contract names a number. Both were seen failing with the rule broken (§43): the
 three, and a number added to the executors contract.
 
 **Budget.** `context/gates.notes.md` is at 8024 bytes, 7680 → 8192, and `our-templates` 475648 → 476160,
-each why citing §60. The notes file is read by no command, so neither raise reaches an agent's context.
+each why citing §61. The notes file is read by no command, so neither raise reaches an agent's context.
