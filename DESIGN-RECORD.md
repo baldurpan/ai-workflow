@@ -8758,3 +8758,89 @@ both skill trees carry the new step 4, the Claude copy with its write guard unch
   instead of a plan, and is untested here too.
 - **Rendering depends on the machine.** A host with no headless browser reaches the *never seen* line, and
   how often that happens is unknown.
+
+## 57. No rule limits a change by its size, and a workaround needs the owner's sign-off
+
+Filed as AIW-28, from Lauren Tan on the Syntax podcast (`oUxt3qG3QvE`, 0:00–0:16 and 8:53–9:17): an agent
+says the principled fix would be another, longer one, *but the user explicitly told me that they want a small
+PR*, takes the shortcut, and that is how slop accumulates. The templates gave an agent that reason in three
+places. `standards/tooling/ci.md` had a *Pull Request Sizing* section ending `Small PRs > Large PRs (unless
+mechanical)`. `context/roles/coder.md`'s loopback rules said *Do not refactor passing code* and *Do not expand
+scope*: they exist so the loop converges, but a reviewer's finding whose cause sits in code that passes left
+the coder nothing but a patch around it. And step 4 of the coder's test-first slice said *Make the smallest
+change that turns it green*, which is right inside the slice and reads as a licence outside it.
+
+### 57.1 The rule
+
+**One concern per change stays, and nothing ranks a change by its size.** One concern is what keeps a change
+revertable as one thing, and that was always the reason the sizing advice gave; size was standing in for it.
+
+**The rule's home is *Diagnose before fixing* in `coder.md`**, which already said to name the root cause
+before fixing. It now says that a fix which leaves the cause in place is not a fix; that where the proper fix
+is outside the task's scope the coder stops and reports it, with the proper fix named, rather than working
+around it; and that a workaround lands only with the owner's sign-off, recorded where the change is
+described: the plan's §3, the commit message or the pull request's description. The same section says that
+replacing an API migrates every caller and deletes the old one in the same change, and keeps no
+compatibility layer for code inside the repository. The output contract gains a **Stopped** item for the
+stop. Its readers:
+
+- **The loopback rules** let the coder change passing code where a failing item's cause is, and say so; a
+  cause outside the task is the stop above. Both loopback briefs, `feature-implement/loopback.md` and
+  `/orchestrate` step 5, carry the same words. The loop still converges: scope is still the failing items,
+  and the cause of one is part of it.
+- **Step 4 of the slice** says to write what the slice needs to turn green and leave the rest to the slices
+  after it. That bounds building ahead of a test, which is what *smallest* meant, and nothing else.
+- **Both hosts** say what a stopped coder means: hand back to the user with the cause and the proper fix,
+  who widens the scope or signs off the workaround. The host decides neither. `/feature-implement` first
+  closes the row `blocked`, with the cause and the proper fix in its Note, so `--all` stops on it and a
+  later session can read why; `loopback.md` says a stop is not a failed loop, and `parallel.md` lands
+  nothing from a coder that stopped.
+- **The reviewer** blocks a workaround with no recorded sign-off — a fix that leaves its cause in place, or a
+  compatibility layer for callers inside the repository — and step 3's first condition names it, so it can
+  block without a checklist item. The fix it names is the coder's stop.
+- **The sign-off reaches the reviewer in its brief**, because Gate 2 runs before the commit and the pull
+  request exist, and `/orchestrate` has no plan: a reviewer told to find it only there would fail a
+  workaround the owner had just signed off, every loop, until the cap. `/orchestrate` quotes it verbatim in
+  step 4's brief and then carries it into the commit message or pull request; `/feature-implement` records
+  it in §3 and on the phase's `Decisions:` line, which step 9's brief carries. The reviewer quotes it from
+  its brief, §3, the commit message or the pull request's description.
+
+**The standards say the same.** `ci.md`'s section is *One Concern per Pull Request*, with its size called
+not a goal, and its priority line reads `One concern per PR > Several concerns per PR`. `refactoring.md`'s
+additive refactor finishes in the same change and says why a compatibility layer is not kept; its
+*one extraction per PR* became one per commit, for revertability, and its *the diff is too large* sign became
+*more than one concern* and *a workaround stands where the cause should have been fixed*.
+`ai-agent-behavior.md`, `docs/SPEC.md`, `docs/PHP-SPEC.md` and `php/README.md` follow. `api-design.md`'s
+deprecation cycle is now said to be for consumers outside the repository.
+
+| Rejected | Why not |
+|---|---|
+| **delete the loopback rules** | They are what makes the loop converge. The fault was that they forbade the root-cause fix, not that they bounded the loop. |
+| **let the coder widen its own scope to the proper fix** | Scope is the plan's or the owner's; a coder that decides it has grown the change without anyone choosing that. The stop puts the choice in front of the person who owns it. |
+| **put the rule in `context/workflow.md`** | That file is always loaded, 4 bytes under its limit and at its instruction ceiling (§53), and only the coder, the reviewer and the two hosts act on this rule. |
+| **forbid compatibility layers outright** | A published API has consumers outside the repository, who need a deprecation cycle. The rule is about callers the same change can migrate. |
+
+### 57.2 What it cost
+
+`coder.md` 8,053 → 9,040 bytes, its limit raised by hand to 9,216; `reviewer.agent.md` 7,549 → 8,098, raised
+to 8,192; `/orchestrate`'s body 17,616 → 17,967, raised to 18,432; `/feature-implement`'s 17,026 → 17,389,
+inside its limit; `loopback.md` 1,979 → 2,131, raised to 2,560; `parallel.md` 17,482 → 17,608, inside its
+limit; the template total 481,631 → 484,159 on the base it was written on. Merged onto §55 and §56, the
+total went 487,205 → 489,733, and the `our-templates` ceiling was raised by hand, 487,424 → 489,984, citing
+this section. `/feature-implement`'s body
+went from 134 instructions to 136, `parallel.md` from 141 to 142, `/orchestrate`'s body from 131 to 133.
+
+A content pin on `coder.md` forbade `/round/i`, meant for the parallel dispatch's *round*; it matched
+*workaround* and now reads `\bround\b`.
+
+### 57.3 What is unobserved
+
+- **No coder has stopped under the new rule**, and no host has handed one back. That a model given a
+  finding whose cause is in passing code fixes the cause, or stops, rather than patching around it, is the
+  claim, and it is a claim about prose.
+- **Whether the reviewer can tell a workaround from a fix** without the plan saying which is which. It is
+  asked to judge a cause it may not have traced; a fix that looks local but is the right one could be
+  flagged. The cost of that error is a loop, and the record of sign-off ends it.
+- **`ai-agent-behavior.md` still says to migrate legacy systems gently and incrementally**, and
+  `refactoring.md` keeps the strangler fig for large replacements. Both are about systems routed at a
+  boundary rather than an API with callers in the repository, and were left alone.

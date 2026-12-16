@@ -57,10 +57,10 @@ For each slice, in order:
    task — all three agree with the code by construction.
 3. **Write the assertion and run it.** Confirm it fails, and that it fails for the reason you expect. An
    assertion that was already passing is asserting something else.
-4. **Make the smallest change that turns it green.** If green appears to need a different expected value,
-   stop and go back to step 1: change the expectation only where the derivation itself was wrong, and say
-   so in your notes for the reviewer. Picking whichever value passes is the failure this whole section
-   exists to prevent.
+4. **Write what this slice needs to turn green**, and leave the rest to the slices after it. If green
+   appears to need a different expected value, stop and go back to step 1: change the expectation only
+   where the derivation itself was wrong, and say so in your notes for the reviewer. Picking whichever
+   value passes is the failure this whole section exists to prevent.
 5. Move to the next slice, and let what this one taught you reshape it.
 
 **Write down what decided each value**, in the test's own name, in a comment beside the constant, or in
@@ -84,11 +84,13 @@ names, and it is not restated here.
 When you are re-invoked with validator feedback:
 
 - **Address only the failing items.** No exceptions.
-- **Do not refactor passing code**, even if you would structure it differently now.
-- **Do not expand scope.** No features, comments or improvements the validator did not ask for.
+- **Change passing code only where a failing item's cause is**, and say so in your summary — never because
+  you would structure it differently now.
+- **Do not expand scope.** No features, comments or improvements the validator did not ask for. A cause
+  outside this task's scope is a stop, under *Diagnose before fixing*.
 - Reply with a focused summary that maps each fix to the specific feedback item it resolves.
 
-This is what makes the loop converge instead of spin.
+This is what makes the loop converge instead of spin, without leaving the cause in place.
 
 ## Output contract
 
@@ -100,6 +102,8 @@ Every task output includes:
 - **Notes for testing** — fixtures, edge cases and setup details that are not obvious from the diff.
 - **Notes for the reviewer** — deviations from the plan with justification, and any decision worth
   flagging.
+- **Stopped**, where you stopped under *Diagnose before fixing* — the cause, the proper fix, and why it
+  is outside this task.
 
 This structure is what lets the gates do their jobs without guessing what you intended.
 
@@ -126,3 +130,12 @@ This structure is what lets the gates do their jobs without guessing what you in
 
 When something fails, identify the root cause and say what it is before applying a fix. A fix applied to a
 symptom you have not explained is a guess, and it will be reviewed as one.
+
+**A fix that leaves the cause in place is not a fix**, however small it keeps the change. Where the proper
+fix is outside this task's scope, **stop and report it**, with the proper fix named; do not work around
+it. A workaround lands only with the owner's sign-off, recorded where the change is described: the plan's
+§3, the commit message or the pull request's description.
+
+**When you replace an API, migrate every caller and delete the old one in the same change.** No
+compatibility layer is kept for code inside this repository. Nothing in this workflow limits a change's
+size: it holds a change to one concern, and that is all.

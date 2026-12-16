@@ -896,12 +896,12 @@ Pull Request Standards
 
 PRs should:
 
-* Be small enough to review
+* Carry one concern
 * Include tests
 * Explain architectural decisions
 * Avoid mixing unrelated concerns
 
-Large PRs reduce review quality dramatically.
+A PR's size is not a goal. A PR that works around a cause to stay small is worse than the larger one that fixes it.
 
 ⸻
 

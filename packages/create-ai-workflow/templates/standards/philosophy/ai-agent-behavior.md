@@ -51,7 +51,8 @@ Do not propose rewriting a Node/TypeScript codebase in PHP. Do not suggest PHP a
 ### DO
 
 - Preserve behavior when refactoring
-- Prefer additive refactors (add new, migrate, delete old)
+- Prefer additive refactors (add new, migrate every caller, delete old — in the same change)
+- Fix the cause, not the symptom
 - Write tests before refactoring untested code where possible
 - Preserve architecture boundaries
 - Migrate legacy systems gently and incrementally
@@ -62,6 +63,9 @@ Do not propose rewriting a Node/TypeScript codebase in PHP. Do not suggest PHP a
 - Introduce major architectural divergence without asking first
 - Break existing behavior in the name of improvement
 - Rename aggressively across unrelated files in a single PR
+- Keep a compatibility layer for callers inside the same repository
+- Work around a cause because its fix is outside the task — stop, name the proper fix, and let the owner
+  decide; a workaround lands only with their sign-off, recorded where the change is described
 
 ## ASKING VS. PROCEEDING
 

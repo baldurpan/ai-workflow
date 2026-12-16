@@ -87,7 +87,7 @@ AI agents working with these standards should:
 ## Refactoring Rules
 
 - Preserve behavior
-- Prefer additive refactors
+- Prefer additive refactors, finished in the same change: migrate every caller, delete the old API
 - Preserve architecture boundaries
 - Ask before major architectural divergence
 - Gently migrate legacy systems
@@ -476,8 +476,8 @@ Required:
 
 Guidance:
 
-- Smaller PRs are preferred for reviewability
-- Large PRs are acceptable when necessary
+- One concern per PR — its size is not a goal
+- Fix the cause; a workaround needs the owner's sign-off
 - Prefer squash merges
 - Prioritize high-quality PR titles/descriptions
 
