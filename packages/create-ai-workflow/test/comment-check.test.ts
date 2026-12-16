@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
+import { install } from '../src/commands/install.ts';
 import { templatesDir } from '../src/paths.ts';
 
 /**
@@ -180,6 +181,18 @@ describe('what the comment check reads as the change', () => {
     r.write('standards/examples/a.ts', '// a teaching comment\n');
     r.write('src/own.ts', '// the project\'s own\n');
     assert.deepEqual(r.check().lines, ['src/own.ts:1: the project\'s own']);
+  });
+
+  it('reads the manifest the installer itself writes, so a fresh uncommitted install passes', () => {
+    const r = repo();
+    const write = process.stdout.write.bind(process.stdout);
+    process.stdout.write = () => true;
+    try {
+      install(r.dir);
+    } finally {
+      process.stdout.write = write;
+    }
+    assert.deepEqual(r.check(), { status: 0, lines: [], stderr: '' });
   });
 
   it('reads a file with non-ASCII text in its code under a UTF-8 locale', () => {
