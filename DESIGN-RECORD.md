@@ -621,7 +621,7 @@ plugin, and having the skill look for it on disk.** §3.2 forbids the first — 
 host with no plugins — and the second reimplements a discovery the host already performs, against a path
 that carries the plugin's commit sha and a marketplace name (`claude-plugins-official`) that is not the
 repository it is distributed from. A capability named the way §3.2 names subagents costs nothing when it
-is absent.
+is absent. *§56 widens this to the whole of the design work; the skill is still not named.*
 
 **It is the one stack-shaped skill, and that is defensible only because of what it is not.** It crosses no
 tier, has no ledger, runs no gates, writes no application code, and nothing in the loop requires it. A Rust
@@ -8684,3 +8684,77 @@ carry the review line.
   would have is untested.
 - **Whether a filed check gets built** is the project's: the close files it and the workflow neither ranks
   it nor acts on it, as with a bug.
+
+---
+
+## 56. `/prototype` looks at its own screens before anyone else does
+
+Filed as AIW-31. A `/prototype` run for another project's song page came back with clip-art wallpaper,
+every title underlined, no hierarchy, large empty areas and covers out of line; the owner said it looked
+put together in a word processor. The command wrote HTML, described the look in numbers (*182 px at
+1,280*, *4% ink*) and handed it over with *open the files in a browser and iterate on the look*. The agent
+never saw its own page, and a page can meet every number in its notes and still look bad. That account is
+the issue's; the mockup itself was not read for this.
+
+### 56.1 The rule
+
+- **Step 4 renders every screen** full-page at 375, 1,280 and 2,560 px, in each tone the project has, with
+  whatever headless browser the runtime or the machine offers, and reads the screenshots for hierarchy,
+  empty space, alignment, uneven sizes, distance from the references and anything that looks like a
+  default. **The screenshots go to a temporary directory outside the repository**: they are regenerated
+  from the HTML, the guard (§50) has no reason to see them, and a committed PNG per round per width is
+  weight in git for a folder §3.10 already calls short-lived.
+- **The critique comes from a context that did not write the page**, §49's rule for a drafted plan applied
+  to a picture: a subagent briefed with the screenshot paths and the project's references, and not
+  `NOTES.md`, the proposal or the plan. The agent that wrote the spec judges the page by the spec. Where
+  the runtime has no subagent (§3.2), the agent lists its own objections from the screenshots before
+  reopening its notes, and the report says the critique was not independent.
+- **At least two rounds** of render, critique and fix, and more until one finds nothing a designer would
+  object to. Where nothing can render a page, the hand-off says the screens were never seen, rather than
+  passing them on as reviewed.
+- **A new screen starts as three directions**, different in layout and hierarchy, rendered once and shown;
+  the user picks one before any of them is refined. Refining one page cannot fix a bad starting idea. A
+  screen the project already has a version of skips this: its direction is the existing one.
+- **References are read first.** Where the project keeps reference screenshots, or names a product it wants
+  to look like, they are read before the design and compared against at every render. A list of what to
+  avoid says nothing about what to aim for.
+- **A design-guidance skill is loaded for the whole of the design work**, not only the invent side. This
+  widens §3.10, which kept it to invented values so that it would not improve on tokens the agent was sent
+  to copy. The failures in the issue are composition, not tokens — hierarchy, space and alignment — and
+  they happen on the borrow side as easily. *The project's real values win* stays beside it, so the
+  borrow side still copies the tokens.
+- **The skill is still not named.** The issue says *load the `frontend-design` skill*; §3.2 and §3.10
+  refuse that, because the body ships verbatim to hosts with no plugins. It is asked for by capability, the
+  way §3.2 asks for a subagent, and a test holds the name out of the body.
+- **The hand-off says what the review changed**: each round's findings, the independent critique's among
+  them, what was fixed and what was left and why. *No gates* stands: the review is of the look, which is
+  what a mockup delivers, and nothing is tested or code-reviewed.
+
+| Rejected | Why not |
+|---|---|
+| **screenshots under `prototypes/<NAME>/`** | Committed with the folder (§3.10), a set per round per width per tone, for pictures the HTML regenerates. |
+| **the critique as an `executors.md` answer, like §49's plan review** | A section in a file every install carries, an update that reports it missing and a `/onboard` question, for a command nothing in the loop requires. §3.2's optional subagent is enough. |
+| **one round** | A fix is a new page, and nothing has looked at it. The issue asks for two at least. |
+| **three directions for every screen** | A screen the project already has a version of has a direction; three alternatives to it are a redesign nobody asked the mockup to settle. |
+| **name the browser tool** | §3.2: the body ships verbatim to every host, so it names no host tool. A machine without one is told to say so, not to install one. |
+
+### 56.2 What it cost
+
+`skills/prototype/SKILL.md` 6704 → 9436 bytes and 65 → 92 instructions, under §52's 150, so nothing moved
+to a branch file: every run renders and critiques, and the three directions are a paragraph. The limit was
+raised by hand, 7168 → 9728, and the `our-templates` ceiling 484864 → 487424, both citing this section.
+Template prose 484364 → 487096.
+
+The new tests were each seen failing with their rule broken (§43): the critic briefed with `NOTES.md`, one
+round instead of two, and the plugin named in the body.
+Packed and installed into an empty repository: `check` clean, `update --dry-run` 182 files current, and
+both skill trees carry the new step 4, the Claude copy with its write guard unchanged.
+
+### 56.3 What is unobserved
+
+- **No `/prototype` has run under the new step.** Whether two rounds and a fresh critic turn a page like the
+  issue's into one a designer would sign off on is the claim, not a result.
+- **Whether a subagent that sees only pictures critiques better than the author** is §49's bet on a picture
+  instead of a plan, and is untested here too.
+- **Rendering depends on the machine.** A host with no headless browser reaches the *never seen* line, and
+  how often that happens is unknown.
