@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -255,6 +255,28 @@ describe('what the comment check reads as the change', () => {
     const result = repo().check('no-such-branch');
     assert.equal(result.status, 2);
     assert.match(result.stderr, /no merge base/);
+  });
+});
+
+describe('the shipped examples, read as if a coder had written them', () => {
+  const examples = (kind: 'good' | 'bad') => {
+    const dir = path.join(templatesDir, 'standards/examples', kind);
+    return Object.fromEntries(readdirSync(dir).map((name) => [`src/${name}`, readFileSync(path.join(dir, name), 'utf8')]));
+  };
+  const added = (files: Record<string, string>) => {
+    const r = repo();
+    for (const [name, content] of Object.entries(files)) r.write(name, content);
+    return r.check();
+  };
+
+  it('passes every good example, since a coder copies them (AIW-30)', () => {
+    assert.deepEqual(added(examples('good')), { status: 0, lines: [], stderr: '' });
+  });
+
+  it('reports the bad examples, so the good ones passing is the check reading them and not skipping them', () => {
+    const result = added(examples('bad'));
+    assert.equal(result.status, 1);
+    assert.ok(result.lines.some((line) => /^src\/[\w-]+\.tsx:\d+: ✗/.test(line)), result.lines.join('\n'));
   });
 });
 

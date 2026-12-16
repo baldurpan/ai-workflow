@@ -9754,9 +9754,14 @@ in a `node:24-bookworm` container with git 2.39.5 under `mawk`, `gawk` and BusyB
 - **Windows** has no `sh` outside Git Bash or WSL. There the check cannot start, and the shell's own exit
   code is not the 2 the gate's contract names, so whether an agent then says so and reviews without it is
   unobserved.
-- **The shipped standards' examples** under `standards/examples/` still carry explanatory comments. They are
-  teaching files a person reads, and tool-owned, so the check skips them even when an install is not yet
-  committed.
+- **The shipped standards' examples** under `standards/examples/` are tool-owned, so the check skips them
+  even in an install not yet committed. **AIW-30** took the comments out of `good/` all the same, because a
+  coder copies those files and they taught what the check reports: section dividers and notes such as
+  *derived state, computed during render*, which each file's documentation comment already said. One line,
+  *URL state, shareable and bookmarkable*, moved into that comment. `bad/` keeps its `// ✗` lines, since
+  they mark code that is wrong on purpose and nobody copies it. `test/comment-check.test.ts` runs the check
+  over `good/` as a coder's own new files and expects nothing, and over `bad/` and expects its `✗` lines, so
+  the first passing is the check reading the files; with the old `good/` put back it reported all nine.
 
 ---
 
@@ -9786,10 +9791,48 @@ since the change.
 
 ---
 
-## 61. Two pointers in the templates are reworded
+## 61. The React standards follow React 19's `ref` and each form library's own binding
+
+Filed as AIW-35, seen in passing during the text-debt pass (§58.7) and left there because that pass deleted
+rules and did not rewrite them. AIW-33 merged while this was in review and took §60, so this section is §61. Two lines in `standards/react/` contradicted current documentation, or the
+file they sat in.
+
+**`component-design.md` taught `forwardRef`** for wrapping native elements. react.dev's `forwardRef` page says
+that in React 19 it is no longer necessary and `ref` is passed as a prop, and that `forwardRef` will be
+deprecated in a future release. The bullet now says to take `ref` as an ordinary prop and pass it on. Read in
+the documentation (react.dev, through Context7, 2026-12-16), not run against a React build. Nothing in the
+standards sets React 19 as the floor, and on React 18 a function component never receives `ref` in its props,
+so the bullet keeps `forwardRef` for an install still on 18 (raised in review of the pull request).
+
+**`forms.md` said *Prefer controlled inputs* and then recommended React Hook Form**, whose example a few
+screens down spreads `register` onto a native input. React Hook Form's own documentation says `register`
+connects uncontrolled inputs, the fastest path because typing does not re-render React, and that
+`Controller` or `useController` connects components controlled through `value` and `onChange`. TanStack Form,
+the file's preferred library, binds every field controlled. Read in the documentation (react-hook-form's
+*Controlled and uncontrolled inputs* and its FAQ, through Context7, 2026-12-16).
+
+**The rule is now the library's binding, not either mode.** The file already forbids hand-built form state,
+so every form it governs goes through one of the two libraries, and each already decides the binding: *let
+the form library own each field's state, bound the way that library binds it*. The *PRIORITY* line follows,
+*Schema validation > Library-owned field state > Optimistic updates*.
+
+**Rejected:** keeping *Prefer controlled inputs* and moving React Hook Form to `Controller` everywhere, which
+gives up the library's main advantage and fights its documented default; and dropping React Hook Form, which
+is a stack choice and the owner's, and which `tooling/shadcn.md`'s form component wraps. A *DO NOT* line
+against spreading both `register` and a `Controller`'s `field` onto one input was drafted and left out: the
+issue asked for a contradiction resolved, not a rule added, and the library's documentation says it where
+the code is written.
+
+**Seen in passing, and filed:** the TanStack Form example in the same file still passes
+`validatorAdapter: zodValidator()`, which TanStack Form v1 replaced with a Standard Schema passed directly to
+`validators`. Filed as AIW-38.
+
+---
+
+## 62. Two pointers in the templates are reworded
 
 Filed as AIW-36, from the pass in §58, which deleted whole sentences and left two that needed rewording.
-AIW-33 merged while this was in review and took §60, so this section is §61.
+AIW-33 merged while this was in review and took §60, and AIW-35 took §61, so this section is §62.
 
 **`/onboard`'s Step 9 sweep** sent its sixth line to *the condition step 4 just established*, and step 4
 never stated it: *this path's own version moved* first appeared in the deploy questions further down. Step
@@ -9807,4 +9850,4 @@ contract names a number. Both were seen failing with the rule broken (§43): the
 three, and a number added to the executors contract.
 
 **Budget.** `context/gates.notes.md` is at 8024 bytes, 7680 → 8192, and `our-templates` 475648 → 476160,
-each why citing §61. The notes file is read by no command, so neither raise reaches an agent's context.
+each why citing §62. The notes file is read by no command, so neither raise reaches an agent's context.
