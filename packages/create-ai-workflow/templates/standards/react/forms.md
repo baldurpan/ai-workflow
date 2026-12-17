@@ -21,13 +21,11 @@ Do not build custom form state management with `useState` arrays.
 
 ```tsx
 import { useForm } from "@tanstack/react-form";
-import { zodValidator } from "@tanstack/zod-form-adapter";
 import { createInvoiceSchema } from "~/features/invoices/invoice.schema";
 
 function CreateInvoiceForm() {
   const form = useForm({
     defaultValues: { title: "", amount: 0 },
-    validatorAdapter: zodValidator(),
     validators: {
       onChange: createInvoiceSchema,
     },
@@ -48,7 +46,7 @@ function CreateInvoiceForm() {
               onChange={(e) => field.handleChange(e.target.value)}
             />
             {field.state.meta.errors.map((error) => (
-              <span key={error} role="alert">{error}</span>
+              <span key={error?.message} role="alert">{error?.message}</span>
             ))}
           </label>
         )}
@@ -58,6 +56,10 @@ function CreateInvoiceForm() {
   );
 }
 ```
+
+TanStack Form v1 takes the Zod schema itself, as a Standard Schema, with no adapter package and no
+`validatorAdapter` option. Each entry of `field.state.meta.errors` is then an issue object, so render its
+`message`.
 
 ## React Hook Form Pattern
 
