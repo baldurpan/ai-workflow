@@ -102,11 +102,12 @@ describe('skill frontmatter', () => {
     }
   });
 
-  it('the write guard covers /feature-plan and /prototype, each in the folder its prose names', () => {
+  it('the write guard covers /feature-plan, /prototype and /vision, each in the folder its prose names', () => {
     // §50. The hook enforces the prose rule and never a different one: a folder here that the skill's own
-    // Rules section does not name would be a rule only one host follows.
-    assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes' });
+    // Rules section does not name would be a rule only one host follows. §64 added /vision, in `context/`.
+    assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes', vision: 'context' });
     assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
+    assert.match(squash(skillMain('vision')), /Never write outside `context\/`\*\*, and inside it only `context\/vision\.md`/);
     assert.match(squash(skillMain('prototype')), /Nothing in the repository outside `prototypes\/` is written/);
     for (const name of Object.keys(CLAUDE_WRITE_GUARD)) {
       assert.match(squash(skillMain(name)), /Where the host runs skill hooks, a hook refuses any other write/, name);
@@ -4400,5 +4401,93 @@ describe('a comment carries a URL, and Gate 2 checks the diff', () => {
     }
     const readme = readTemplate('context/README.md');
     assert.match(readme, /^\| `README\.md`, `workflow\.md`, `gates\.md`, `comment-check\.sh`,/m);
+  });
+});
+
+describe('/vision: the owner\'s intent, written from an interview', () => {
+  // §64. The owner is not asked to write a vision unaided, an entry is open until the owner settles it, and
+  // the goals are stated back by a context that did not write the draft. Each is a sentence a later edit
+  // could drop without anything else failing.
+  const vision = squash(skillMain('vision'));
+
+  it('asks one question at a time, for examples rather than adjectives', () => {
+    assert.match(vision, /Ask one question, wait for the answer, then ask the next/);
+    assert.match(vision, /Ask for examples, not adjectives/);
+  });
+
+  it('marks an entry exploring unless the owner settles it, and never settles on their behalf', () => {
+    assert.match(vision, /An entry is `exploring` unless the owner says it is settled/);
+    assert.match(vision, /Never settle on the owner's behalf/);
+  });
+
+  it('writes nothing until the owner approves the draft, and commits nothing', () => {
+    assert.match(vision, /write nothing until the owner approves it/);
+    assert.match(vision, /Do not commit/);
+  });
+
+  it('has the goals stated back by the plan reviewer executors.md names, and edits the document, not the restatement', () => {
+    assert.match(vision, /a context that did not write the draft\*\*: the one \[`context\/executors\.md`\]/);
+    assert.match(vision, /briefed with the file's path and nothing else/);
+    assert.match(vision, /the document is what changes\*\*, never the restatement/);
+    assert.match(vision, /say that it is not independent/);
+  });
+
+  it('ships no stub, because a missing vision is a valid answer', () => {
+    assert.ok(!STUBS.some((stub) => stub.dest === 'context/vision.md'), 'update never reports it as a gap');
+    assert.ok(!exists(path.join(templatesDir, 'stubs', 'vision.md')));
+    assert.match(vision, /Nothing requires it/);
+  });
+});
+
+describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
+  // §64. A plan that contradicts what the owner settled says so instead of picking a side, and a question
+  // the owner left open is not decided inside a plan. The rules sit in a branch read only where the file
+  // exists, since a project with no vision is a valid answer.
+  const body = squash(skillMain('feature-plan'));
+  const branch = squash(readTemplate('skills/feature-plan/vision.md'));
+
+  it('puts the settled entries in the planner\'s brief, verbatim, from a branch read only where the file exists', () => {
+    assert.match(body, /\*\*If `context\/vision\.md` exists\*\*, what \[`vision\.md`\]\(vision\.md\) beside this file says goes in the brief/);
+    assert.match(branch, /only where `context\/vision\.md` exists/);
+    assert.match(branch, /\*\*Every `settled` entry of `context\/vision\.md`, verbatim\*\*/);
+    assert.match(body, /Without it, there is no vision on record: say so in one line of the report/);
+    assert.doesNotMatch(branch, /no vision on record/, 'the branch is never read when the file is missing');
+  });
+
+  it('sends a conflict with a settled entry to §9 as needing a person, quoting both', () => {
+    assert.match(branch, /A §3 decision that contradicts a settled entry is not made\.\*\* It goes into §9 as one that needs a person, quoting the entry and the decision/);
+    assert.match(branch, /The plan never picks a side quietly/);
+    assert.match(branch, /fork that falls inside an `exploring` entry is not decided in §3 either\.\*\* It goes into §9, and names `\/prototype`/);
+    assert.match(
+      squash(readTemplate('context/plan-template.notes.md')),
+      /contradict a `settled` entry of `context\/vision\.md` is not made here/,
+      'the template notes say the same where §3 is described',
+    );
+  });
+
+  it('has the plan reviewer check §3 against the settled entries', () => {
+    assert.match(body, /each one that contradicts a `settled` entry of `context\/vision\.md` where the file exists/);
+  });
+});
+
+describe('/roadmap and /prototype read the vision', () => {
+  // §64. A new idea that contradicts a settled entry is put to the owner rather than appended or refused
+  // without a word, and a mockup aims at what the owner said they like.
+  it('/roadmap checks an idea against the settled entries, and on a conflict quotes both and asks', () => {
+    const roadmap = squash(skillMain('roadmap'));
+    assert.match(roadmap, /\*\*Then check it against the `settled` entries of `context\/vision\.md`\*\*, where that file exists/);
+    assert.match(roadmap, /neither append nor refuse silently: quote both, the entry and the idea, and ask whether to add it anyway/);
+    assert.match(roadmap, /Where the run cannot ask, append nothing and report the conflict/);
+    assert.ok(
+      roadmap.indexOf('Check for an entry that already covers the idea') < roadmap.indexOf('settled` entries of `context/vision.md'),
+      'after the duplicate check',
+    );
+  });
+
+  it('/prototype reads the Good and bad entries as what the project aims at', () => {
+    assert.match(
+      squash(skillMain('prototype')),
+      /Where `context\/vision\.md` exists, its \*Good and bad\* entries are the owner's own likes and dislikes: read them with the references/,
+    );
   });
 });

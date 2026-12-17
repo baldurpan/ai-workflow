@@ -67,6 +67,9 @@ entry you show. Under the tracker answer, [`tracker.md`](tracker.md) asks before
 2. **Check for an entry that already covers the idea.** If one exists, say so, show it, and stop — do not
    add a near-duplicate. Also check `context/history.md`: an idea previously `dropped` has a recorded
    reason, and re-proposing it needs that reason addressed, not ignored.
+   **Then check it against the `settled` entries of `context/vision.md`**, where that file exists. On a
+   conflict, neither append nor refuse silently: quote both, the entry and the idea, and ask whether to
+   add it anyway. Where the run cannot ask, append nothing and report the conflict.
 3. Derive a **kebab-case name**. It becomes the entry's identity and is what `/feature-plan`,
    `/feature-implement` and `/feature-close` are given later, so make it specific and stable.
 4. Append to the end of the **Features** list, matching the file's format. It is always `pending` — the

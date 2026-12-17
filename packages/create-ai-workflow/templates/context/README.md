@@ -58,6 +58,9 @@ by `/feature-implement` when the review raises something real that is not worth 
 by `/feature-close`. It is branch-local, no command reads it, and there is no stub — the argument is *What
 happens to a defect the gate found* in [`gates.md`](gates.md).
 
+`vision.md` is not in it either: `/vision` writes it from an interview with the owner, and there is no stub,
+because a project with no vision on record is a valid answer. It is project-owned.
+
 A document moves once per tier transition, and **which directory it sits in tells you what it is**:
 
 ```
@@ -78,7 +81,7 @@ hash, `update` walks that manifest, and a project-owned file is not in it — so
 |---|---|
 | `README.md`, `workflow.md`, `gates.md`, `comment-check.sh`, `plan-template*.md`, every `*.notes.md`, `roles/` | `stack.md`, `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md` |
 | the skill and agent trees, the `AGENTS.md` block | `roadmap.md`, `history.md` |
-| `standards/` while it is ours and unmodified | `drafts/`, `plans/`, `archive/`, `notes.md`, `CLAUDE.md` |
+| `standards/` while it is ours and unmodified | `drafts/`, `plans/`, `archive/`, `notes.md`, `vision.md`, `CLAUDE.md` |
 
 `update` prints both columns when it runs. A visible boundary beats a documented one.
 

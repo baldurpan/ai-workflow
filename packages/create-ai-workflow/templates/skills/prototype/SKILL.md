@@ -43,7 +43,9 @@ mocked. Copy the actual token
 names, spacing scale, radii and type stack out of them.
 
 **Read what the project aims at.** Where it keeps reference screenshots, or names a product or a design it
-wants to look like, read them before anything else and compare every render against them (step 4). A list
+wants to look like, read them before anything else and compare every render against them (step 4). Where
+`context/vision.md` exists, its *Good and bad* entries are the owner's own likes and dislikes: read them
+with the references. A list
 of what to avoid does not say what to aim for.
 
 Invent only where there is genuinely nothing to borrow — a new surface, or a project with no styling of its

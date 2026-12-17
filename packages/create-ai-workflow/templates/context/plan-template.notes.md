@@ -18,7 +18,8 @@ decided elsewhere that this must respect. Link to [`stack.md`](stack.md) rather 
 
 **§3 Decisions** — numbered `D1`, `D2`, … so later sections, phases and commits can cite them by number.
 Each one: the decision, the alternative rejected, and why. This is the section that stops a question being
-re-litigated in three months.
+re-litigated in three months. A decision that would contradict a `settled` entry of `context/vision.md` is
+not made here, and neither is a fork inside an `exploring` one: each is a §9 item, the first needing a person.
 
 **§4 Design** — how it works. Sub-sections as the shape of the work demands. Cite file paths for anything
 that already exists.

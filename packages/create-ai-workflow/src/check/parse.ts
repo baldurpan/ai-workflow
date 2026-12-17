@@ -1,9 +1,11 @@
-import { linkTargets, parseTables, stripComments, type Table } from './markdown.ts';
+import { linkTargets, parseTables, stripComments, stripFences, type Table } from './markdown.ts';
 
 export const PHASE_STATUSES = ['not started', 'in progress', 'blocked', 'done'] as const;
 export type PhaseStatus = (typeof PHASE_STATUSES)[number];
 
 export const FEATURE_MARKERS = ['pending', 'active'] as const;
+
+export const VISION_MARKERS = ['settled', 'exploring'] as const;
 
 export interface RoadmapEntry {
   name: string;
@@ -136,4 +138,39 @@ export function statusHeaderLines(text: string): number[] {
     .split('\n')
     .map((line, i) => (/^\s*\*\*Status:?\*\*/i.test(line) ? i + 1 : 0))
     .filter((n) => n > 0);
+}
+
+export interface VisionEntry {
+  /** The heading's text, markers and all. */
+  heading: string;
+  line: number;
+  /** Every `settled` or `exploring` the heading carries in backticks, wherever it sits. */
+  markers: string[];
+  /** The backticked word the heading ends in, whatever it says, or null when it ends in none. */
+  trailing: string | null;
+}
+
+/**
+ * Every `###` entry in `context/vision.md`. A fenced block is skipped, so an example heading quoted in the
+ * owner's prose is not an entry; line numbers still count it.
+ */
+export function parseVision(text: string): VisionEntry[] {
+  const lines = stripFences(stripComments(text)).split('\n');
+  const entries: VisionEntry[] = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] as string;
+    const heading = /^###\s+(.*\S)\s*$/.exec(line);
+    if (!heading) continue;
+    const text = heading[1] as string;
+    const words = [...text.matchAll(/`([^`]+)`/g)].map((m) => (m[1] as string).trim());
+    entries.push({
+      heading: text,
+      line: i + 1,
+      markers: words.filter((w) => (VISION_MARKERS as readonly string[]).includes(w)),
+      trailing: /`([^`]+)`\s*$/.exec(text)?.[1]?.trim() ?? null,
+    });
+  }
+
+  return entries;
 }

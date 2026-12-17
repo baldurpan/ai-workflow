@@ -1,7 +1,7 @@
 #!/bin/sh
 # Keeps a command's file writes inside one folder of the repository, for as long as that command is the
-# last one typed. Claude Code runs it from the hooks in the Claude copy of /feature-plan and /prototype;
-# a host without skill hooks never runs it, and the skill's prose rule is all there is (DESIGN-RECORD §50).
+# last one typed. Claude Code runs it from the hooks in the Claude copy of /feature-plan, /prototype and
+# /vision; a host without skill hooks never runs it, and the skill's prose rule is all there is (DESIGN-RECORD §50).
 #
 #   sh skill-write-guard.sh <command> <folder>
 #
