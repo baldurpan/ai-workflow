@@ -103,7 +103,7 @@ export const apiErrorSchema = z.object({
   error: z.object({
     code: z.string(),              // machine-readable: "NOT_FOUND", "VALIDATION_FAILED"
     message: z.string(),           // human-readable, safe to show
-    details: z.record(z.unknown()).optional(),  // field errors, etc.
+    details: z.record(z.string(), z.unknown()).optional(),  // field errors, etc.
     requestId: z.string().optional(),
   }),
 });
