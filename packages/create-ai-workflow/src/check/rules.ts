@@ -81,9 +81,10 @@ function read(root: string, rel: string): string | null {
  * A bold run that opens with *In an issue tracker*, whatever follows it inside the bold. The run may wrap
  * onto further lines, since prose here is hard-wrapped and Markdown bold spans a soft break, and may hold a
  * single `*` (an italic name inside it); it may not cross a blank line, so it cannot run on into the next
- * paragraph to find a closing `**` there.
+ * paragraph to find a closing `**` there. A blank line may carry a `\r`, so a file saved with CRLF endings
+ * is held to the same paragraph.
  */
-const TRACKER_LEAD_IN = /\*\*In an issue tracker\b(?:[^*\n]|\*(?!\*)|\n(?![ \t]*\n))*\*\*/i;
+const TRACKER_LEAD_IN = /\*\*In an issue tracker\b(?:[^*\n]|\*(?!\*)|\n(?![ \t\r]*\n))*\*\*/i;
 
 /**
  * Which answer `context/tracking.md` carries. The stub ships both, one of them commented out, and

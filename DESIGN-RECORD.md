@@ -10108,10 +10108,12 @@ paragraph**, case aside. That is a superset of the old match, so no file that re
 reads as the working tree now. The run may wrap onto the next line, because prose here is hard-wrapped and
 Markdown bold spans a soft break, and it may hold a single `*`, as an italic tracker name does. It may not
 cross a blank line: an unclosed `**In an issue tracker` would otherwise borrow the closing `**` of a bold run
-in a later paragraph. The first version stopped at the line's end, and the review on its pull request showed
-a lead-in long enough to wrap reading as the working tree again — the same failure. The shipped stub still reads as the working tree: its tracker answer is inside a
-comment, which is stripped first, and nothing else in it is a bold run opening with those words. A bold run
-that only mentions a tracker further in, `**kept in an issue tracker**`, does not count.
+in a later paragraph. A blank line counts with a `\r` in it, so a file saved with CRLF endings is held to
+the same paragraph; the follow-up review found the guard looking only for spaces and tabs. The first version
+stopped at the line's end, and the review on its pull request showed a lead-in long enough to wrap reading as
+the working tree again — the same failure. The shipped stub still reads as the working tree: its tracker
+answer is inside a comment, which is stripped first, and nothing else in it is a bold run opening with those
+words. A bold run that only mentions a tracker further in, `**kept in an issue tracker**`, does not count.
 
 **The missing-`roadmap.md` error now names the answer it read**, so if the lead-in is ever misread again the
 cause shows in the error rather than as a roadmap that was never meant to exist.

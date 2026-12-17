@@ -222,6 +222,24 @@ describe('the tracker answer', () => {
     assert.equal(trackingAnswer(alt), 'tree');
   });
 
+  // The follow-up review: with CRLF endings a blank line is `\r\n\r\n`, and a guard that looked only for
+  // spaces and tabs before the second `\n` let an unclosed lead-in run on into the next paragraph.
+  it('does not close an unclosed lead-in on a later paragraph in a file with CRLF endings', () => {
+    setTracking(
+      '# Tracking\r\n\r\n## Where tracking lives\r\n\r\n**In an issue tracker, once we pick one.\r\n\r\n' +
+        '**In the working tree.** The backlog is roadmap.md.\r\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
+  });
+
+  it('reads a wrapped lead-in in a file with CRLF endings as the tracker answer', () => {
+    setTracking(
+      '# Tracking\r\n\r\n## Where tracking lives\r\n\r\n**In an issue tracker — verk, project some-longer-name, migrated\r\n' +
+        'from the working tree on 2026-12-14.** A feature is an issue.\r\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
   it('does not fault a missing roadmap under the tracker answer', () => {
     setTracking('# Tracking\n\n## Where tracking lives\n\n**In an issue tracker.** A feature is an issue.\n');
     rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
