@@ -184,7 +184,64 @@ describe('the tracker answer', () => {
     assert.equal(trackingAnswer(alt), 'tracker');
   });
 
+  // AIW-41: the lead-ins four real projects carry. An exact match on `**In an issue tracker.**` read each as
+  // the working tree, and `check` then failed every change on a roadmap.md the tracker answer never keeps.
+  for (const leadIn of [
+    '**In an issue tracker — verk, project bgmusik (key BG), since 2026-12-14.**',
+    '**In an issue tracker — verk, project expiredgenius.**',
+    '**In an issue tracker: verk.**',
+    '**In an issue tracker — verk, project dynjandi.**',
+    '**In an issue tracker**',
+  ]) {
+    it(`reads ${leadIn} as the tracker answer`, () => {
+      setTracking(`# Tracking\n\n## Where tracking lives\n\n${leadIn} A feature is an issue.\n`);
+      assert.equal(trackingAnswer(alt), 'tracker');
+    });
+  }
+
+  // The review on AIW-41's pull request: prose here is hard-wrapped, so a long lead-in closes its bold on the
+  // next line, and a tracker's name may be set in italics inside it. Either read as the working tree.
+  it('reads a lead-in wrapped onto the next line as the tracker answer', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In an issue tracker — verk, project some-longer-name (key SLN), migrated\n' +
+        'from the working tree on 2026-12-14.** A feature is an issue.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
+  it('reads a lead-in with an italic name inside it as the tracker answer', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In an issue tracker — *verk*.** A feature is an issue.\n');
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
+  it('does not close an unclosed lead-in on a bold run in a later paragraph', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In an issue tracker, once we pick one.\n\n' +
+        '**In the working tree.** The backlog is roadmap.md.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
+  });
+
+  // The follow-up review: with CRLF endings a blank line is `\r\n\r\n`, and a guard that looked only for
+  // spaces and tabs before the second `\n` let an unclosed lead-in run on into the next paragraph.
+  it('does not close an unclosed lead-in on a later paragraph in a file with CRLF endings', () => {
+    setTracking(
+      '# Tracking\r\n\r\n## Where tracking lives\r\n\r\n**In an issue tracker, once we pick one.\r\n\r\n' +
+        '**In the working tree.** The backlog is roadmap.md.\r\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
+  });
+
+  it('reads a wrapped lead-in in a file with CRLF endings as the tracker answer', () => {
+    setTracking(
+      '# Tracking\r\n\r\n## Where tracking lives\r\n\r\n**In an issue tracker — verk, project some-longer-name, migrated\r\n' +
+        'from the working tree on 2026-12-14.** A feature is an issue.\r\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
   it('does not fault a missing roadmap under the tracker answer', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In an issue tracker.** A feature is an issue.\n');
     rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     rmSync(path.join(alt, 'context/history.md'), { force: true });
     rmSync(path.join(alt, 'context/plans'), { recursive: true, force: true });
@@ -198,11 +255,38 @@ describe('the tracker answer', () => {
 
   it('still faults a missing roadmap under the working-tree answer', () => {
     setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+    rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     const problems = runChecks(alt);
     assert.ok(
       problems.some((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message)),
       `expected the missing-roadmap error, got: ${messages(problems).join(', ')}`,
     );
+  });
+
+  // The other half of AIW-41: when the answer is misread, the error says which answer it read, so the
+  // cause is visible from the error rather than from reading `trackingAnswer`.
+  const missingRoadmap = () => {
+    rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
+    const missing = runChecks(alt).find((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message));
+    assert.ok(missing, 'expected the missing-roadmap error');
+    return missing.message;
+  };
+
+  it('names the answer it read when it faults a missing roadmap', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+    assert.match(missingRoadmap(), /tracking\.md reads as the working-tree answer/);
+  });
+
+  it('says there is no tracking.md when that is why it faults a missing roadmap', () => {
+    rmSync(path.join(alt, 'context/tracking.md'), { force: true });
+    assert.match(missingRoadmap(), /There is no context\/tracking\.md/);
+  });
+
+  it('does not read a bold run that only mentions an issue tracker later on', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In the working tree.** Not **kept in an issue tracker**.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
   });
 
   // The failure that shipped in 0.8.0: the answer was switched and the entries stayed. They are still
