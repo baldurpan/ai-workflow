@@ -32,7 +32,7 @@ const createInvoiceBody = z.object({
 app.post("/api/invoices", async (req, res) => {
   const result = createInvoiceBody.safeParse(req.body);
   if (!result.success) {
-    return res.status(422).json({ errors: result.error.flatten() });
+    return res.status(422).json({ errors: z.flattenError(result.error) });
   }
   const invoice = await createInvoice(result.data);
   return res.status(201).json(invoice);
