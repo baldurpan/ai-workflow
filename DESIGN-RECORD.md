@@ -9898,3 +9898,30 @@ from the tarball exited 1 naming a commit made by hand, 0 with it exempt, and 1 
 - **An install pinned before this release** runs a `check` with no `--gate-record`. `gates.md` and the
   manifest's version move together on `update`, so the two agree in any install `update` wrote; a hand-edited
   `gates.md` would meet an unknown option, which exits non-zero and so stops the push rather than passing it.
+
+---
+
+## 63. Two pointers in the templates are reworded
+
+Filed as AIW-36, from the pass in §58, which deleted whole sentences and left two that needed rewording.
+AIW-33 merged while this was in review and took §60, AIW-35 took §61 and AIW-32 took §62, so this section is §63.
+
+**`/onboard`'s Step 9 sweep** sent its sixth line to *the condition step 4 just established*, and step 4
+never stated it: *this path's own version moved* first appeared in the deploy questions further down. Step
+4 now names it as what resolves the deploy it reports, and step 6 points at step 4. It was cheaper to say
+it at step 4 than to point down the file, since step 4 reports the defect the condition resolves.
+
+**`gates.notes.md` said the gate contract is *restated nowhere***, and three files carry a part of it
+(§58's *Considered, and kept*). It now names each part and says why that is safe: `workflow.md` names the
+gates, their order and that `done` needs both; `executors.md`'s *The contract, whatever is configured*
+keeps the outcome and no number; the reviewer prompt names the verdicts and the cap, since a subagent reads
+nothing else. None carries the mechanics that drifted when the reference restated the contract four times.
+**The one number restated is the cap**, so the safety claim is a test rather than a sentence:
+`templates.test.ts` holds the reviewer prompt's cap equal to `gates.md`'s, and fails if `executors.md`'s
+contract names a number. Both were seen failing with the rule broken (§43): the reviewer's cap changed to
+three, and a number added to the executors contract.
+
+**Budget.** `context/gates.notes.md` is at 7997 bytes, 7680 → 8192, and `our-templates` 475648 → 476160,
+each why citing §63. The notes file is read by no command, so neither raise reaches an agent's context.
+Merged with §62, `our-templates` came to 476,183; *then defers to `gates.md`* left `workflow.md`'s
+sentence in the notes, since the paragraph's first line already says so, and the sum is 476,157.

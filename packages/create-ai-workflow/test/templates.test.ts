@@ -2796,6 +2796,32 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 });
 
+describe('the gate contract is whole only in gates.md, and the one number restated agrees', () => {
+  // gates.notes.md says why three files carry a part of the contract and why that is safe: none carries the
+  // mechanics, and the only number among them is the cap. That claim is this test, so the copy of the cap
+  // in the reviewer prompt cannot drift from the one in gates.md, and executors.md never grows one.
+  const cap = (text: string) => squash(text).match(/Cap: (\w+) loops/)?.[1];
+
+  it('gates.md and the reviewer prompt give the same loopback cap', () => {
+    const gates = cap(readTemplate('context/gates.md'));
+    assert.ok(gates, 'gates.md states the cap as "Cap: <n> loops"');
+    assert.equal(cap(readTemplate('claude/agents/reviewer.agent.md')), gates, 'the reviewer prompt gives the same cap');
+  });
+
+  it("executors.md's contract keeps the outcome and names no cap", () => {
+    const contract = readTemplate('stubs/executors.md').match(/^## The contract, whatever is configured$([\s\S]*?)(?=^## )/m)?.[1];
+    assert.ok(contract, 'executors.md has *The contract, whatever is configured*');
+    assert.match(squash(contract), /a gate at its cap leaves the phase `blocked`/);
+    // Any number at all, not only "<n> loops": a cap restated as "a cap of two" or reflowed across a line
+    // break is still a second copy of the number.
+    assert.doesNotMatch(
+      squash(contract),
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|once|twice|\d+)\b/i,
+      'the number lives in gates.md',
+    );
+  });
+});
+
 describe('a defect the gate found has one home, and it is the ledger', () => {
   // `findings.md` was a parallel status system for phases wearing a second vocabulary. `P0`–`P3` sat next
   // to `not started`/`in progress`/`blocked`/`done` and the two had to be kept in sync by discipline, which
