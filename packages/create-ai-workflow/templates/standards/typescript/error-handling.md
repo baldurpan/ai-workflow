@@ -151,7 +151,10 @@ type Result<T, E = Error> =
 async function parseUser(raw: unknown): Promise<Result<User>> {
   const result = userSchema.safeParse(raw);
   if (!result.success) {
-    return { ok: false, error: new ValidationError(result.error.message) };
+    return {
+      ok: false,
+      error: new ValidationError("Invalid user", z.flattenError(result.error).fieldErrors),
+    };
   }
   return { ok: true, value: result.data };
 }
