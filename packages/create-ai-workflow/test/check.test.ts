@@ -184,6 +184,21 @@ describe('the tracker answer', () => {
     assert.equal(trackingAnswer(alt), 'tracker');
   });
 
+  // AIW-41: the lead-ins four real projects carry. An exact match on `**In an issue tracker.**` read each as
+  // the working tree, and `check` then failed every change on a roadmap.md the tracker answer never keeps.
+  for (const leadIn of [
+    '**In an issue tracker — verk, project bgmusik (key BG), since 2026-12-14.**',
+    '**In an issue tracker — verk, project expiredgenius.**',
+    '**In an issue tracker: verk.**',
+    '**In an issue tracker — verk, project dynjandi.**',
+    '**In an issue tracker**',
+  ]) {
+    it(`reads ${leadIn} as the tracker answer`, () => {
+      setTracking(`# Tracking\n\n## Where tracking lives\n\n${leadIn} A feature is an issue.\n`);
+      assert.equal(trackingAnswer(alt), 'tracker');
+    });
+  }
+
   it('does not fault a missing roadmap under the tracker answer', () => {
     rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     rmSync(path.join(alt, 'context/history.md'), { force: true });
@@ -203,6 +218,22 @@ describe('the tracker answer', () => {
       problems.some((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message)),
       `expected the missing-roadmap error, got: ${messages(problems).join(', ')}`,
     );
+  });
+
+  // The other half of AIW-41: when the answer is misread, the error says which answer it read, so the
+  // cause is visible from the error rather than from reading `trackingAnswer`.
+  it('names the answer it read when it faults a missing roadmap', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+    const missing = runChecks(alt).find((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message));
+    assert.ok(missing, 'expected the missing-roadmap error');
+    assert.match(missing.message, /tracking\.md reads as the working-tree answer/);
+  });
+
+  it('does not read a bold run that only mentions an issue tracker later on', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In the working tree.** Not **kept in an issue tracker**.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
   });
 
   // The failure that shipped in 0.8.0: the answer was switched and the entries stayed. They are still

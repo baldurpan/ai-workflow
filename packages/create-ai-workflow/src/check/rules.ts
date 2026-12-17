@@ -77,6 +77,9 @@ function read(root: string, rel: string): string | null {
   return exists(full) ? readFileSync(full, 'utf8') : null;
 }
 
+/** A bold run that opens with *In an issue tracker*, whatever follows it inside the bold. */
+const TRACKER_LEAD_IN = /\*\*In an issue tracker\b[^*\n]*\*\*/i;
+
 /**
  * Which answer `context/tracking.md` carries. The stub ships both, one of them commented out, and
  * `/onboard` keeps one and deletes the other — so the surviving lead-in is the answer, and comments are
@@ -85,13 +88,19 @@ function read(root: string, rel: string): string | null {
  * A missing file is the working-tree answer, which is the rule the stub itself states and the same shape
  * as `git.md`'s: absence is a defined state, not an error.
  *
+ * The lead-in is matched by how it opens, not character for character. `/onboard` and people extend it with
+ * the tracker's name — `**In an issue tracker — verk, project x.**`, `**In an issue tracker: verk.**` — and
+ * an exact match read every such file as the working tree, so `check` failed each change on a missing
+ * `roadmap.md` (AIW-41). Any bold run that opens with *In an issue tracker* and closes on the same line is
+ * the tracker answer. The shipped stub has none outside a comment, so it still reads as the working tree.
+ *
  * This reads a shape, not a workflow question (§2.4). It decides which files this command should expect to
  * exist — nothing about what any of them mean.
  */
 export function trackingAnswer(root: string): 'tree' | 'tracker' {
   const text = read(root, 'context/tracking.md');
   if (text === null) return 'tree';
-  return /\*\*In an issue tracker\.\*\*/.test(stripComments(text)) ? 'tracker' : 'tree';
+  return TRACKER_LEAD_IN.test(stripComments(text)) ? 'tracker' : 'tree';
 }
 
 /**
@@ -148,7 +157,14 @@ export function runChecks(root: string): Problem[] {
     problems.push({
       level: 'error',
       file: 'context/roadmap.md',
-      message: 'missing — the Tier-1 backlog is where every feature status lives',
+      // Names the answer it read, so a tracker answer `check` failed to recognise shows from the error
+      // rather than as a roadmap that was never meant to exist.
+      message:
+        'missing — the Tier-1 backlog is where every feature status lives. ' +
+        (read(root, 'context/tracking.md') === null
+          ? 'There is no context/tracking.md, which is the working-tree answer'
+          : 'context/tracking.md reads as the working-tree answer: no bold lead-in in it opens with ' +
+            '**In an issue tracker**'),
       rule: RULES.active,
     });
   }

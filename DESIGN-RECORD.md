@@ -10092,3 +10092,27 @@ but not that the older form it remembers is wrong.
 **Left as it was:** the example's `defaultValues` has no `dueDate`, which the shared schema requires, so the
 form-level schema would report it. The React Hook Form example beside it shows the same one field of three;
 both are sketches of the binding, not complete forms, and completing one would make them disagree.
+
+## 66. `check` reads the tracker answer by how its lead-in opens
+
+Filed as AIW-41, from bgmusik's BG-266. Since 0.36.0 Gate 1 runs `check` on every change, and `check`
+decided the tracking answer by looking for the exact text `**In an issue tracker.**` in
+`context/tracking.md`. `/onboard` and people extend that lead-in with the tracker's name — four projects on
+2026-12-17 carried `**In an issue tracker — verk, project bgmusik (key BG), since 2026-12-14.**`,
+`**In an issue tracker — verk, project expiredgenius.**`, `**In an issue tracker: verk.**` and
+`**In an issue tracker — verk, project dynjandi.**` — and each read as the working tree. `check` then
+faulted the `roadmap.md` the tracker answer removes, so no phase could pass Gate 1.
+
+**`trackingAnswer()` now takes any bold run that opens with *In an issue tracker* and closes on the same
+line**, case aside. That is a superset of the old match, so no file that read as the tracker before reads
+as the working tree now. The shipped stub still reads as the working tree: its tracker answer is inside a
+comment, which is stripped first, and nothing else in it is a bold run opening with those words. A bold run
+that only mentions a tracker further in, `**kept in an issue tracker**`, does not count.
+
+**The missing-`roadmap.md` error now names the answer it read**, so if the lead-in is ever misread again the
+cause shows in the error rather than as a roadmap that was never meant to exist.
+
+**Rejected: making `/onboard` and `update` keep the lead-in character for character.** Four projects already
+wrote it differently, `update` never rewrites `tracking.md` because the file is the project's, and a person
+editing it is as likely to extend the line as `/onboard` is. The reader is the one place the fix covers every
+existing install without touching any of them.
