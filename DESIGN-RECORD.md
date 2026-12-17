@@ -10103,9 +10103,13 @@ decided the tracking answer by looking for the exact text `**In an issue tracker
 `**In an issue tracker — verk, project dynjandi.**` — and each read as the working tree. `check` then
 faulted the `roadmap.md` the tracker answer removes, so no phase could pass Gate 1.
 
-**`trackingAnswer()` now takes any bold run that opens with *In an issue tracker* and closes on the same
-line**, case aside. That is a superset of the old match, so no file that read as the tracker before reads
-as the working tree now. The shipped stub still reads as the working tree: its tracker answer is inside a
+**`trackingAnswer()` now takes any bold run that opens with *In an issue tracker* and closes within its
+paragraph**, case aside. That is a superset of the old match, so no file that read as the tracker before
+reads as the working tree now. The run may wrap onto the next line, because prose here is hard-wrapped and
+Markdown bold spans a soft break, and it may hold a single `*`, as an italic tracker name does. It may not
+cross a blank line: an unclosed `**In an issue tracker` would otherwise borrow the closing `**` of a bold run
+in a later paragraph. The first version stopped at the line's end, and the review on its pull request showed
+a lead-in long enough to wrap reading as the working tree again — the same failure. The shipped stub still reads as the working tree: its tracker answer is inside a
 comment, which is stripped first, and nothing else in it is a bold run opening with those words. A bold run
 that only mentions a tracker further in, `**kept in an issue tracker**`, does not count.
 

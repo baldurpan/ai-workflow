@@ -199,7 +199,31 @@ describe('the tracker answer', () => {
     });
   }
 
+  // The review on AIW-41's pull request: prose here is hard-wrapped, so a long lead-in closes its bold on the
+  // next line, and a tracker's name may be set in italics inside it. Either read as the working tree.
+  it('reads a lead-in wrapped onto the next line as the tracker answer', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In an issue tracker — verk, project some-longer-name (key SLN), migrated\n' +
+        'from the working tree on 2026-12-14.** A feature is an issue.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
+  it('reads a lead-in with an italic name inside it as the tracker answer', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In an issue tracker — *verk*.** A feature is an issue.\n');
+    assert.equal(trackingAnswer(alt), 'tracker');
+  });
+
+  it('does not close an unclosed lead-in on a bold run in a later paragraph', () => {
+    setTracking(
+      '# Tracking\n\n## Where tracking lives\n\n**In an issue tracker, once we pick one.\n\n' +
+        '**In the working tree.** The backlog is roadmap.md.\n',
+    );
+    assert.equal(trackingAnswer(alt), 'tree');
+  });
+
   it('does not fault a missing roadmap under the tracker answer', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In an issue tracker.** A feature is an issue.\n');
     rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     rmSync(path.join(alt, 'context/history.md'), { force: true });
     rmSync(path.join(alt, 'context/plans'), { recursive: true, force: true });
@@ -213,6 +237,7 @@ describe('the tracker answer', () => {
 
   it('still faults a missing roadmap under the working-tree answer', () => {
     setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+    rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     const problems = runChecks(alt);
     assert.ok(
       problems.some((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message)),
@@ -222,11 +247,21 @@ describe('the tracker answer', () => {
 
   // The other half of AIW-41: when the answer is misread, the error says which answer it read, so the
   // cause is visible from the error rather than from reading `trackingAnswer`.
-  it('names the answer it read when it faults a missing roadmap', () => {
-    setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+  const missingRoadmap = () => {
+    rmSync(path.join(alt, 'context/roadmap.md'), { force: true });
     const missing = runChecks(alt).find((p) => p.file === 'context/roadmap.md' && /missing/.test(p.message));
     assert.ok(missing, 'expected the missing-roadmap error');
-    assert.match(missing.message, /tracking\.md reads as the working-tree answer/);
+    return missing.message;
+  };
+
+  it('names the answer it read when it faults a missing roadmap', () => {
+    setTracking('# Tracking\n\n## Where tracking lives\n\n**In the working tree.** The backlog is roadmap.md.\n');
+    assert.match(missingRoadmap(), /tracking\.md reads as the working-tree answer/);
+  });
+
+  it('says there is no tracking.md when that is why it faults a missing roadmap', () => {
+    rmSync(path.join(alt, 'context/tracking.md'), { force: true });
+    assert.match(missingRoadmap(), /There is no context\/tracking\.md/);
   });
 
   it('does not read a bold run that only mentions an issue tracker later on', () => {

@@ -77,8 +77,13 @@ function read(root: string, rel: string): string | null {
   return exists(full) ? readFileSync(full, 'utf8') : null;
 }
 
-/** A bold run that opens with *In an issue tracker*, whatever follows it inside the bold. */
-const TRACKER_LEAD_IN = /\*\*In an issue tracker\b[^*\n]*\*\*/i;
+/**
+ * A bold run that opens with *In an issue tracker*, whatever follows it inside the bold. The run may wrap
+ * onto further lines, since prose here is hard-wrapped and Markdown bold spans a soft break, and may hold a
+ * single `*` (an italic name inside it); it may not cross a blank line, so it cannot run on into the next
+ * paragraph to find a closing `**` there.
+ */
+const TRACKER_LEAD_IN = /\*\*In an issue tracker\b(?:[^*\n]|\*(?!\*)|\n(?![ \t]*\n))*\*\*/i;
 
 /**
  * Which answer `context/tracking.md` carries. The stub ships both, one of them commented out, and
@@ -91,8 +96,8 @@ const TRACKER_LEAD_IN = /\*\*In an issue tracker\b[^*\n]*\*\*/i;
  * The lead-in is matched by how it opens, not character for character. `/onboard` and people extend it with
  * the tracker's name — `**In an issue tracker — verk, project x.**`, `**In an issue tracker: verk.**` — and
  * an exact match read every such file as the working tree, so `check` failed each change on a missing
- * `roadmap.md` (AIW-41). Any bold run that opens with *In an issue tracker* and closes on the same line is
- * the tracker answer. The shipped stub has none outside a comment, so it still reads as the working tree.
+ * `roadmap.md` (AIW-41). Any bold run that opens with *In an issue tracker* and closes within its paragraph
+ * is the tracker answer. The shipped stub has none outside a comment, so it still reads as the working tree.
  *
  * This reads a shape, not a workflow question (§2.4). It decides which files this command should expect to
  * exist — nothing about what any of them mean.
