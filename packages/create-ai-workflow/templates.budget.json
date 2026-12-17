@@ -4,7 +4,7 @@
   "ceilings": {
     "always-loaded": {
       "limit": 23040,
-      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated; §58 — rules already said where an agent acts, or shown unneeded by a run, deleted; §63 — /vision's row in the block and in workflow.md's command table, two instructions",
+      "why": "§53 — the gates and the defect contract moved out of workflow.md into gates.md, read only by the commands that run a gate or push what one gated; §58 — rules already said where an agent acts, or shown unneeded by a run, deleted; §64 — /vision's row in the block and in workflow.md's command table, two instructions",
       "instructions": 184,
       "files": [
         "blocks/agents-block.md",
@@ -12,8 +12,8 @@
       ]
     },
     "our-templates": {
-      "limit": 484352,
-      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over; §57 — a workaround is a stop the owner decides, in the coder, the reviewer and both hosts; §58 — Gate 1 runs this tool's own check, one paragraph in gates.md; §59 — a comment carries a URL, and Gate 2 checks the diff; §63 — /vision interviews the owner, drafts context/vision.md and has a context that did not write it state the goals back; /feature-plan holds a plan to its settled entries, in a branch read only where the file exists; /roadmap checks a new idea against them, and /prototype aims at Good and bad"
+      "limit": 484864,
+      "why": "§47, §48, §49, §51, §52, §53 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a loopback leaves a line, and a kind that repeated becomes a rule the user is asked about; eleven branch files, each with the lines that say when it is read; the gates in a file of their own, with a header that says who reads it; §54 — thirteen more branch files, each with the lines that say when it is read; §55 — a repeated kind gets a check before a line of prose, in a branch file read only where one repeated, and a fixed review thread leaves a line the close counts; §56 — /prototype looks at its own screens, with a critique from a context that did not write them, before handing them over; §57 — a workaround is a stop the owner decides, in the coder, the reviewer and both hosts; §58 — Gate 1 runs this tool's own check, one paragraph in gates.md; §59 — a comment carries a URL, and Gate 2 checks the diff; §63 — the restated parts of the gate contract are named; §64 — /vision interviews the owner, drafts context/vision.md and has a context that did not write it state the goals back; /feature-plan holds a plan to its settled entries, in a branch read only where the file exists; /roadmap checks a new idea against them, and /prototype aims at Good and bad"
     }
   },
   "instructions": {
@@ -44,8 +44,8 @@
       "why": "§53 — the gates and the defect contract, moved verbatim out of workflow.md; §55 — a review thread fixed under /orchestrate --pr leaves a Loopback line; §58 — Gate 1 runs this tool's own check at the installed version; §59 — Gate 2 opens with the comment check"
     },
     "context/gates.notes.md": {
-      "limit": 7680,
-      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md"
+      "limit": 8192,
+      "why": "§53 — the reasoning behind gates.md, moved verbatim out of workflow.notes.md; §63 — which parts of the contract three files restate, and why that is safe"
     },
     "context/git.notes.md": {
       "limit": 5120,
@@ -57,11 +57,11 @@
     },
     "context/plan-template.notes.md": {
       "limit": 8704,
-      "why": "§47, §63 — phase 1 is a vertical slice, and /feature-plan checks the draft; a decision against a settled vision entry is a §9 item, not a §3 one"
+      "why": "§47, §64 — phase 1 is a vertical slice, and /feature-plan checks the draft; a decision against a settled vision entry is a §9 item, not a §3 one"
     },
     "context/README.md": {
       "limit": 7680,
-      "why": "§53, §63 — the two rows for gates.md and gates.notes.md; vision.md, which the tool never writes, said beside notes.md"
+      "why": "§53, §64 — the two rows for gates.md and gates.notes.md; vision.md, which the tool never writes, said beside notes.md"
     },
     "context/release.notes.md": {
       "limit": 14336,
@@ -177,7 +177,7 @@
     },
     "skills/feature-plan/SKILL.md": {
       "limit": 16384,
-      "why": "§47, §48, §49, §50, §52 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a hook keeps its writes in context/; the body under 150 instructions, its branches in files beside it; §63 — the brief points at the vision branch, and the reviewer checks §3 against the settled entries"
+      "why": "§47, §48, §49, §50, §52 — phase 1 is a vertical slice; research answers neutral questions in a context that never sees the entry; the draft is reviewed in a context that did not write it; a hook keeps its writes in context/; the body under 150 instructions, its branches in files beside it; §64 — the brief points at the vision branch, and the reviewer checks §3 against the settled entries"
     },
     "skills/feature-plan/split.md": {
       "limit": 4096,
@@ -189,7 +189,7 @@
     },
     "skills/feature-plan/vision.md": {
       "limit": 1536,
-      "why": "§63 — a branch of its skill, read only where context/vision.md exists: the settled entries in the brief, and what a conflict with one becomes"
+      "why": "§64 — a branch of its skill, read only where context/vision.md exists: the settled entries in the brief, and what a conflict with one becomes"
     },
     "skills/feature-plan/worktree.md": {
       "limit": 1024,
@@ -249,7 +249,7 @@
     },
     "skills/prototype/SKILL.md": {
       "limit": 9728,
-      "why": "§50 — a hook keeps its writes in prototypes/; §56 — it renders, critiques and fixes its own screens before the hand-off, and a new screen starts as three directions; §63 — it aims at the vision's Good and bad"
+      "why": "§50 — a hook keeps its writes in prototypes/; §56 — it renders, critiques and fixes its own screens before the hand-off, and a new screen starts as three directions; §64 — it aims at the vision's Good and bad"
     },
     "skills/release/SKILL.md": {
       "limit": 16384,
@@ -257,7 +257,7 @@
     },
     "skills/roadmap/SKILL.md": {
       "limit": 7168,
-      "why": "§31, §63 — step 5, the count of what is open outside the backlog; an idea against a settled vision entry is put to the owner"
+      "why": "§31, §64 — step 5, the count of what is open outside the backlog; an idea against a settled vision entry is put to the owner"
     },
     "skills/roadmap/tracker.md": {
       "limit": 12800,
@@ -269,7 +269,7 @@
     },
     "skills/vision/SKILL.md": {
       "limit": 6144,
-      "why": "§63 — the interview, the draft, the read-back by a context that did not write it, and the markers check enforces"
+      "why": "§64 — the interview, the draft, the read-back by a context that did not write it, and the markers check enforces"
     },
     "stubs/executors.md": {
       "limit": 5120,

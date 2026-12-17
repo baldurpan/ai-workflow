@@ -235,7 +235,7 @@ describe('the tracker answer', () => {
     );
   });
 
-  // §63.1: context/vision.md stays a file under either answer and is checked under both, so a clean run
+  // §64.1: context/vision.md stays a file under either answer and is checked under both, so a clean run
   // with one says it was checked rather than that there was nothing to check.
   it('a clean run says the vision was checked when there is one', () => {
     const said = (): string => {
@@ -488,7 +488,7 @@ describe('an entry\'s marker is one of the feature vocabulary', () => {
 });
 
 describe('every entry in context/vision.md carries exactly one marker', () => {
-  // §63. Plans are held to the settled entries and leave the exploring ones open, so an entry with no
+  // §64. Plans are held to the settled entries and leave the exploring ones open, so an entry with no
   // marker, an unknown one or both is one nobody can tell how to treat. The expected values are the two
   // words /vision's skill names, and a missing file is a project with no vision on record.
   let root3: string;

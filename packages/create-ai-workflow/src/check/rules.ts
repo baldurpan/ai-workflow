@@ -379,7 +379,7 @@ export function runChecks(root: string): Problem[] {
 /**
  * A `###` entry in `context/vision.md` without exactly one marker. Plans are held to its `settled` entries
  * and leave its `exploring` ones open, so an entry with none, an unknown one or both is one nobody can tell
- * how to treat. A missing file is a project with no vision on record, which is a valid answer (§63).
+ * how to treat. A missing file is a project with no vision on record, which is a valid answer (§64).
  */
 function visionProblems(text: string | null): Problem[] {
   if (text === null) return [];

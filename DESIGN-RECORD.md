@@ -9901,10 +9901,37 @@ from the tarball exited 1 naming a commit made by hand, 0 with it exempt, and 1 
 
 ---
 
-## 63. A vision the owner owns, with `settled` and `exploring` entries
+## 63. Two pointers in the templates are reworded
 
-Filed as AIW-29. §62 was the last section when this was written, so this one is §63; a feature that lands
-first takes it, and this one moves up. Nothing the tool installs held the owner's intent for the product as
+Filed as AIW-36, from the pass in §58, which deleted whole sentences and left two that needed rewording.
+AIW-33 merged while this was in review and took §60, AIW-35 took §61 and AIW-32 took §62, so this section is §63.
+
+**`/onboard`'s Step 9 sweep** sent its sixth line to *the condition step 4 just established*, and step 4
+never stated it: *this path's own version moved* first appeared in the deploy questions further down. Step
+4 now names it as what resolves the deploy it reports, and step 6 points at step 4. It was cheaper to say
+it at step 4 than to point down the file, since step 4 reports the defect the condition resolves.
+
+**`gates.notes.md` said the gate contract is *restated nowhere***, and three files carry a part of it
+(§58's *Considered, and kept*). It now names each part and says why that is safe: `workflow.md` names the
+gates, their order and that `done` needs both; `executors.md`'s *The contract, whatever is configured*
+keeps the outcome and no number; the reviewer prompt names the verdicts and the cap, since a subagent reads
+nothing else. None carries the mechanics that drifted when the reference restated the contract four times.
+**The one number restated is the cap**, so the safety claim is a test rather than a sentence:
+`templates.test.ts` holds the reviewer prompt's cap equal to `gates.md`'s, and fails if `executors.md`'s
+contract names a number. Both were seen failing with the rule broken (§43): the reviewer's cap changed to
+three, and a number added to the executors contract.
+
+**Budget.** `context/gates.notes.md` is at 7997 bytes, 7680 → 8192, and `our-templates` 475648 → 476160,
+each why citing §63. The notes file is read by no command, so neither raise reaches an agent's context.
+Merged with §62, `our-templates` came to 476,183; *then defers to `gates.md`* left `workflow.md`'s
+sentence in the notes, since the paragraph's first line already says so, and the sum is 476,157.
+
+---
+
+## 64. A vision the owner owns, with `settled` and `exploring` entries
+
+Filed as AIW-29. §62 was the last section when this was written; AIW-36 merged while this was in review and
+took §63, so this one is §64. Nothing the tool installs held the owner's intent for the product as
 a whole. `/roadmap` starts from one idea and checks only for duplicates, `/feature-plan` briefs its planner
 with the entry, the research and `stack.md`, and `/onboard` records how the repository works, not what it is
 for. `stack.md`'s *Audience* (§35) is the nearest thing, and it is one line about who uses the project. So
@@ -9916,7 +9943,7 @@ the work is now less the *how* than whether the owner can state the goal to the 
 verification can *pour concrete on something that isn't ready to be so rigid*. Early on things stay loose,
 and checks come once something is relied on. That second half is why every entry carries a marker.
 
-### 63.1 The file, and the command that writes it
+### 64.1 The file, and the command that writes it
 
 **`context/vision.md`, project-owned, in the tree under both tracking answers.** `tracking.md` moves the
 backlog, the plans and the ledgers to a tracker and nothing else, and `stack.md` stays in the tree under the
@@ -9958,7 +9985,7 @@ restatement**: the restatement is the test, and a test edited to pass says nothi
 | **one marker per section** | A section mixes the two, and one marker would force all of it to one state. |
 | **a new `executors.md` section for the read-back** | Another `/onboard` question for a command that runs rarely. *Plan review* already names the independent reader. |
 
-### 63.2 `check` enforces the markers
+### 64.2 `check` enforces the markers
 
 A rule a script can check becomes a check (§58). **A `###` heading in `context/vision.md` without exactly one
 of the two markers is an error**: none, an unknown word in the marker's place, both, or one mid-heading.
@@ -9970,10 +9997,10 @@ positive points at it. A missing file reports nothing.
 **Deferred: Gate 2 enforcing settled entries on code.** The issue says checks come once something is relied
 on. A reviewer rule now would be poured before any vision has run, so it waits for one that has.
 
-### 63.3 What it cost, and how it was verified
+### 64.3 What it cost, and how it was verified
 
 `/vision`'s body is 5,716 bytes and 64 instructions at this phase, budgeted at 6,144 (5,878 and 65 once
-§63.5's report line naming its readers was added). Its two rows in the always-loaded
+§64.5's report line naming its readers was added). Its two rows in the always-loaded
 pair cost 2 instructions, raised by hand from 182 to 184; the bytes, 22,792 → 23,019, stay inside 23,040
 after the block's row was cut to one clause. `context/README.md` 7,101 → 7,307, raised to 7,680.
 `our-templates` 481,788, raised to 481,792.
@@ -9987,7 +10014,7 @@ installing it into an empty repository: `.claude/skills/vision/SKILL.md` carries
 carries none of them, `check` exited 0 with no vision, 1 on an unmarked entry and 0 once it was marked, and
 `update --dry-run` named no vision.
 
-### 63.4 How a plan honours it
+### 64.4 How a plan honours it
 
 **`/feature-plan` puts every `settled` entry in the planner's brief, verbatim.** A §3 decision that
 contradicts one is not made: it goes into §9 as one that needs a person, quoting the entry and the decision
@@ -10013,7 +10040,7 @@ reviewer's list, 16,099 bytes, raised to 16,384. The branch is 1,195 bytes, budg
 verbatim, and `update --dry-run` reported 185 files current. A pinned sentence changed in the branch failed
 its test.
 
-### 63.5 `/roadmap`, `/prototype` and the installer
+### 64.5 `/roadmap`, `/prototype` and the installer
 
 **`/roadmap`, when it appends, checks the idea against the settled entries after the duplicate check.** On
 a conflict it neither appends nor refuses silently: it quotes both and asks whether to add the idea anyway.
@@ -10027,12 +10054,13 @@ holds the opening. 9,303 → 9,435, inside 9,728.
 
 **The installer's *Next* names `/vision` as optional**, on a line of its own after the three numbered
 steps: the loop runs without it, and a fourth numbered step would read as one more thing to do first.
-`/vision`'s report names what reads the file. `our-templates` 483,985, raised to 484,352.
+`/vision`'s report names what reads the file. `our-templates` 483,985, raised to 484,352. Merged with
+§63, it came to 484,502, raised to 484,864.
 
 **Verified** by packing and installing into an empty repository: the install's *Next* printed the optional
 `/vision` line, `check` passed, and `update --dry-run` reported 185 files current.
 
-### 63.6 What is unobserved
+### 64.6 What is unobserved
 
 - **No owner has been interviewed.** That one question at a time produces a vision short enough to read
   before every plan, and that the read-back catches a goal the draft got wrong, is the prose's claim.

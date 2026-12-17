@@ -4,12 +4,18 @@ The reasoning behind [`gates.md`](gates.md), under matching headings. Nothing in
 
 ## The gates
 
-The gate contract is stated in `gates.md` and restated nowhere because the reference restated it in four
-places and they drifted. Gate 1 runs *every section above Not run by Gate 1* rather than four named
-headings because the four read as a schema and were never anything but prose — no code has ever parsed
-`verify.md`. A project with an end-to-end suite, an accessibility pass or a size budget could stretch one
-into a heading it did not belong in or exile it to *Not run by Gate 1*, and both ended with the gate green
-for a change that broke a check the project owns.
+The gate contract is stated whole only in `gates.md`, because the reference restated it in four places and
+they drifted. Three files carry a part, and none carries the mechanics that drifted — Gate 1's sections and
+record, the comment check, the defect tables. `workflow.md` names the two gates, their order and that `done`
+needs both. `executors.md` keeps the outcome a project's executor answer cannot change, and names no number.
+The reviewer prompt names the verdicts and the cap, because a subagent reads nothing else, and a test holds
+its cap equal to the one in `gates.md`.
+
+Gate 1 runs *every section above Not run by Gate 1* rather than four named headings because the four read
+as a schema and were never anything but prose — no code has ever parsed `verify.md`. A project with an
+end-to-end suite, an accessibility pass or a size budget could stretch one into a heading it did not belong
+in or exile it to *Not run by Gate 1*, and both ended with the gate green for a change that broke a check
+the project owns.
 
 Gate 2's cap of two loops is what makes the loop converge instead of spin, and the row is written before the
 escalation because the conversation ends and the ledger does not — a run that escalates without writing the

@@ -104,7 +104,7 @@ describe('skill frontmatter', () => {
 
   it('the write guard covers /feature-plan, /prototype and /vision, each in the folder its prose names', () => {
     // §50. The hook enforces the prose rule and never a different one: a folder here that the skill's own
-    // Rules section does not name would be a rule only one host follows. §63 added /vision, in `context/`.
+    // Rules section does not name would be a rule only one host follows. §64 added /vision, in `context/`.
     assert.deepEqual(CLAUDE_WRITE_GUARD, { 'feature-plan': 'context', prototype: 'prototypes', vision: 'context' });
     assert.match(squash(skillMain('feature-plan')), /Never write outside `context\/`/);
     assert.match(squash(skillMain('vision')), /Never write outside `context\/`\*\*, and inside it only `context\/vision\.md`/);
@@ -2797,6 +2797,32 @@ describe('what a change announces is an answer, not an assumption', () => {
   });
 });
 
+describe('the gate contract is whole only in gates.md, and the one number restated agrees', () => {
+  // gates.notes.md says why three files carry a part of the contract and why that is safe: none carries the
+  // mechanics, and the only number among them is the cap. That claim is this test, so the copy of the cap
+  // in the reviewer prompt cannot drift from the one in gates.md, and executors.md never grows one.
+  const cap = (text: string) => squash(text).match(/Cap: (\w+) loops/)?.[1];
+
+  it('gates.md and the reviewer prompt give the same loopback cap', () => {
+    const gates = cap(readTemplate('context/gates.md'));
+    assert.ok(gates, 'gates.md states the cap as "Cap: <n> loops"');
+    assert.equal(cap(readTemplate('claude/agents/reviewer.agent.md')), gates, 'the reviewer prompt gives the same cap');
+  });
+
+  it("executors.md's contract keeps the outcome and names no cap", () => {
+    const contract = readTemplate('stubs/executors.md').match(/^## The contract, whatever is configured$([\s\S]*?)(?=^## )/m)?.[1];
+    assert.ok(contract, 'executors.md has *The contract, whatever is configured*');
+    assert.match(squash(contract), /a gate at its cap leaves the phase `blocked`/);
+    // Any number at all, not only "<n> loops": a cap restated as "a cap of two" or reflowed across a line
+    // break is still a second copy of the number.
+    assert.doesNotMatch(
+      squash(contract),
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|once|twice|\d+)\b/i,
+      'the number lives in gates.md',
+    );
+  });
+});
+
 describe('a defect the gate found has one home, and it is the ledger', () => {
   // `findings.md` was a parallel status system for phases wearing a second vocabulary. `P0`–`P3` sat next
   // to `not started`/`in progress`/`blocked`/`done` and the two had to be kept in sync by discipline, which
@@ -4379,7 +4405,7 @@ describe('a comment carries a URL, and Gate 2 checks the diff', () => {
 });
 
 describe('/vision: the owner\'s intent, written from an interview', () => {
-  // §63. The owner is not asked to write a vision unaided, an entry is open until the owner settles it, and
+  // §64. The owner is not asked to write a vision unaided, an entry is open until the owner settles it, and
   // the goals are stated back by a context that did not write the draft. Each is a sentence a later edit
   // could drop without anything else failing.
   const vision = squash(skillMain('vision'));
@@ -4414,7 +4440,7 @@ describe('/vision: the owner\'s intent, written from an interview', () => {
 });
 
 describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
-  // §63. A plan that contradicts what the owner settled says so instead of picking a side, and a question
+  // §64. A plan that contradicts what the owner settled says so instead of picking a side, and a question
   // the owner left open is not decided inside a plan. The rules sit in a branch read only where the file
   // exists, since a project with no vision is a valid answer.
   const body = squash(skillMain('feature-plan'));
@@ -4445,7 +4471,7 @@ describe('/feature-plan holds a plan to the vision\'s settled entries', () => {
 });
 
 describe('/roadmap and /prototype read the vision', () => {
-  // §63. A new idea that contradicts a settled entry is put to the owner rather than appended or refused
+  // §64. A new idea that contradicts a settled entry is put to the owner rather than appended or refused
   // without a word, and a mockup aims at what the owner said they like.
   it('/roadmap checks an idea against the settled entries, and on a conflict quotes both and asks', () => {
     const roadmap = squash(skillMain('roadmap'));

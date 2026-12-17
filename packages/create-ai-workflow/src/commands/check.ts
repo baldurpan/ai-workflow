@@ -24,7 +24,7 @@ export function check(root: string): number {
 
   if (problems.length === 0) {
     // Under the tracker answer the backlog and its plans are not files, but context/vision.md still is
-    // (§63.1) and was checked when present.
+    // (§64.1) and was checked when present.
     if (trackingAnswer(root) === 'tracker') {
       info(
         exists(path.join(root, CONTEXT_DIR, 'vision.md'))

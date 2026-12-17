@@ -175,7 +175,7 @@ describe('install', () => {
 });
 
 describe('/vision', () => {
-  // §63. The command ships in both trees, guarded to context/ in the Claude copy, and its file is never
+  // §64. The command ships in both trees, guarded to context/ in the Claude copy, and its file is never
   // written by the installer: a missing vision is a valid answer, so neither install nor update names it.
   it('installs in both trees, guarded in the Claude copy, and writes no vision', () => {
     const root = scratch();
