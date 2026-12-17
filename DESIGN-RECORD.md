@@ -10066,3 +10066,29 @@ steps: the loop runs without it, and a fourth numbered step would read as one mo
   before every plan, and that the read-back catches a goal the draft got wrong, is the prose's claim.
 - **The read-back's reader** is `executors.md`'s plan reviewer, which an offloaded command may run on
   another model. Whether it restates a vision as well as it reviews a plan is untested.
+
+---
+
+## 65. The TanStack Form example takes the schema itself
+
+Filed as AIW-38, from §61, which saw it in passing. `standards/react/forms.md`'s *TanStack Form Pattern*
+imported `zodValidator` from `@tanstack/zod-form-adapter` and passed `validatorAdapter: zodValidator()` to
+`useForm`. TanStack Form v1 has neither: it takes any Standard Schema, Zod among them, in `validators`
+directly. With one, each entry of `field.state.meta.errors` is a `StandardSchemaV1Issue`, not a string, so
+the example's `key={error}` and `{error}` became `error?.message`. The optional chain is the type's: the
+array's entries are typed as possibly `undefined`.
+
+**Verified against a build**, not only read: `@tanstack/react-form` 1.33.6, `zod` 4.6.7 (the file's schema
+uses `z.iso.date()`, which is Zod 4) and `tsc` 7.0.2 under `strict`, on 2026-12-17. The new example
+typechecks. The old one fails three ways: the adapter package does not resolve, `validatorAdapter` is not a
+known option, and a `StandardSchemaV1Issue` is neither a `Key` nor a `ReactNode`. Swapping only the
+rendering back to `{error}` fails on the last alone. TanStack Form's React validation guide, read through
+Context7 the same day, says the same.
+
+**One sentence of prose follows the example**, naming the adapter and the option as gone and the errors as
+issue objects. An agent's training data has the v0 adapter in it, and the example alone shows what to write
+but not that the older form it remembers is wrong.
+
+**Left as it was:** the example's `defaultValues` has no `dueDate`, which the shared schema requires, so the
+form-level schema would report it. The React Hook Form example beside it shows the same one field of three;
+both are sketches of the binding, not complete forms, and completing one would make them disagree.
