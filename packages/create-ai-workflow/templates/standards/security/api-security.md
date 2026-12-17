@@ -38,7 +38,7 @@ res.status(500).json({ error: error.stack });
 // GOOD — structured, safe
 res.status(422).json({
   error: "Validation failed",
-  fields: result.error.flatten().fieldErrors,
+  fields: z.flattenError(result.error).fieldErrors,
 });
 ```
 

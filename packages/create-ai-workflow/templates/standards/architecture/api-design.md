@@ -116,7 +116,7 @@ return res.status(422).json({
   error: {
     code: "VALIDATION_FAILED",
     message: "Some fields are invalid",
-    details: result.error.flatten().fieldErrors,
+    details: z.flattenError(result.error).fieldErrors,
     requestId: req.id,
   },
 });
