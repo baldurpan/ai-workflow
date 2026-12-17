@@ -258,6 +258,47 @@ describe('the conditional-loading table is the interface', () => {
     }
   });
 
+  // `typescript/error-handling.md` declares `ValidationError(message, fields)` under Custom Error Classes, and
+  // its Result Pattern called it with the message alone (AIW-37). Each block was valid on its own, so the
+  // syntax check above could not see it; copied together they did not compile. This compiles the two blocks
+  // as one file, with what they leave undeclared stubbed as `any`, so only the blocks' own disagreements count.
+  it('error-handling.md uses its error classes the way it declares them', () => {
+    const text = readTemplate('standards/typescript/error-handling.md');
+    const block = (heading: string): string => {
+      const match = new RegExp(`^## ${heading}\\n[\\s\\S]*?^\`\`\`ts\\n([\\s\\S]*?)^\`\`\``, 'm').exec(text);
+      assert.ok(match?.[1], `error-handling.md has a ts block under "## ${heading}"`);
+      return match[1];
+    };
+    const code = [
+      'declare const z: any;',
+      'declare const userSchema: any;',
+      'type User = unknown;',
+      block('Custom Error Classes'),
+      block('Result Pattern \\(Optional\\)'),
+    ].join('\n');
+    const dir = mkdtempSync(path.join(tmpdir(), 'aiw-error-handling-'));
+    try {
+      const file = path.join(dir, 'error-handling.ts');
+      writeFileSync(file, code, 'utf8');
+      const program = ts.createProgram([file], {
+        strict: true,
+        noEmit: true,
+        noResolve: true,
+        skipLibCheck: true,
+        types: [],
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleDetection: ts.ModuleDetectionKind.Force,
+      });
+      const diagnostics = ts
+        .getPreEmitDiagnostics(program)
+        .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+      assert.deepEqual(diagnostics, [], 'the Custom Error Classes and Result Pattern blocks compile together');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('exempts only the example a // BAD marker heads, however the next one is introduced', () => {
     const cases: [string, boolean][] = [
       ['// BAD\nenum A {}', true],
